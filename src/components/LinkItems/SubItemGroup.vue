@@ -1,5 +1,6 @@
 <template>
-  <div class="sub-items-group" :style="`--sub-item-col-count: ${columnCount}`">
+  <div class="sub-items-group"
+    :style="{ '--sub-item-col-count': columnCount, color, background: backgroundColor }">
     <p v-if="title" class="sub-item-group-title">{{ title }}</p>
     <SubItem
       v-for="(subItem, subIndex) in subItems"
@@ -19,6 +20,8 @@ export default {
     itemId: { type: String, required: true },
     subItems: { type: Array, required: true },
     title: { type: String, default: '' },
+    color: { type: String, default: '' },
+    backgroundColor: { type: String, default: '' },
     subItemGridSize: { type: Number, default: 0 },
   },
   emits: ['triggerModal'],
