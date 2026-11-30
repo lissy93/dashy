@@ -165,7 +165,7 @@ A normal section will contain zero or more items, for example:
 
 But items can also be grouped together, referred to as sub-items. This is useful for a group of less frequently used items, which you don't want to take up too much space.
 
-Item groups may also have an optional title.
+Item groups may also have an optional title, `color` and `backgroundColor`.
 
 ```yaml
 - name: Coding

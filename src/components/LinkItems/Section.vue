@@ -29,6 +29,8 @@
           v-if="item.subItems"
           :itemId="item.id"
           :title="item.title"
+          :color="item.color"
+          :backgroundColor="item.backgroundColor"
           :subItems="item.subItems"
           @triggerModal="triggerModal"
         />
