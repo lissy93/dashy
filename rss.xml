@@ -6,8 +6,56 @@
     <atom:link href="https://dashy.to/rss.xml" rel="self" type="application/rss+xml" />
     <description>New releases and version tags for Dashy, the self-hosted dashboard for your homelab.</description>
     <language>en</language>
-    <lastBuildDate>Fri, 20 Nov 2026 21:33:34 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 30 Nov 2026 21:13:25 GMT</lastBuildDate>
     <generator>dashy-docs github-data plugin</generator>
+    <item>
+      <title>4.10.4</title>
+      <link>https://github.com/lissy93/dashy/releases/tag/4.10.4</link>
+      <guid isPermaLink="true">https://github.com/lissy93/dashy/releases/tag/4.10.4</guid>
+      <pubDate>Mon, 30 Nov 2026 21:09:13 GMT</pubDate>
+      <category>Tag</category>
+      <description>Tag 4.10.4</description>
+    </item>
+    <item>
+      <title>4.10.3</title>
+      <link>https://github.com/lissy93/dashy/releases/tag/4.10.3</link>
+      <guid isPermaLink="true">https://github.com/lissy93/dashy/releases/tag/4.10.3</guid>
+      <pubDate>Fri, 27 Nov 2026 20:20:30 GMT</pubDate>
+      <category>Tag</category>
+      <description>Tag 4.10.3</description>
+    </item>
+    <item>
+      <title>4.10.2</title>
+      <link>https://github.com/lissy93/dashy/releases/tag/4.10.2</link>
+      <guid isPermaLink="true">https://github.com/lissy93/dashy/releases/tag/4.10.2</guid>
+      <pubDate>Thu, 26 Nov 2026 16:21:36 GMT</pubDate>
+      <category>Tag</category>
+      <description>Tag 4.10.2</description>
+    </item>
+    <item>
+      <title>4.10.1</title>
+      <link>https://github.com/lissy93/dashy/releases/tag/4.10.1</link>
+      <guid isPermaLink="true">https://github.com/lissy93/dashy/releases/tag/4.10.1</guid>
+      <pubDate>Thu, 26 Nov 2026 14:39:35 GMT</pubDate>
+      <category>Tag</category>
+      <description>Tag 4.10.1</description>
+    </item>
+    <item>
+      <title>Release 4.10.0</title>
+      <link>https://github.com/lissy93/dashy/releases/tag/4.10.0</link>
+      <guid isPermaLink="true">https://github.com/lissy93/dashy/releases/tag/4.10.0</guid>
+      <pubDate>Sun, 22 Nov 2026 22:27:29 GMT</pubDate>
+      <category>Release</category>
+      <description>&lt;!-- Release notes generated using configuration in .github/release.yml at 4.10.0 --  What&apos;s Changed  ✨ New Features  Set color for item icons, without applying it to icon text by @lissy93 in htt</description>
+    </item>
+    <item>
+      <title>4.9.21</title>
+      <link>https://github.com/lissy93/dashy/releases/tag/4.9.21</link>
+      <guid isPermaLink="true">https://github.com/lissy93/dashy/releases/tag/4.9.21</guid>
+      <pubDate>Sun, 22 Nov 2026 22:11:07 GMT</pubDate>
+      <category>Tag</category>
+      <description>Tag 4.9.21</description>
+    </item>
     <item>
       <title>4.9.20</title>
       <link>https://github.com/lissy93/dashy/releases/tag/4.9.20</link>
