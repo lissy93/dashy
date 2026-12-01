@@ -24,6 +24,14 @@ You can use [this link](https://www.hostg.xyz/aff_c?offer_id=48&aff_id=243972&ur
 
 ---
 
+### NodeRings
+
+NodeRings is a VPS marketplace with independent providers. Pick a region and a provider, and Dashy is installed on first boot.
+
+[![Deploy on NodeRings](https://noderings.com/badges/deploy-on-noderings.svg)](https://noderings.com/deploy/dashy)
+
+---
+
 ## Static Hosting Providers
 
 ### Netlify
