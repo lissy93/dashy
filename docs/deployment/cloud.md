@@ -82,6 +82,14 @@ You can use [this link](https://www.hostg.xyz/aff_c?offer_id=48&aff_id=243972&ur
 
 
 
+### Weeny Cloud
+
+The Weeny Cloud template runs Dashy on a VM with a persistent `/app/user-data` volume and a private HTTPS URL. Open the URL after deployment, then use the config menu to save your dashboard to disk.
+
+[![Deploy on Weeny Cloud](https://weeny.cloud/deploy-on-weeny-cloud.svg)](https://weeny.cloud/deploy/dashy)
+
+See the [Dashy setup guide](https://weeny.cloud/recipes/dashy) for the Compose configuration and storage details.
+
 ### Fly.io
 
 [Fly.io](https://fly.io/) runs Docker apps on Fly Machines. Install [`flyctl`](https://fly.io/docs/flyctl/install/), log in, then run the following. If it asks you for the internal port, use `8080`
