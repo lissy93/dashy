@@ -42,6 +42,16 @@ const requireObjectBody = (body, what) => {
   }
 };
 
+/* Rejects write requests whose body wasn't sent as JSON. Such bodies are never
+   parsed, so they'd otherwise reach the handlers as {} and overwrite real config */
+const requireJson = (req, res, next) => {
+  if (req.is('application/json')) return next();
+  return res.status(400).json({
+    success: false,
+    message: "Request body must be JSON, with 'Content-Type: application/json'",
+  });
+};
+
 /* Throws a 400 if key isn't one of the editable top-level config keys */
 const checkKey = (key) => {
   if (!TOP_LEVEL_KEYS.includes(key)) {
@@ -140,14 +150,14 @@ const createApiRouter = ({
     res.json(await readConfig(req.params.filename));
   }));
 
-  router.put('/config/:filename', requireAdmin, route(async (req, res) => {
+  router.put('/config/:filename', requireAdmin, requireJson, route(async (req, res) => {
     requireObjectBody(req.body, 'a config object');
     const message = await writeConfig(req.params.filename, req.body);
     if (onConfigSaved) onConfigSaved(safeFilename(req.params.filename), req.body);
     res.json({ success: true, message });
   }));
 
-  router.post('/config/:filename/sections', requireAdmin, update((req, config) => {
+  router.post('/config/:filename/sections', requireAdmin, requireJson, update((req, config) => {
     requireObjectBody(req.body, 'a section object');
     if (!req.body.name) throw new ApiError("Section must have a 'name'");
     const sections = getArray(config, 'sections', true);
@@ -160,7 +170,7 @@ const createApiRouter = ({
     res.json(findSection(config, req.params.sid).section);
   }));
 
-  router.patch('/config/:filename/sections/:sid', requireAdmin, update((req, config) => {
+  router.patch('/config/:filename/sections/:sid', requireAdmin, requireJson, update((req, config) => {
     requireObjectBody(req.body, 'a partial section object');
     const { section } = findSection(config, req.params.sid);
     Object.assign(section, req.body);
@@ -177,7 +187,7 @@ const createApiRouter = ({
     res.json(getArray(findSection(config, req.params.sid).section, 'items'));
   }));
 
-  router.post('/config/:filename/sections/:sid/items', requireAdmin, update((req, config) => {
+  router.post('/config/:filename/sections/:sid/items', requireAdmin, requireJson, update((req, config) => {
     requireObjectBody(req.body, 'an item object');
     if (!req.body.title) throw new ApiError("Item must have a 'title'");
     const items = getArray(findSection(config, req.params.sid).section, 'items', true);
@@ -191,7 +201,7 @@ const createApiRouter = ({
     res.json(findItem(section, req.params.iid).item);
   }));
 
-  router.patch('/config/:filename/sections/:sid/items/:iid', requireAdmin, update((req, config) => {
+  router.patch('/config/:filename/sections/:sid/items/:iid', requireAdmin, requireJson, update((req, config) => {
     requireObjectBody(req.body, 'a partial item object');
     const { section } = findSection(config, req.params.sid);
     const { item } = findItem(section, req.params.iid);
@@ -214,7 +224,7 @@ const createApiRouter = ({
     res.json(config[req.params.key]);
   }));
 
-  router.put('/config/:filename/:key', requireAdmin, update((req, config) => {
+  router.put('/config/:filename/:key', requireAdmin, requireJson, update((req, config) => {
     checkKey(req.params.key);
     config[req.params.key] = req.body;
   }));
