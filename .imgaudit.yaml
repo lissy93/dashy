@@ -1,0 +1,3 @@
+fail-on: none
+ignore-images:
+  - lissy93/dashy*
