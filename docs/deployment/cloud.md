@@ -22,6 +22,14 @@ Deploy Dashy with a single click on Hostinger - pre-configured and ready to run.
 Hostinger is kindly sponsoring another project of ours, [Web-Check](https://github.com/lissy93/web-check).
 You can use [this link](https://www.hostg.xyz/aff_c?offer_id=48&aff_id=243972&url_id=6825) to get ~70% off a VPS of your choice. If you'd prefer a non-affiliate link, you can use this link: [https://www.hostinger.com/applications/dashy](https://www.hostinger.com/applications/dashy).
 
+### Weeny Cloud
+
+The Weeny Cloud template runs Dashy on a VM with a persistent `/app/user-data` volume and a private HTTPS URL. Open the URL after deployment, then use the config menu to save your dashboard to disk.
+
+<a href="https://weeny.cloud/deploy/dashy"><img src="https://weeny.cloud/deploy-on-weeny-cloud.svg" alt="Weeny Cloud" height="32"></a>
+
+See the [Dashy setup guide](https://weeny.cloud/recipes/dashy) for the Compose configuration and storage details.
+
 ---
 
 ## Static Hosting Providers
@@ -81,14 +89,6 @@ You can use [this link](https://www.hostg.xyz/aff_c?offer_id=48&aff_id=243972&ur
 [![Deploy on Railway](https://forthebadge.com/api/badges/generate?panels=2&primaryLabel=Deploy&secondaryLabel=Railway&primaryBGColor=%23393939&primaryTextColor=%23FFFFFF&secondaryBGColor=%230B0D0E&secondaryIcon=railway&borderRadius=2)](https://railway.com/deploy/dashy)
 
 
-
-### Weeny Cloud
-
-The Weeny Cloud template runs Dashy on a VM with a persistent `/app/user-data` volume and a private HTTPS URL. Open the URL after deployment, then use the config menu to save your dashboard to disk.
-
-[![Deploy on Weeny Cloud](https://weeny.cloud/deploy-on-weeny-cloud.svg)](https://weeny.cloud/deploy/dashy)
-
-See the [Dashy setup guide](https://weeny.cloud/recipes/dashy) for the Compose configuration and storage details.
 
 ### Fly.io
 
