@@ -439,6 +439,7 @@ Dashy supports multiple languages and locales. When available, your language sho
 - 🇰🇷 **Korean**: `ko` - Contributed by **[@Bogyie](https://github.com/Bogyie)**
 - 🇰🇬 **Kyrgyz**: `ky` - Contributed by **[@nulpek](https://github.com/nulpek)**
 - 🇳🇴 **Norwegian Bokmål**: `nb` - Contributed by **[@rubjo](https://github.com/rubjo)**
+- 🇮🇷 **Persian**: `fa` - Contributed by **[@AminAskariX](https://github.com/AminAskariX)**
 - 🇵🇱 **Polish**: `pl` - Contributed by **[@skaarj1989](https://github.com/skaarj1989)**
 - 🇵🇹 **Portuguese**: `pt` - Contributed by **[@LeoColman](https://github.com/LeoColman)**
 - 🇷🇴 **Romanian**: `ro` - Contributed by **[@z3r0l1nk](https://github.com/z3r0l1nk)**
