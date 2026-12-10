@@ -234,6 +234,8 @@ const defaults = {
     jokes: 'https://v2.jokeapi.dev/joke/',
     liveTennis: 'https://api.livetennisapi.com/api/public/v1',
     news: 'https://api.currentsapi.services/v1/latest-news',
+    mcApi: 'https://mcapi.tr/api/v1/',
+    mcApiServerLink: 'https://mcapi.tr/',
     minecraftPlayerIcon: 'https://mc-heads.net/avatar/',
     minecraftPlayerLink: 'https://minecraftuuid.com/?search=',
     minecraftServerLink: 'https://mcsrvstat.us/server/',
