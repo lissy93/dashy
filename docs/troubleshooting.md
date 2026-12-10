@@ -169,9 +169,11 @@ Also check the host side is a real path. A bare name with no `/` or `./` in fron
 
 ### Your browser shows an old config
 
-Try opening in a private window, do you see the new one now? If so, this is some local settings you've set. Just clear it from Dashy's config menu under Config --> "Reset Local Settings". See [How to Reset Local Settings](#how-to-reset-local-settings).
+Try opening the same dashboard URL in a new private window after closing any existing private windows. Compare the same page and, if authentication is enabled, the same account. If the new config appears there, browser-local settings may be overriding the server config. Back up any unsaved local changes before using Config --> "Reset Local Settings". See [How to Reset Local Settings](#how-to-reset-local-settings).
 
-If the private window is stale too, the server is sending the old file. Check your [mount](#edits-on-the-host-never-reach-the-container), and clear any proxy or CDN cache in front of Dashy.
+For an already-public, non-sensitive dashboard only, a separate browser on another network can provide a second clean-profile comparison (for example, the [Cloudbrowser browser sandbox](https://cloudbrowser.tv/browser-sandbox)). Do not expose a private dashboard or enter credentials just for this check. A different network may receive a different cached response, so this is a comparison, not proof of the cause.
+
+If the clean browser is also stale, check whether your server is reading the expected config file: verify your [mount](#edits-on-the-host-never-reach-the-container) and check any proxy or CDN cache in front of Dashy.
 
 ### Empty dashboard with "Login" in the title
 
