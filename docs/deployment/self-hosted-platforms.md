@@ -79,16 +79,14 @@ The same BigBear store should also work on [ZimaOS](https://www.zimaspace.com/) 
 
 ## Umbrel
 
-Dashy isn't in the official Umbrel App Store. A community app store has it, but it's no longer maintained.
-
-> [!CAUTION]
-> The only Umbrel option, [dennys-umbrel-app-store](https://github.com/dennysubke/dennys-umbrel-app-store), is discontinued by its maintainer and pins Dashy `3.x`. It won't get updates, so treat it as a last resort. Running Dashy with [Docker](/docs/deployment/docker) directly on your Umbrel host is the better option.
-
-To install it anyway:
+Dashy isn't in the official Umbrel App Store, but it is in the community [Denny's Umbrel App Store](https://github.com/dennysubke/dennys-umbrel-app-store). ([package source](https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-dashy))
 
 1. In the Umbrel **App Store**, open the three-dot menu and choose **Community App Stores**
 2. Add `https://github.com/dennysubke/dennys-umbrel-app-store`
 3. Open the store, find **Dashy**, and click **Install** (it serves on port 4444)
+
+> [!CAUTION]
+> The old 3.x package didn't keep your config outside the container, so updating to 4.x wipes it. Before you click **Update**, follow the package's [backup steps](https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-dashy#upgrading-from-3x).
 
 ---
 
