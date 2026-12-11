@@ -138,7 +138,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Spellcheck en.json
-        uses: crate-ci/typos@v1.51.1
+        uses: crate-ci/typos@v1.52.2
         with:
           files: src/assets/locales/en.json
 
@@ -213,7 +213,7 @@ jobs:
           fetch-depth: 0
 
       - name: Scan PR Diff for Secrets
-        uses: trufflesecurity/trufflehog@v3.99.7
+        uses: trufflesecurity/trufflehog@v3.100.1
         with:
           base: ${{ github.event.pull_request.base.sha }}
           head: ${{ github.event.pull_request.head.sha }}
@@ -234,7 +234,7 @@ jobs:
           fail-on-error: true
 
       - name: Run Zizmor
-        uses: zizmorcore/zizmor-action@v0.8.0
+        uses: zizmorcore/zizmor-action@v0.9.2
         with:
           inputs: .github/workflows/
           advanced-security: false
