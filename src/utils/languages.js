@@ -12,6 +12,7 @@ export const languages = [
   { name: 'Deutsch', code: 'de', flag: '🇩🇪' },
   { name: 'Ελληνικά', code: 'el', flag: '🇬🇷' },
   { name: 'Español', code: 'es', flag: '🇪🇸' },
+  { name: 'Euskara', code: 'eu', flag: '🌐' },
   { name: 'Français', code: 'fr', flag: '🇲🇫' },
   { name: 'हिन्दी', code: 'hi', flag: '🇮🇳' },
   { name: 'Magyar', code: 'hu', flag: '🇭🇺' },
