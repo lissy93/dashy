@@ -1772,6 +1772,8 @@ Show minecraft server status
 **`showMods`**    | `boolean` | _Optional_ | Display mod list if available
 **`showPlayers`** | `boolean` | _Optional_ | Display player list if available
 **`showPlugins`** | `boolean` | _Optional_ | Display plugin list if available
+**`provider`**    | `string`  | _Optional_ | Status API to use, either `mcsrvstat` or `mcapi`. (default `mcsrvstat`)
+**`showLatency`** | `boolean` | _Optional_ | Display latency, as measured from the status API's server. Only available with `provider: mcapi`. (default false)
 
 #### Example
 
@@ -1790,7 +1792,7 @@ Show minecraft server status
 - **CORS**: 🟢 Enabled
 - **Auth**: 🟢 Not Required
 - **Price**: 🟢 Free 
-- **Host**: [Minecraft Server Status](https://mcsrvstat.us/)
+- **Host**: [Minecraft Server Status](https://mcsrvstat.us/) or [MCAPI.TR](https://mcapi.tr/)
 - **Privacy**: _See [Minecraft Server Status FAQ](https://mcsrvstat.us/faq)_
 
 ---
