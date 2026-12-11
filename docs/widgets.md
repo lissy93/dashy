@@ -389,8 +389,8 @@ Displays your public IP address, ISP and approximate location.
 
 **Field** | **Type** | **Required** | **Description**
 --- | --- | --- | ---
-**`provider`** | `string` |  _Optional_ | One of `ipinfo` _(default)_, `freeipapi`, `ipquery`, `ip-api`, or `ipgeolocation`. See the table below
-**`apiKey`** | `string` |  _Optional_ | Required for `ipgeolocation`. Optional for `ipinfo` (a [free token](https://ipinfo.io/signup) raises the rate limit from ~1k/day to ~50k/month)
+**`provider`** | `string` |  _Optional_ | One of `ipinfo` _(default)_, `freeipapi`, `ipquery`, `ip-api`, `ip2location.io`, or `ipgeolocation`. See the table below
+**`apiKey`** | `string` |  _Optional_ | Required for `ipgeolocation`. Optional for `ipinfo` (a [free token](https://ipinfo.io/signup) raises the rate limit from ~1k/day to ~50k/month) and for `ip2location.io` (a [free key](https://www.ip2location.io/sign-up) raises the limit from 1,000/day to 50K/month)
 **`hideLocation`** | `boolean` |  _Optional_ | Set to `true` to hide the flag, ISP name and city/region — only the IP address is shown. Defaults to `false`
 
 #### Example
@@ -408,6 +408,15 @@ Using `ip-api` via the proxy (gets server IP, because of `useProxy`)
   useProxy: true
   options:
     provider: ip-api
+```
+
+Using `ip2location.io` via the proxy (keyless, or add `apiKey` for the free plan):
+
+```yaml
+- type: public-ip
+  useProxy: true
+  options:
+    provider: ip2location.io
 ```
 
 Using `ipgeolocation` with a key:
@@ -430,6 +439,7 @@ Using `ipgeolocation` with a key:
 `freeipapi` | 🟢 Not needed | 🟢 Not needed | Keyless, 60 req/min via [freeipapi.com](https://freeipapi.com/).
 `ipquery` | 🟢 Not needed | 🟢 Not needed | Modern keyless API from [ipquery.io](https://ipquery.io/). Includes VPN/Tor/datacenter risk flags in the raw response.
 `ip-api` | 🟢 Not needed | 🔴 **Required** | [ip-api.com](https://ip-api.com/) is HTTP-only on the free tier, so the proxy is needed to avoid mixed-content errors.
+`ip2location.io` | 🟢 Not needed / 🟠 Optional | 🔴 **Required** | [IP2Location.io](https://www.ip2location.io/) does not send CORS headers, so the proxy is needed. Keyless gives 1,000/day; a [free key](https://www.ip2location.io/sign-up) raises this to 50K/month. Free use requires attribution to IP2Location.io.
 `ipgeolocation` | 🔴 **Required** | 🟢 Not needed | Get a free key from [ipgeolocation.io](https://ipgeolocation.io/signup.html).
 
 
@@ -439,7 +449,7 @@ Using `ipgeolocation` with a key:
 - **Auth**: 🟠 Optional (only `ipgeolocation` requires a key, and `ipinfo` is optional)
 - **Price**: 🟢 Free
 - **Host**: Managed Instance Only
-- **Privacy**: See the policy for whichever provider you choose: [freeipapi.com](https://freeipapi.com/), [ipinfo.io](https://ipinfo.io/privacy-policy), [ipquery.io](https://ipquery.io/), [ip-api.com](https://ip-api.com/docs/legal), [IPGeoLocation](https://ipgeolocation.io/privacy.html).
+- **Privacy**: See the policy for whichever provider you choose: [freeipapi.com](https://freeipapi.com/), [ipinfo.io](https://ipinfo.io/privacy-policy), [ipquery.io](https://ipquery.io/), [ip-api.com](https://ip-api.com/docs/legal), [IP2Location.io](https://www.ip2location.io/privacy-policy), [IPGeoLocation](https://ipgeolocation.io/privacy.html).
 
 ---
 

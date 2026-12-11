@@ -204,6 +204,7 @@ Dashy supports [Widgets](/docs/widgets.md) for displaying dynamic content. Below
 | | `https://ipinfo.io/json` | [IPInfo Privacy Policy](https://ipinfo.io/privacy-policy) |
 | | `https://api.ipquery.io/` | [IPQuery](https://ipquery.io/) |
 | | `http://ip-api.com/json` | [IP-API Privacy Policy](https://ip-api.com/docs/legal) |
+| | `https://api.ip2location.io/` | [IP2Location.io Privacy Policy](https://www.ip2location.io/privacy-policy) |
 | | `https://api.ipgeolocation.io/ipgeo` | [IPGeoLocation Privacy Policy](https://ipgeolocation.io/privacy.html) |
 | [IP Blacklist](/docs/widgets.md#ip-blacklist) | `https://api.blacklistchecker.com` | [Blacklist Checker Privacy Policy](https://blacklistchecker.com/privacy) |
 | | `https://api.ipify.org` | [ipify](https://www.ipify.org/) |

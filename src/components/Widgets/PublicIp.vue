@@ -71,6 +71,18 @@ const PROVIDERS = {
       lon: d.lon,
     }),
   },
+  'ip2location.io': {
+    url: (key) => (key ? `${urls.publicIp7}?key=${key}` : urls.publicIp7),
+    parse: (d) => ({
+      ip: d.ip,
+      isp: d.as,
+      city: d.city_name,
+      region: d.region_name,
+      countryCode: d.country_code,
+      lat: d.latitude,
+      lon: d.longitude,
+    }),
+  },
   ipgeolocation: {
     url: (key) => `${urls.publicIp2}?apiKey=${key}`,
     requiresKey: true,
@@ -86,7 +98,7 @@ const PROVIDERS = {
   },
 };
 
-const REMOVED_PROVIDERS = ['ipapi.co', 'ifconfig.co', 'ip2location.io'];
+const REMOVED_PROVIDERS = ['ipapi.co', 'ifconfig.co'];
 const DEFAULT_PROVIDER = 'ipinfo';
 
 export default {
