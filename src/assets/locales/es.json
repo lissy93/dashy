@@ -2,13 +2,18 @@
   "home": {
     "no-results": "Tu búsqueda no ha obtenido resultados",
     "no-data": "Faltan datos en la configuración",
-    "no-items-section": "No hay elementos para mostrar todavía"
+    "no-items-section": "No hay elementos para mostrar todavía",
+    "session-expired-line1": "Tu sesión ha caducado",
+    "session-expired-line2": "Vuelve a autenticarte para acceder a tu dashboard",
+    "sign-in-again": "Volver a acceder"
   },
   "search": {
     "search-label": "Buscar",
     "search-placeholder": "Empieza a escribir para filtrar",
     "clear-search-tooltip": "Borrar búsqueda",
-    "enter-to-search-web": "Pulsa Intro para buscar"
+    "enter-to-search-web": "Pulsa Intro para buscar",
+    "enter-to-open-url": "Pulsa Intro para abrir la URL",
+    "enter-to-launch-first": "Pulsa Intro para abrir el primer resultado"
   },
   "login": {
     "title": "Dashy",
@@ -31,7 +36,18 @@
     "already-logged-in-text": "Estás conectado como",
     "proceed-to-dashboard": "Ir al Dashboard",
     "log-out-button": "Desconectarte",
-    "proceed-guest-button": "Acceder como Invitado"
+    "proceed-guest-button": "Acceder como Invitado",
+    "guest-label": "Acceso de invitado",
+    "oidc-label": "Inicio de sesión único",
+    "oidc-login-button": "Acceder con SSO",
+    "guest-intro-1": "Esta instancia tiene habilitado el acceso de invitados.",
+    "guest-intro-2": "Los invitados solo pueden ver los dashboards, así que no pueden guardar cambios en el disco.",
+    "error": "Error",
+    "error-no-user-configured": "La autenticación no está habilitada o no se ha configurado ningún usuario",
+    "error-go-home-button": "Ir al inicio",
+    "logged-in-guest": "Conectado como invitado. Redirigiendo...",
+    "authenticated-redirecting": "Autenticado. Redirigiendo...",
+    "error-guest-access": "Acceso de invitado no permitido"
   },
   "config": {
     "main-tab": "Menú Principal",
@@ -57,7 +73,14 @@
     "css-save-btn": "Guardar Cambios",
     "css-note-label": "Nota",
     "css-note-l2": "La modificación de la apariencia sólo se almacena localmente, es recomendable realizar una copia de seguridad de tu CSS.",
-    "css-note-l3": "Para borrar las apariencias personalizadas, borra los contenidos y pulsa 'Guardar Cambios'"
+    "css-note-l3": "Para borrar las apariencias personalizadas, borra los contenidos y pulsa 'Guardar Cambios'",
+    "disabled-note": "Tu administrador ha desactivado algunas funciones de configuración",
+    "small-screen-note": "Estás usando una pantalla muy pequeña y es posible que algunas pantallas de este menú no se vean bien",
+    "debug-info-button": "Información de depuración",
+    "custom-css": {
+      "title": "CSS personalizado",
+      "base-theme": "Tema base"
+    }
   },
   "alternate-views": {
     "alternate-view-heading": "Cambiar Vista",
@@ -79,14 +102,24 @@
     "config-launcher-tooltip": "Actualizar Configuración",
     "sign-out-tooltip": "Desconectar",
     "sign-in-tooltip": "Acceder",
-    "sign-in-welcome": "Hola {username}!"
+    "sign-in-welcome": "Hola {username}!",
+    "layout-masonry": "Mosaico",
+    "language-label": "Idioma",
+    "nav-links-tooltip": "Navegación y configuración",
+    "toggle-nav-aria": "Mostrar u ocultar el menú de navegación",
+    "please-login": "Accede para tener acceso completo",
+    "hide": "Ocultar",
+    "options-title": "Opciones",
+    "options-tooltip": "Opciones"
   },
   "updates": {
     "app-version-note": "Versión de Dashy",
     "up-to-date": "Actualizado",
     "out-of-date": "Actualización disponible",
     "unsupported-version-l1": "Estás usando una versión de Dashy no soportada",
-    "unsupported-version-l2": "Si quieres una mejor experiencia de usuario, y aplicar los parches de seguridad disponibles, por favor actualiza a"
+    "unsupported-version-l2": "Si quieres una mejor experiencia de usuario, y aplicar los parches de seguridad disponibles, por favor actualiza a",
+    "sw-update-available": "Hay una nueva versión de Dashy disponible.",
+    "sw-update-action": "Recargar"
   },
   "language-switcher": {
     "title": "Cambiar el idioma de la aplicación",
@@ -112,7 +145,26 @@
     "success-msg-disk": "Fichero de configuración guardado en disco correctamente",
     "success-msg-local": "Los cambios locales se han guardado correctamente",
     "error-msg-cannot-save": "Se ha producido un error al guardar la configuración",
-    "not-admin-note": "No puedes guardar los cambios en el disco, porque no estás conectado como un Administrador"
+    "not-admin-note": "No puedes guardar los cambios en el disco, porque no estás conectado como un Administrador",
+    "preview-applied-msg": "Vista previa de la configuración aplicada. Cierra esta ventana para ver los cambios.",
+    "reset-confirm-msg": "¿Descartar todos los cambios sin guardar y volver a la configuración original?",
+    "wrap-label": "Ajustar líneas",
+    "format-label": "Formatear",
+    "reset-label": "Restablecer",
+    "reset-tooltip": "Descartar todas las modificaciones y volver a la configuración original",
+    "download-tooltip": "Descargar como conf.yml",
+    "download-label": "Descargar YAML",
+    "copy-tooltip": "Copiar el YAML al portapapeles",
+    "copy-label": "Copiar YAML",
+    "copy-success-msg": "Configuración copiada al portapapeles",
+    "copy-fail-msg": "Error al copiar: {message}",
+    "format-fail-msg": "No se puede formatear: {message}",
+    "status-valid": "Válida",
+    "status-invalid": "No válida",
+    "status-warning": "{n} advertencia",
+    "status-warnings": "{n} advertencias",
+    "parse-fail-msg": "Error al analizar el YAML: {message}",
+    "editor-init-fail-msg": "No se ha podido iniciar el editor: {message}"
   },
   "cloud-sync": {
     "title": "Copia de seguridad y Restauración en la Nube",
@@ -134,7 +186,8 @@
     "backup-error-unknown": "No se puede procesar la solicitud",
     "backup-error-password": "Contraseña incorrecta. Por favor introduce la contraseña.",
     "backup-success-msg": "Completado con éxito",
-    "restore-success-msg": "Configuración restaurada con éxito"
+    "restore-success-msg": "Configuración restaurada con éxito",
+    "intro-docs": "la documentación"
   },
   "context-menus": {
     "item": {
@@ -148,13 +201,15 @@
       "edit-item": "Editar",
       "move-item": "Copiar o mover",
       "remove-item": "Eliminar",
-      "copied-toast": "La URL se ha copiado en el portapapeles"
+      "copied-toast": "La URL se ha copiado en el portapapeles",
+      "newwindow": "Nueva ventana"
     },
     "section": {
       "open-section": "Abrir la sección",
       "edit-section": "Editar",
       "expand-collapse": "Expandir / Colapsar",
-      "remove-section": "Eliminar"
+      "remove-section": "Eliminar",
+      "section-options": "Opciones de la sección"
     }
   },
   "interactive-editor": {
@@ -185,16 +240,26 @@
       "edit-mode-description": "Esto significa que puedes hacer modificaciones en tu configuración, y previsualizar los resultados, pero hasta que no guardes, no se conservará ninguno de tus cambios.",
       "save-stage-btn": "Guardar",
       "cancel-stage-btn": "Cancelar",
-      "save-locally-warning": "Si procede, los cambios se guardarán sólo en su navegador. Deberá exportar una copia de su configuración para utilizarla en otras máquinas. ¿Desea continuar?"
+      "save-locally-warning": "Si procede, los cambios se guardarán sólo en su navegador. Deberá exportar una copia de su configuración para utilizarla en otras máquinas. ¿Desea continuar?",
+      "config-unavailable": "El editor de configuración no está disponible",
+      "edit-config-as-code-btn": "Editar la configuración como código",
+      "edit-config-as-code-tooltip": "Abrir el editor YAML para editar el archivo de configuración en bruto",
+      "edit-pages-subconfig-disabled": "Las páginas solo se pueden editar desde la configuración raíz",
+      "leave-while-editing-confirm": "Tienes cambios sin guardar. ¿Quieres salir de esta página y descartarlos?"
     },
     "edit-item": {
-      "missing-title-err": "Se requiere el título del elemento"
+      "missing-title-err": "Se requiere el título del elemento",
+      "add-item-title": "Añadir nuevo elemento",
+      "add-item-description": "Haz clic para añadir un nuevo elemento"
     },
     "edit-section": {
       "edit-section-title": "Editar sección",
       "add-section-title": "Añadir nueva sección",
       "edit-tooltip": "Haga clic para editar o haga clic con el botón derecho para más opciones",
-      "remove-confirm": "¿Está seguro de que quiere eliminar esta sección? Esta acción puede deshacerse más tarde."
+      "remove-confirm": "¿Está seguro de que quiere eliminar esta sección? Esta acción puede deshacerse más tarde.",
+      "edit-tooltip-basic": "Haz clic para editar",
+      "missing-name-err": "Se requiere el nombre de la sección",
+      "duplicate-name-err": "Ya existe una sección llamada '{name}'"
     },
     "edit-app-config": {
       "warning-msg-title": "Proceda con precaución",
@@ -207,14 +272,56 @@
       "copy-clipboard-btn": "Copiar al portapapeles",
       "copy-clipboard-tooltip": "Copiar toda la configuración de la aplicación al portapapeles del sistema, en formato YAML",
       "download-file-btn": "Descargar como archivo",
-      "download-file-tooltip": "Descargue toda la configuración de la aplicación en su dispositivo, en un archivo YAML"
+      "download-file-tooltip": "Descargue toda la configuración de la aplicación en su dispositivo, en un archivo YAML",
+      "current-config-title": "Configuración actual",
+      "preview-toggle": "Vista previa del YAML",
+      "issues-title": "Problemas del esquema ({n})",
+      "config-list-title": "Lista de configuraciones",
+      "col-title": "Título",
+      "col-path": "Ruta",
+      "col-content": "Contenido",
+      "col-status": "Estado",
+      "col-actions": "Acciones",
+      "content-summary": "{sections} secciones, {items} elementos, {widgets} widgets",
+      "status-loading": "cargando",
+      "status-valid": "válida",
+      "status-warnings": "{n} advertencias",
+      "status-error": "error",
+      "status-unknown": "desconocido",
+      "edit-current-btn": "Editar configuración",
+      "edit-current-tooltip": "Abrir la configuración actual en el editor JSON",
+      "copy-fail-msg": "No se ha podido copiar al portapapeles; consulta el registro",
+      "download-row-tooltip": "Descargar YAML",
+      "preview-row-tooltip": "Mostrar u ocultar la vista previa del YAML",
+      "apply-row-tooltip": "Aplicar configuración"
+    },
+    "edit-widget": {
+      "edit-widget-title": "Editar widget",
+      "add-widget-title": "Añadir nuevo widget",
+      "add-widget-btn": "Añadir widget",
+      "type-label": "Tipo de widget",
+      "label-label": "Etiqueta",
+      "update-interval-label": "Intervalo de actualización (segundos)",
+      "timeout-label": "Tiempo de espera (ms)",
+      "use-proxy-label": "Usar proxy",
+      "allow-insecure-label": "Permitir conexiones inseguras",
+      "ignore-errors-label": "Ignorar errores",
+      "options-heading": "Opciones del widget",
+      "add-option-btn": "Añadir opción",
+      "key-placeholder": "Clave",
+      "value-placeholder": "Valor",
+      "missing-type-err": "Se requiere el tipo de widget",
+      "remove-widget": "Eliminar widget",
+      "remove-confirm": "¿Estás seguro de que quieres eliminar este widget? Esta acción puede deshacerse más tarde."
     }
   },
   "widgets": {
     "general": {
       "show-more": "Ampliar detalles",
       "show-less": "Mostrar menos",
-      "open-link": "Continuar leyendo"
+      "open-link": "Continuar leyendo",
+      "cpu-details": "Detalles del procesador",
+      "mem-details": "Detalles de la memoria"
     },
     "pi-hole": {
       "status-heading": "Estado"
@@ -236,7 +343,12 @@
       "disk-file-system": "Sistema de archivos",
       "disk-io-read": "Leído",
       "disk-io-write": "Escrito",
-      "system-load-desc": "Número de procesos en espera en la cola de ejecución, promediado en todos los núcleos"
+      "system-load-desc": "Número de procesos en espera en la cola de ejecución, promediado en todos los núcleos",
+      "gpu-usage": "Uso",
+      "gpu-memory": "Memoria",
+      "gpu-temperature": "Temp.",
+      "gpu-fan-speed": "Ventilador",
+      "gpu-none": "No se ha detectado ninguna GPU"
     },
     "system-info": {
       "uptime": "Tiempo de servicio"
@@ -262,7 +374,8 @@
       "post-code": "Código Postal",
       "location": "Ubicación",
       "timezone": "Zona horaria",
-      "organization": "Organización"
+      "organization": "Organización",
+      "forwarded-port": "Puerto reenviado"
     },
     "nextcloud": {
       "active": "activo",
@@ -335,6 +448,155 @@
       "using": "usando",
       "version": "versión",
       "wasted": "gastado"
+    },
+    "apod": {
+      "watch-video": "Ver vídeo"
+    },
+    "calendar": {
+      "all-day": "Todo el día",
+      "no-events": "No hay eventos próximos",
+      "today": "Hoy",
+      "tomorrow": "Mañana",
+      "untitled": "Evento sin título"
+    },
+    "github-profile": {
+      "repos": "Repos",
+      "followers": "Seguidores",
+      "following": "Siguiendo",
+      "stars": "Estrellas",
+      "forks": "Forks",
+      "issues": "Incidencias"
     }
+  },
+  "general": {
+    "close-modal": "Cerrar diálogo",
+    "confirm": "Confirmar",
+    "cancel": "Cancelar"
+  },
+  "splash-screen": {
+    "loading": "Cargando"
+  },
+  "app-info": {
+    "title": "Información de la aplicación",
+    "sponsor-heading": "Patrocina Dashy",
+    "sponsor-l1-prefix": "¿Te gusta Dashy? Plantéate",
+    "sponsor-l1-link": "patrocinarme en GitHub",
+    "sponsor-l1-suffix": "para ayudar a financiar su desarrollo 🩷",
+    "report-bug": "Informar de un error",
+    "report-bug-description": "Si crees que has encontrado un error,",
+    "report-bug-debug-link": "consulta el menú de depuración",
+    "report-bug-middle": "y",
+    "report-bug-link": "abre una incidencia",
+    "more-info": "Más información",
+    "source": "Código fuente",
+    "documentation": "Documentación",
+    "privacy-and-security": "Privacidad y seguridad",
+    "privacy-and-security-l1": "Para saber en detalle cómo gestiona Dashy tus datos, consulta la",
+    "privacy-and-security-privacy-policy": "Política de privacidad",
+    "privacy-and-security-advice": "Para obtener consejos sobre cómo proteger tu dashboard, puedes consultar la",
+    "privacy-and-security-advice-link": "Documentación de administración",
+    "privacy-and-security-security-issue": "Si has encontrado un posible problema de seguridad, notifícalo siguiendo nuestra",
+    "privacy-and-security-security-policy": "Política de seguridad",
+    "license": "Licencia",
+    "license-under": "Distribuido bajo la licencia",
+    "list-contributors": "Para ver la lista completa de colaboradores y agradecimientos, consulta los",
+    "list-contributors-link": "Créditos",
+    "version": "Versión"
+  },
+  "workspace": {
+    "expand-sidebar": "Expandir la barra lateral",
+    "collapse-sidebar": "Colapsar la barra lateral",
+    "open-apps": "Aplicaciones abiertas",
+    "close-app": "Cerrar {app}",
+    "empty-state": "Selecciona una aplicación en la barra lateral para abrirla aquí"
+  },
+  "remote-config": {
+    "title": "¿Cargar la configuración remota?",
+    "apply-button": "Aplicar vista previa",
+    "intro": "Vas a cargar una configuración desde una URL externa. ¿Quieres continuar?",
+    "warning": "Asegúrate de haber leído el contenido que vas a cargar antes de continuar. Una vez cargado, tu navegador podrá ejecutar cualquier código del lado del cliente que incluya esta configuración.",
+    "field-title": "Título",
+    "field-source": "Origen",
+    "field-sections": "Secciones",
+    "field-items": "Elementos",
+    "preview-note": "Solo es una vista previa. No se hará ningún cambio en el disco ni afectará de ningún modo a tu instancia de Dashy.",
+    "applied-toast": "Configuración remota aplicada (solo vista previa)",
+    "previewing-banner": "Vista previa de la configuración remota",
+    "revert-button": "Revertir",
+    "error-invalid-url": "La URL de la configuración remota no es válida (debe ser http o https)",
+    "error-fetch": "No se ha podido obtener la configuración remota. Comprueba que la URL es accesible y que CORS está permitido.",
+    "error-parse": "La configuración remota no es un YAML válido",
+    "error-not-config": "El archivo remoto no parece una configuración de Dashy",
+    "error-apply": "No se ha podido aplicar la configuración remota"
+  },
+  "debug": {
+    "getting-help": "Cómo obtener ayuda",
+    "getting-help-msg": "Si te has topado con un problema, la comunidad puede ayudarte.",
+    "resources": {
+      "troubleshooting-name": "Solución de problemas",
+      "troubleshooting-desc": "Aquí hemos reunido soluciones a los problemas más comunes",
+      "docs-name": "Documentación",
+      "docs-desc": "Guías de uso e instrucciones de configuración",
+      "source-name": "Código fuente",
+      "source-desc": "Si no, puedes averiguar el problema a partir del código",
+      "email-name": "Soporte por correo electrónico",
+      "email-note": "(solo patrocinadores)",
+      "email-desc": "Escríbeme y trataré de ayudarte"
+    },
+    "reporting-bug": "Cómo informar de un error",
+    "reporting-bug-l1-prefix": "Si has encontrado algo que no funciona como debería,",
+    "reporting-bug-l1-link": "abre una incidencia",
+    "reporting-bug-l1-suffix": "en nuestro repositorio de GitHub.",
+    "reporting-bug-l2-intro": "Cuando informes de un error, incluye la información relevante, como:",
+    "reporting-bug-list": {
+      "version": "Versión de Dashy",
+      "deployment": "Tipo de despliegue",
+      "errors": "Registros de errores",
+      "config": "Fragmentos de la configuración",
+      "overrides": "Personalizaciones relevantes",
+      "environment": "Información del entorno"
+    },
+    "reporting-bug-note": "Asegúrate de ocultar cualquier información confidencial. Las incidencias que no incluyan información suficiente para depurar, diagnosticar y solucionar el problema pueden cerrarse. Por falta de tiempo, se da prioridad a las solicitudes de soporte y de nuevas funciones de los patrocinadores.",
+    "app-version": "Versión de la aplicación",
+    "error-log": "Registro de errores",
+    "error-log-hint-prefix": "Consulta",
+    "error-log-hint-link": "aquí",
+    "error-log-hint-suffix": "las instrucciones para ver los registros del navegador. También puede haber información útil en los registros del servidor.",
+    "no-errors": "No se ha registrado ningún error en esta sesión.",
+    "current-config": "Configuración actual",
+    "current-config-hint": "Al abrir una incidencia, incluye las partes relevantes de tu archivo de configuración.",
+    "config-render-error": "No se ha podido mostrar la configuración: {error}",
+    "local-storage": "Almacenamiento local",
+    "local-storage-hint": "Ajustes guardados en este navegador. Prevalecen sobre los valores predeterminados hasta que se borren.",
+    "no-local-storage": "No hay nada guardado localmente.",
+    "local-storage-error": "No se ha podido leer el almacenamiento local: {error}",
+    "environment": "Entorno",
+    "environment-hint": "Información del navegador y del dispositivo que debes incluir al informar de un error.",
+    "env": {
+      "unknown": "Desconocido",
+      "yes": "Sí",
+      "no": "No",
+      "browser": "Navegador",
+      "os": "Sistema operativo",
+      "viewport": "Área visible",
+      "screen": "Pantalla",
+      "dpr": "Densidad de píxeles",
+      "languages": "Idiomas",
+      "timezone": "Zona horaria",
+      "colorScheme": "Esquema de colores",
+      "reducedMotion": "Movimiento reducido",
+      "online": "En línea",
+      "route": "Ruta actual",
+      "mode": "Modo de compilación",
+      "swActive": "Service Worker"
+    }
+  },
+  "critical-error": {
+    "title": "Error al cargar la configuración",
+    "subtitle": "Dashy no se ha podido cargar correctamente debido a un error de configuración.",
+    "sub-ensure-that": "Asegúrate de que",
+    "sub-error-details": "Detalles del error",
+    "sub-next-steps": "Próximos pasos",
+    "ignore-button": "Ignorar errores críticos"
   }
 }
