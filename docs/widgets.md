@@ -3004,7 +3004,9 @@ The easiest method for displaying system info and resource usage in Dashy is wit
 
 Glances is a cross-platform monitoring tool developed by [@nicolargo](https://github.com/nicolargo). It's similar to top/htop but with a [Rest API](https://glances.readthedocs.io/en/latest/api.html) and many [data exporters](https://glances.readthedocs.io/en/latest/gw/index.html) available. Under the hood, it uses [psutil](https://github.com/giampaolo/psutil) for retrieving system info.
 
-If you don't already have it installed, either follow the [Installation Guide](https://github.com/nicolargo/glances/blob/master/README.rst) for your system, or setup [with Docker](https://glances.readthedocs.io/en/latest/docker.html), or use the one-line install script: `curl -L https://bit.ly/glances | /bin/bash`.
+Use Glances **4.x** for these widgets. Dashy defaults to `/api/4`, while Glances 5 serves `/api/5` and changes the history and list responses. Setting `apiVersion: 5` alone does not make all widgets compatible. If the widgets stopped loading after an upgrade, check the Glances version before changing your Dashy configuration.
+
+Follow the [Glances installation guide](https://github.com/nicolargo/glances/blob/master/README.rst) for your platform or use the pinned 4.x Docker example below. Avoid a floating `latest` tag for this setup.
 
 If you are using Docker to run glances make sure to add the enviroment variable `-e TZ = {YourTimeZone}`. You can get a list of valid timezones by running `timedatectl list-timezones` on any linux system. This is needed so the graphs show the currect time.
 
@@ -3021,7 +3023,7 @@ Here an example for Docker
     -e PUID=1000 \
     -e PGID=1000 \
     -e TZ=Europe/Zurich \
-    nicolargo/glances:latest
+    nicolargo/glances:4.5.10
 ```
 
 Glances can be launched with the `glances` command. You'll need to run it in web server mode, using the `-w` option for the API to be reachable. If you don't plan on using the Web UI, then you can disable it using `--disable-webui`. See the [command reference docs](https://glances.readthedocs.io/en/latest/cmds.html) for more info.
@@ -3037,7 +3039,7 @@ All Glance's based widgets require a `hostname`. All other parameters are option
 **`hostname`** | `string` |  Required | The URL or IP + port to your Glances instance (without a trailing slash)
 **`username`** | `string` |  _Optional_ | If you have setup basic auth on Glances, specify username here (defaults to `glances`)
 **`password`** | `string` |  _Optional_ | If you have setup basic auth on Glances, specify password here. **Note**: since this password is in plaintext, it is important not to reuse it anywhere else
-**`apiVersion`** | `string` |  _Optional_ | Specify an API version, defaults to V `3`. Note that support for older versions is limited
+**`apiVersion`** | `string` |  _Optional_ | Version used in the API URL. Defaults to `4`. Support for older versions is limited.
 **`limit`** | `number` |  _Optional_ | For widgets that show a time-series chart, optionally limit the number of data points returned. A higher number will show more historical results, but will take longer to load. A value between 300 - 800 is usually optimal
 
 Note that if auth is configured, requests must be proxied with `useProxy: true`
