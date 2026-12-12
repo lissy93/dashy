@@ -66,7 +66,7 @@ curl -H 'Authorization: Bearer your-long-random-secret' http://localhost:8080/ap
 `PATCH` | `/api/config/:filename/sections/:sid/items/:iid` | Update fields on an item
 `DELETE` | `/api/config/:filename/sections/:sid/items/:iid` | Delete an item
 
-All bodies are JSON. Errors return `{ "success": false, "message": "..." }` with an appropriate status code (400 bad input, 401/403 auth, 404 not found).
+All bodies are JSON, and write requests must set `Content-Type: application/json` (other bodies are rejected with a 400). Errors return `{ "success": false, "message": "..." }` with an appropriate status code (400 bad input, 401/403 auth, 404 not found).
 
 ### Addressing Sections and Items
 

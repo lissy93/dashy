@@ -265,6 +265,26 @@ describe('Robustness', () => {
   });
 
 
+  it('rejects non-JSON write bodies instead of saving them as {}', async () => {
+    const before = fs.readFileSync(path.join(tmpDir, 'conf.yml'), 'utf8');
+    const writes = [
+      // e.g. curl -X PUT -d '...' without a JSON Content-Type header
+      request(app).put('/api/config/conf.yml/appConfig').type('form').send('{"theme":"nord"}'),
+      request(app).put('/api/config/conf.yml/sections').type('text').send('[]'),
+      request(app).put('/api/config/conf.yml'),
+      request(app).patch('/api/config/conf.yml/sections/0').type('form').send('{"icon":"x"}'),
+    ];
+    const results = await Promise.all(writes);
+    results.forEach((res) => {
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+    });
+    expect(fs.readFileSync(path.join(tmpDir, 'conf.yml'), 'utf8')).toBe(before);
+    const sub = await request(app).put('/api/config/page2.yml/pageInfo');
+    expect(sub.status).toBe(400);
+    expect(readDisk('page2.yml').pageInfo.title).toBe('Page Two');
+  });
+
   it('does not write when the existing file is unparseable', async () => {
     fs.writeFileSync(path.join(tmpDir, 'broken.yml'), 'foo: [unclosed');
     const res = await request(app).patch('/api/config/broken.yml/sections/0').send({ name: 'x' });
