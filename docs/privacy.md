@@ -235,6 +235,7 @@ Dashy supports [Widgets](/docs/widgets.md) for displaying dynamic content. Below
 | [Hacker News Trending](/docs/widgets.md#hackernews-trending) | `https://hacker-news.firebaseio.com` | [Y Combinator Privacy Policy](https://www.ycombinator.com/legal#privacy) |
 | [Minecraft Server Status](/docs/widgets.md#minecraft-server) | `https://api.mcsrvstat.us` | No Policy Available |
 | | `https://mc-heads.net` | [MC Heads](https://mc-heads.net/) |
+| | `https://mcapi.tr` (only with `provider: mcapi`) | [MCAPI.TR Privacy Policy](https://mcapi.tr/privacy) |
 | [MVG Departure](/docs/widgets.md#mvg-departure) / [MVG Connection](/docs/widgets.md#mvg-connection) | `https://www.mvg.de/api/fib/v2/` | No Policy Available |
 | [RescueTime](/docs/widgets.md#rescuetime-overview) | `https://www.rescuetime.com` | [RescueTime Privacy Policy](https://www.rescuetime.com/privacy) |
 
