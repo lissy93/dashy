@@ -129,7 +129,9 @@ export default {
     },
     endpoint() {
       if (this.useMcApi) {
-        return `${widgetApiEndpoints.mcApi}status/${encodeURIComponent(this.server)}?bedrock=${this.bedrock}`;
+        const params = new URLSearchParams({ bedrock: this.bedrock });
+        if (this.options.showPlugins) params.set('query', 'true');
+        return `${widgetApiEndpoints.mcApi}status/${encodeURIComponent(this.server)}?${params}`;
       }
       return `${widgetApiEndpoints.minecraftStatus}${this.bedrock ? 'bedrock/' : ''}3/${this.server}`;
     },
@@ -180,17 +182,21 @@ export default {
         port: data.target?.port,
         hostname: data.query?.host,
         version: data.version?.name,
-        icon: data.favicon,
+        icon: typeof data.favicon === 'string' && data.favicon.startsWith('data:image/')
+          ? data.favicon
+          : null,
         software: data.software,
         gamemode: data.gameMode,
         motd: { clean: (data.motd?.clean_lines || []).map((line) => line.trim()) },
         players: {
           online: data.players?.online,
           max: data.players?.max,
-          list: sample.map(({ name, id }) => ({
-            name: name.replace(/§./g, ''),
-            uuid: id === EMPTY_UUID ? null : id,
-          })),
+          list: sample
+            .filter((player) => typeof player?.name === 'string')
+            .map(({ name, id }) => ({
+              name: name.replace(/§./g, ''),
+              uuid: id === EMPTY_UUID ? null : id,
+            })),
         },
         mods: (data.mod_details || []).map(({ id, version }) => ({ name: id, version })),
         plugins: (data.plugins || []).map((name) => ({ name })),
