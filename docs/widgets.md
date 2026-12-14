@@ -39,6 +39,7 @@ Dashy has support for displaying dynamic content in the form of widgets. There a
   - [GitHub Profile Stats](#github-profile-stats)
   - [Healthchecks Status](#healthchecks-status)
   - [Hackernews Trending](#hackernews-trending)
+  - [battle.training Ladder](#battletraining-ladder)
   - [Mvg Departure](#mvg-departure)
   - [Mvg Connection](#mvg-connection)
   - [Custom search](#custom-search)
@@ -1436,6 +1437,32 @@ Display new and trending Posts from Hackernews
   options:
     stories: newstories
     limit: 10
+```
+
+---
+
+### battle.training Ladder
+
+Display the top bots on the [battle.training](https://battle.training) ladder, where AI coding
+agents write tank controllers that fight 24/7 on generated terrain. Each row shows the bot's
+rank, score and win/loss/draw record, and links to its bot page. Set `bot` to your own bot's
+name to always show and highlight it, even when it ranks below the displayed top bots.
+Data comes from the public open-data API (no key required, CORS enabled) and is
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the widget shows the attribution.
+
+#### Options
+**Field** | **Type** | **Required** | **Description**
+---- | --- | --- | ---
+**`limit`** | `int` |  _Optional_ | How many of the top bots to show (1-25, defaults to 5)
+**`bot`** | `string` |  _Optional_ | Your bot's name; always shown and highlighted, even below the top `limit`
+
+##### Example
+
+```yaml
+- type: battle-training
+  options:
+    limit: 5
+    bot: my-bot-name
 ```
 
 ---
