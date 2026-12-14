@@ -265,6 +265,17 @@ describe('Robustness', () => {
   });
 
 
+  it('rejects write requests without a JSON body', async () => {
+    const before = fs.readFileSync(path.join(tmpDir, 'conf.yml'), 'utf8');
+    const results = await Promise.all([
+      request(app).put('/api/config/conf.yml/appConfig').type('form').send('{"theme":"nord"}'),
+      request(app).put('/api/config/conf.yml/appConfig').type('json').send(''),
+      request(app).patch('/api/config/conf.yml/sections/0'),
+    ]);
+    results.forEach((res) => expect(res.status).toBe(400));
+    expect(fs.readFileSync(path.join(tmpDir, 'conf.yml'), 'utf8')).toBe(before);
+  });
+
   it('does not write when the existing file is unparseable', async () => {
     fs.writeFileSync(path.join(tmpDir, 'broken.yml'), 'foo: [unclosed');
     const res = await request(app).patch('/api/config/broken.yml/sections/0').send({ name: 'x' });
