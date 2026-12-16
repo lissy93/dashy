@@ -13,14 +13,7 @@
 
 <table align="center">
   <tr>
-    <td align="center" width="50%">
-      <a href="https://umbrel.com?ref=dashy" target="_blank">
-        <img src="https://cdn.as93.net/sponsors/umbrel-banner.jpg" width="280" alt="Umbrel"><br>
-        <b>Umbrel</b>
-      </a><br>
-      <sub>Personal home cloud and OS for self-hosting</sub>
-    </td>
-    <td align="center" width="50%">
+    <td align="center">
       <a href="https://www.testmuai.com/?utm_medium=sponsor&utm_source=dashy" target="_blank">
         <img src="https://cdn.as93.net/sponsors/test-mu-ai.png" width="280" alt="TestMu AI"><br>
         <b>TestMu AI</b>
@@ -161,11 +154,6 @@ Dashy supports **1-Click deployments** on several popular cloud platforms. To sp
 - [<img src="https://pixelflare.cc/alicia/icons/hostinger.png/w128" width="18"/> Deploy to Hostinger](https://www.hostg.xyz/aff_c?offer_id=48&aff_id=243972&url_id=6825)
 - [<img src="https://pixelflare.cc/alicia/icons/netlify.png/w128" width="18"/> Deploy to Netlify](https://app.netlify.com/start/deploy?repository=https://github.com/lissy93/dashy)
 - [<img src="https://pixelflare.cc/alicia/icons/vercel.png/w128" width="18"/> Deploy to Vercel](https://vercel.com/new/clone?repository-url=https://github.com/lissy93/dashy)
-- [<img src="https://pixelflare.cc/alicia/icons/render.jpg/w128" width="18"/> Deploy to Render](https://render.com/deploy?repo=https://github.com/lissy93/dashy)
-- [<img src="https://railway.com/brand/logo-light.png" width="18"/> Deploy to Railway](https://railway.com/deploy/dashy)
-- [<img src="https://pixelflare.cc/alicia/icons/google-cloud-run.png/w128" width="18"/> Deploy to GCP](https://deploy.cloud.run/?git_repo=https://github.com/lissy93/dashy.git)
-- [<img src="https://pixelflare.cc/alicia/icons/easy-panel.png/w128" width="18"/> Deploy to Easypanel](https://easypanel.io/templates/dashy)
-- [<img src="https://pixelflare.cc/alicia/icons/edgeone.png" width="18"/> Deploy to EdgeOne](https://edgeone.ai/pages/new?repository-url=https://github.com/lissy93/dashy)
 
 > For more 1-click cloud deployments, see [Cloud Deployment](./docs/deployment/cloud.md)
 
