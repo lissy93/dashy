@@ -30,20 +30,20 @@ You can use [this link](https://www.hostg.xyz/aff_c?offer_id=48&aff_id=243972&ur
 
 [Netlify](https://www.netlify.com/) is static hosting with Git deploys. Click the button and Netlify uses the included [`netlify.toml`](https://github.com/Lissy93/dashy/blob/master/netlify.toml) to build and publish Dashy. Alternatively, fork the repo and import your fork into Netlify, so changes redeploy automatically. Your fork can be private if needed. Dashy's status checks and CORS proxy run as Netlify functions (wired up in `netlify.toml`), so those work here, though saving config through the UI still doesn't.
 
-[![Deploy to Netlify](https://forthebadge.com/api/badges/generate?panels=2&primaryLabel=Deploy&secondaryLabel=Netlify&primaryBGColor=%23393939&primaryTextColor=%23FFFFFF&secondaryBGColor=%2300C7B7&secondaryIcon=netlify&borderRadius=2)](https://app.netlify.com/start/deploy?repository=https://github.com/lissy93/dashy)
+[![Deploy to Netlify](https://img.shields.io/badge/Deploy-Netlify-00C7B7?style=for-the-badge&labelColor=393939&logo=netlify&logoColor=white)](https://app.netlify.com/start/deploy?repository=https://github.com/lissy93/dashy)
 
 
 ### Vercel
 
 [Vercel](https://vercel.com/) is static hosting with GitHub integration. Either click the button below, or fork and import the repo, and Vercel will build and deploy your own Dashy instance.
 
-[![Deploy with Vercel](https://forthebadge.com/api/badges/generate?panels=2&primaryLabel=Deploy&secondaryLabel=Vercel&primaryBGColor=%23393939&primaryTextColor=%23FFFFFF&secondaryBGColor=%23000000&secondaryIcon=vercel&borderRadius=2)](https://vercel.com/new/clone?repository-url=https://github.com/lissy93/dashy)
+[![Deploy with Vercel](https://img.shields.io/badge/Deploy-Vercel-000000?style=for-the-badge&labelColor=393939&logo=vercel&logoColor=white)](https://vercel.com/new/clone?repository-url=https://github.com/lissy93/dashy)
 
 ### EdgeOne Pages
 
 [EdgeOne Pages](https://pages.edgeone.ai) is static hosting on Tencent's edge. Click the button and import the repo; EdgeOne builds Dashy from Git.
 
-[![Deploy to EdgeOne](https://forthebadge.com/api/badges/generate?panels=2&primaryLabel=Deploy&secondaryLabel=EdgeOne&primaryBGColor=%23393939&primaryTextColor=%23FFFFFF&secondaryBGColor=%230055D2&borderRadius=2)](https://edgeone.ai/pages/new?repository-url=https://github.com/lissy93/dashy)
+[![Deploy to EdgeOne](https://img.shields.io/badge/Deploy-EdgeOne-0055D2?style=for-the-badge&labelColor=393939)](https://edgeone.ai/pages/new?repository-url=https://github.com/lissy93/dashy)
 
 
 ### Cloudflare Pages
@@ -71,14 +71,14 @@ You can use [this link](https://www.hostg.xyz/aff_c?offer_id=48&aff_id=243972&ur
 [Render](https://render.com/) is managed container hosting. Click the button and Render uses the included [`render.yaml`](https://github.com/Lissy93/dashy/blob/master/render.yaml) to build Dashy. To persist `user-data`, uncomment the disk in that file, which requires a paid plan.
 
 
-[![Deploy to Render](https://forthebadge.com/api/badges/generate?panels=2&primaryLabel=Deploy&secondaryLabel=Render&primaryBGColor=%23393939&primaryTextColor=%23FFFFFF&secondaryBGColor=%23000000&secondaryIcon=render&borderRadius=2)](https://render.com/deploy?repo=https://github.com/lissy93/dashy)
+[![Deploy to Render](https://img.shields.io/badge/Deploy-Render-000000?style=for-the-badge&labelColor=393939&logo=render&logoColor=white)](https://render.com/deploy?repo=https://github.com/lissy93/dashy)
 
 
 ### Railway
 
 [Railway](https://railway.com/) is managed container hosting. Click the button to deploy the Dashy template with `lissy93/dashy:latest` and a persistent `/app/user-data` volume.
 
-[![Deploy on Railway](https://forthebadge.com/api/badges/generate?panels=2&primaryLabel=Deploy&secondaryLabel=Railway&primaryBGColor=%23393939&primaryTextColor=%23FFFFFF&secondaryBGColor=%230B0D0E&secondaryIcon=railway&borderRadius=2)](https://railway.com/deploy/dashy)
+[![Deploy on Railway](https://img.shields.io/badge/Deploy-Railway-0B0D0E?style=for-the-badge&labelColor=393939&logo=railway&logoColor=white)](https://railway.com/deploy/dashy)
 
 
 
@@ -96,14 +96,14 @@ fly deploy
 
 [Koyeb](https://www.koyeb.com/) is serverless container hosting. Click the button to deploy `lissy93/dashy:latest` from Docker Hub with HTTP port `8080`.
 
-[![Deploy to Koyeb](https://forthebadge.com/api/badges/generate?panels=2&primaryLabel=Deploy&secondaryLabel=Koyeb&primaryBGColor=%23393939&primaryTextColor=%23FFFFFF&secondaryBGColor=%23121212&secondaryIcon=koyeb&borderRadius=2)](https://app.koyeb.com/deploy?type=docker&image=docker.io/lissy93/dashy:latest&name=dashy&ports=8080%3Bhttp%3B%2F)
+[![Deploy to Koyeb](https://img.shields.io/badge/Deploy-Koyeb-121212?style=for-the-badge&labelColor=393939&logo=koyeb&logoColor=white)](https://app.koyeb.com/deploy?type=docker&image=docker.io/lissy93/dashy:latest&name=dashy&ports=8080%3Bhttp%3B%2F)
 
 
 ### Northflank
 
 [Northflank](https://northflank.com/) is managed container hosting. To get started, either follow [this guide](https://northflank.com/guides/deploy-dashy-with-northflank), or use the 1-click button below.
 
-[![Deploy to Northflank](https://forthebadge.com/api/badges/generate?panels=2&primaryLabel=Deploy&secondaryLabel=Northflank&primaryBGColor=%23393939&primaryTextColor=%23FFFFFF&secondaryBGColor=%230093FF&borderRadius=2)](https://northflank.com/stacks/deploy-dashy)
+[![Deploy to Northflank](https://img.shields.io/badge/Deploy-Northflank-0093FF?style=for-the-badge&labelColor=393939)](https://northflank.com/stacks/deploy-dashy)
 
 
 ### DigitalOcean App Platform
@@ -128,7 +128,7 @@ az containerapp up \
 
 [Cloud Run](https://cloud.google.com/run) is serverless container hosting on Google Cloud. Click the button to open Cloud Shell and build Dashy from the repo's `Dockerfile`.
 
-[![Run on Google Cloud](https://forthebadge.com/api/badges/generate?panels=2&primaryLabel=Deploy&secondaryLabel=Cloud%20Run&primaryBGColor=%23393939&primaryTextColor=%23FFFFFF&secondaryBGColor=%234285F4&secondaryIcon=googlecloud&borderRadius=2)](https://deploy.cloud.run/?git_repo=https://github.com/Lissy93/dashy)
+[![Run on Google Cloud](https://img.shields.io/badge/Deploy-Cloud%20Run-4285F4?style=for-the-badge&labelColor=393939&logo=googlecloud&logoColor=white)](https://deploy.cloud.run/?git_repo=https://github.com/Lissy93/dashy)
 
 ---
 
