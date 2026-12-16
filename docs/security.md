@@ -131,7 +131,7 @@ If exposed to the internet, Dashy **must** be placed behind a reverse proxy with
 | Local network | LAN users, self-hosted services | The public internet |
 | Config file (`conf.yml`) | Server admin who writes the config | End users who view the dashboard |
 | Browser storage | The current browser session | Other domains, other users of the same device |
-| CORS proxy / status checks | Configured target URLs (set by admin) | Arbitrary URLs (if auth is not enabled) |
+| CORS proxy / status checks | Logged-in users, who can request any URL | Everyone else, if server-side auth is enabled |
 
 ### Assets
 
@@ -195,7 +195,6 @@ These are reported regularly, usually by automated scanners. Each has been check
 | Report | Response |
 |---|---|
 | Ping and status checks allow command injection | The host goes to pingman, which runs `spawn('ping', ...)` with no shell, so `;`, `|`, `$()` and backticks are inert. It is one trailing argument, so no extra flags either. |
-| The CORS proxy can read arbitrary environment variables | Only `DASHY_`, `VITE_APP_` prefixes are read. The client `VITE_APP_` vars are already in the bundle, and `DASHY_` is opt-in. Unprefixed secrets stay unreachable. |
 | `enableInsecure` disables TLS certificate verification | Opt-in per status check, for internal services with self-signed certs, and it only affects that one request. Leave `statusCheckAllowInsecure` unset to keep verification on. The equivalent for widgets is `allowInsecure`, which is also opt-in and per-widget. |
 | OIDC does not pin the JWT algorithm (alg confusion or `none`) | Verification uses a remote JWKS, so jose rejects none and symmetric algorithms. The issuer and group claims come from a signature-verified token, so a user cannot forge them. |
 | `yaml.load()` allows code execution on parse | In js-yaml 4.x (we use `^4.2.0`) `load` is the safe loader. It does not instantiate custom types, so parsing a config file cannot execute code. |
@@ -221,6 +220,13 @@ The CORS proxy, status-check and ping-check features are *meant* to reach intern
 These are opt-in requests (you configure widgets or other features to use them). But if you still don't want the proxy reaching internal hosts, don't expose it unauthenticated, or set firewall rules to control what can and cannot be called.
 
 ✅ **Solution**: Configure firewall rules, or disable these endpoints entirely with the `DISABLE_PROXY_ENDPOINTS=true` env var
+
+#### The CORS proxy uses widget env var secrets
+Widgets can reference an environmental variable instead of a hard-coded key (e.g. `apiKey: DASHY_WEATHER_TOKEN`), and the proxy swaps in the real value server-side. That keeps the key out of your config and the browser, but not away from people who can use your dashboard. The proxy fills in the value for every viewer's widgets, so anyone who can reach it can use the key, or have it sent to a host they choose. It can't be limited to admins without breaking widgets for everyone else.
+
+Only `DASHY_`, `VITE_APP_` and `VUE_APP_` vars are substituted, so your other env vars stay unreachable.
+
+✅ **Solution**: Enable server-side auth (a `users` list without `ENABLE_HTTP_AUTH` doesn't protect the proxy), and only give access to people you'd trust with those keys. If you don't use proxied widgets, set `DISABLE_PROXY_ENDPOINTS=true`.
 
 #### Config write leads to stored code execution
 Widgets execute user-controlled code. The code for these widgets live in your YAML config, which can be updated by admins with the config-manager save endpoint. It's the expected functionality that admins can update the config, and add widgets here.
