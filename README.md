@@ -13,14 +13,7 @@
 
 <table align="center">
   <tr>
-    <td align="center" width="50%">
-      <a href="https://umbrel.com?ref=dashy" target="_blank">
-        <img src="https://cdn.as93.net/sponsors/umbrel-banner.jpg" width="280" alt="Umbrel"><br>
-        <b>Umbrel</b>
-      </a><br>
-      <sub>Personal home cloud and OS for self-hosting</sub>
-    </td>
-    <td align="center" width="50%">
+    <td align="center">
       <a href="https://www.testmuai.com/?utm_medium=sponsor&utm_source=dashy" target="_blank">
         <img src="https://cdn.as93.net/sponsors/test-mu-ai.png" width="280" alt="TestMu AI"><br>
         <b>TestMu AI</b>
