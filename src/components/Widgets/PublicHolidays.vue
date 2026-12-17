@@ -81,6 +81,14 @@ export default {
           this.finishLoading();
         });
     },
+    /* Name in the user's language (case-insensitive), else the first name given */
+    holidayName(names) {
+      if (!Array.isArray(names) || !names.length) return '';
+      const lang = String(this.options.lang || '').toLowerCase();
+      const preferred = lang
+        ? names.find((n) => String(n?.lang || '').toLowerCase() === lang) : null;
+      return preferred?.text || names[0]?.text || '';
+    },
     /* Assign data variables to the returned data */
     processData(holidays) {
       const results = [];
@@ -93,8 +101,7 @@ export default {
       const formatType = (ht) => capitalize(ht.replaceAll('_', ' '));
       holidays.forEach((holiday) => {
         results.push({
-          name: holiday.name
-            .filter(p => p.lang === this.options.lang)[0].text || holiday.name[0].text,
+          name: this.holidayName(holiday.name),
           date: makeDate(holiday.date),
           type: formatType(holiday.holidayType),
           observed: holiday.observedOn ? makeDate(holiday.observedOn) : '',
