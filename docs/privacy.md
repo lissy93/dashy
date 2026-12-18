@@ -233,6 +233,7 @@ Dashy supports [Widgets](/docs/widgets.md) for displaying dynamic content. Below
 | [GitHub Profile Stats](/docs/widgets.md#github-profile-stats) | `https://api.github.com` | [GitHub's Privacy Policy](https://docs.github.com/en/github/site-policy/github-privacy-statement) |
 | [Healthchecks Status](/docs/widgets.md#healthchecks-status) | `https://healthchecks.io` | [Health-Checks Privacy Policy](https://healthchecks.io/privacy/) |
 | [Hacker News Trending](/docs/widgets.md#hackernews-trending) | `https://hacker-news.firebaseio.com` | [Y Combinator Privacy Policy](https://www.ycombinator.com/legal#privacy) |
+| [battle.training Ladder](/docs/widgets.md#battletraining-ladder) | `https://api.battle.training` | No Policy Available |
 | [Minecraft Server Status](/docs/widgets.md#minecraft-server) | `https://api.mcsrvstat.us` | No Policy Available |
 | | `https://mc-heads.net` | [MC Heads](https://mc-heads.net/) |
 | | `https://mcapi.tr` (only with `provider: mcapi`) | [MCAPI.TR Privacy Policy](https://mcapi.tr/privacy) |

@@ -214,6 +214,7 @@ const defaults = {
   widgetApiEndpoints: {
     anonAddy: 'https://app.addy.io',
     astronomyPictureOfTheDay: 'https://apod.as93.net/apod',
+    battleTraining: 'https://api.battle.training/api/open/ladder',
     blacklistCheck: 'https://api.blacklistchecker.com/check',
     chuckNorris: 'https://api.chucknorris.io/jokes/random',
     codeStats: 'https://codestats.net/',

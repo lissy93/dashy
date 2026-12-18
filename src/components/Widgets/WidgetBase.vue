@@ -57,6 +57,7 @@ const COMPAT = {
   addy: 'AnonAddy',
   anonaddy: 'AnonAddy',
   apod: 'Apod',
+  'battle-training': 'BattleTraining',
   'blacklist-check': 'BlacklistCheck',
   calendar: 'Calendar',
   chucknorris: 'ChuckNorris',
