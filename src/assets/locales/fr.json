@@ -7,14 +7,18 @@
   "home": {
     "no-results": "Aucun résultat",
     "no-data": "Aucune donnée configurée",
-    "no-items-section": "Encore aucun élément à afficher"
+    "no-items-section": "Encore aucun élément à afficher",
+    "session-expired-line1": "Votre session a expiré",
+    "session-expired-line2": "Reconnectez-vous pour accéder à votre tableau de bord",
+    "sign-in-again": "Se reconnecter"
   },
   "search": {
     "search-label": "Rechercher",
     "search-placeholder": "Commencez à taper pour filtrer",
     "clear-search-tooltip": "Effacer la recherche",
     "enter-to-search-web": "Appuyez sur entrée pour rechercher sur le Web",
-    "enter-to-open-url": "Appuyez sur entrée pour ouvrir l'URL"
+    "enter-to-open-url": "Appuyez sur entrée pour ouvrir l'URL",
+    "enter-to-launch-first": "Appuyez sur entrée pour lancer le premier résultat"
   },
   "splash-screen": {
     "loading": "Chargement"
@@ -22,6 +26,8 @@
   "login": {
     "title": "Dashy",
     "guest-label": "Accès invité",
+    "oidc-label": "Authentification unique",
+    "oidc-login-button": "Se connecter avec le SSO",
     "username-label": "Nom d'utilisateur",
     "password-label": "Mot de passe",
     "login-button": "Connexion",
@@ -48,6 +54,7 @@
     "error-no-user-configured": "L'authentification n'est pas activée ou aucun utilisateur n'a été configuré.",
     "error-go-home-button": "Retour à l'accueil",
     "logged-in-guest": "Connecté en tant qu'invité, redirection...",
+    "authenticated-redirecting": "Authentifié, redirection...",
     "error-guest-access": "L'accès invité n'est pas autorisé"
   },
   "app-info": {
@@ -115,6 +122,13 @@
     "default": "Par défaut",
     "workspace": "Espace de travail",
     "minimal": "Épuré"
+  },
+  "workspace": {
+    "expand-sidebar": "Déplier la barre latérale",
+    "collapse-sidebar": "Replier la barre latérale",
+    "open-apps": "Applications ouvertes",
+    "close-app": "Fermer {app}",
+    "empty-state": "Sélectionnez une application dans la barre latérale pour l'ouvrir ici"
   },
   "remote-config": {
     "title": "Charger la configuration distante ?",
@@ -357,13 +371,18 @@
       "save-locally-warning": "Si vous poursuivez, les modifications seront uniquement sauvegardés dans votre navigateur. Vous devriez exporter une copie de votre configuration pour l'utiliser sur d'autres machines. Voulez-vous continuer ?"
     },
     "edit-item": {
-      "missing-title-err": "Un titre d'item est obligatoire"
+      "missing-title-err": "Un titre d'item est obligatoire",
+      "add-item-title": "Ajouter un nouvel item",
+      "add-item-description": "Cliquez pour ajouter un nouvel item"
     },
     "edit-section": {
       "edit-section-title": "Modifier la section",
       "add-section-title": "Ajouter une section",
       "edit-tooltip": "Cliquez pour modifier ou faites un clic droit pour plus d'options",
-      "remove-confirm": "Voulez-vous vraiment supprimer cette section ? Cette action pourra être annulée ultérieurement."
+      "edit-tooltip-basic": "Cliquez pour modifier",
+      "remove-confirm": "Voulez-vous vraiment supprimer cette section ? Cette action pourra être annulée ultérieurement.",
+      "missing-name-err": "Un nom de section est obligatoire",
+      "duplicate-name-err": "Une section nommée '{name}' existe déjà"
     },
     "edit-widget": {
       "edit-widget-title": "Modifier le widget",
@@ -374,6 +393,7 @@
       "update-interval-label": "Interval de mise à jour (secondes)",
       "timeout-label": "Timeout (ms)",
       "use-proxy-label": "Utiliser un proxy",
+      "allow-insecure-label": "Autoriser les connexions non sécurisées",
       "ignore-errors-label": "Ignorer les erreurs",
       "options-heading": "Options du widget",
       "add-option-btn": "Ajouter une option",
@@ -434,6 +454,24 @@
       "show-less": "Montrer moins",
       "open-link": "Lire la suite"
     },
+    "apod": {
+      "watch-video": "Regarder la vidéo"
+    },
+    "calendar": {
+      "all-day": "Toute la journée",
+      "no-events": "Rien de prévu",
+      "today": "Aujourd'hui",
+      "tomorrow": "Demain",
+      "untitled": "Événement sans titre"
+    },
+    "github-profile": {
+      "repos": "Dépôts",
+      "followers": "Abonnés",
+      "following": "Abonnements",
+      "stars": "Étoiles",
+      "forks": "Forks",
+      "issues": "Tickets"
+    },
     "pi-hole": {
       "status-heading": "Statut"
     },
@@ -454,7 +492,12 @@
       "disk-file-system": "Système de fichiers",
       "disk-io-read": "Lecture",
       "disk-io-write": "Écriture",
-      "system-load-desc": "Nombre de processus en attente dans la file d'attente, moyenne sur tous les cœurs"
+      "system-load-desc": "Nombre de processus en attente dans la file d'attente, moyenne sur tous les cœurs",
+      "gpu-usage": "Utilisation",
+      "gpu-memory": "Mémoire",
+      "gpu-temperature": "Temp.",
+      "gpu-fan-speed": "Ventilateur",
+      "gpu-none": "Aucun GPU détecté"
     },
     "system-info": {
       "uptime": "Temps de fonctionnement"
