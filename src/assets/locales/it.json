@@ -123,6 +123,13 @@
     "workspace": "Area di lavoro",
     "minimal": "Minima"
   },
+  "workspace": {
+    "expand-sidebar": "Espandi la barra laterale",
+    "collapse-sidebar": "Comprimi la barra laterale",
+    "open-apps": "App aperte",
+    "close-app": "Chiudi {app}",
+    "empty-state": "Seleziona un'app dalla barra laterale per aprirla qui"
+  },
   "remote-config": {
     "title": "Caricare la configurazione remota?",
     "apply-button": "Applica anteprima",
@@ -447,6 +454,9 @@
       "show-less": "Minori dettagli",
       "open-link": "Continua Lettura"
     },
+    "apod": {
+      "watch-video": "Guarda il video"
+    },
     "calendar": {
       "all-day": "Tutto il giorno",
       "no-events": "Nessun evento in programma",
@@ -566,6 +576,8 @@
       "overall": "Totale",
       "private-link": "link privato",
       "public-link": "link pubblico",
+      "quota-disabled": "La quota disco non è abilitata per questo utente",
+      "quota-enabled": "La quota disco è abilitata per questo utente",
       "received": "ricevute",
       "scripts": "script",
       "sent": "inviate",
