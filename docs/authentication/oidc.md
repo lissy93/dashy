@@ -68,6 +68,8 @@ When set, tokens are accepted only if their `iss` matches one of these (signatur
 
 Set `enableGuestAccess: true` to let people view the dashboard read-only without signing in. They get the full config but can't save anything, and sections or items marked `hideForGuests` stay hidden. With it off (the default), anyone who isn't signed in is sent to the login flow.
 
+Guests can't use features that run through Dashy's server, as it only serves those to signed-in users. Status and ping indicators are hidden for them, and widgets that use the proxy won't load.
+
 ## Showing Dashy's login page
 
 By default, anyone who isn't signed in is sent straight to your provider's login page (or, with `enableGuestAccess: true`, straight into the dashboard as a guest). Set `showLoginPage: true` under `auth.oidc` to show Dashy's own login page first instead:
