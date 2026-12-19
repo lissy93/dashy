@@ -42,7 +42,8 @@ export default {
       return convertBytes(byteValue);
     },
     processData(diskData) {
-      this.disks = diskData;
+      const disks = Array.isArray(diskData) ? diskData : diskData?.data;
+      this.disks = Array.isArray(disks) ? disks : null;
     },
   },
   mounted() {
