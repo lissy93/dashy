@@ -43,7 +43,8 @@
         :title="section.name"
         :icon="section.icon || undefined"
         :groupId="makeSectionId(section)"
-        :items="section.filteredItems"
+        :items="section.renderedItems"
+        :filteredItems="section.filteredItems"
         :widgets="section.widgets"
         :displayData="section.displayData || {}"
         :selected="selectedSection === index"
@@ -103,10 +104,9 @@ export default {
   computed: {
     /* Just the items to display, filtered by search term */
     filteredSections() {
-      const showHidden = this.isEditMode || !!this.searchValue;
       return (this.sections || []).map((section) => ({
         ...section,
-        filteredItems: this.filterTiles(section.items, section.name, { showHidden }),
+        ...this.filterTiles(section.items, section.name, { showHidden: this.isEditMode }),
       }));
     },
   },

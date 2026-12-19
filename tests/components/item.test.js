@@ -801,6 +801,26 @@ describe('Lifecycle: mounted', () => {
     vi.useRealTimers();
   });
 
+  it('skips interval checks while the item is hidden', () => {
+    vi.useFakeTimers();
+    const spy = vi.spyOn(Item.mixins[0].methods, 'checkWebsiteStatus');
+    const { wrapper } = mountItem({
+      item: {
+        id: '1', title: 'X', url: 'https://x.com', statusCheck: true, statusCheckInterval: 5,
+      },
+    });
+    let offsetParent = null;
+    Object.defineProperty(wrapper.element, 'offsetParent', { get: () => offsetParent });
+    expect(spy).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(5000);
+    expect(spy).toHaveBeenCalledTimes(1);
+    offsetParent = document.body;
+    vi.advanceTimersByTime(5000);
+    expect(spy).toHaveBeenCalledTimes(2);
+    spy.mockRestore();
+    vi.useRealTimers();
+  });
+
   it('does nothing when statusCheck disabled', () => {
     const spy = vi.spyOn(Item.mixins[0].methods, 'checkWebsiteStatus');
     mountItem({

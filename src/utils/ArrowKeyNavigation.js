@@ -30,9 +30,14 @@ export default class ArrowKeyNavigation {
     ArrowKeyNavigation.selectItemByIndex(this.index).focus();
   }
 
+  /* Returns the items / results that aren't hidden */
+  static getItems() {
+    return [...document.getElementsByClassName('item')].filter((el) => el.offsetParent);
+  }
+
   /* Returns the number of visible items / results */
   static getNumResults() {
-    return document.getElementsByClassName('item').length;
+    return ArrowKeyNavigation.getItems().length;
   }
 
   /* Returns the index for an element, ensuring that it's within bounds */
@@ -45,8 +50,8 @@ export default class ArrowKeyNavigation {
 
   /* Selects a given element, by it's ID. If out of bounds, returns element 0 */
   static selectItemByIndex(index) {
-    return (index >= 0 && index <= ArrowKeyNavigation.getNumResults())
-      ? document.getElementsByClassName('item')[index] : [document.getElementsByClassName('item')];
+    const items = ArrowKeyNavigation.getItems();
+    return (index >= 0 && index <= items.length) ? items[index] : [items];
   }
 
   /* Returns the index of the first cell in the previous/ above row */

@@ -23,7 +23,8 @@
           :icon="section.icon || undefined"
           :displayData="getDisplayData(section)"
           :groupId="makeSectionId(section)"
-          :items="section.filteredItems"
+          :items="section.renderedItems"
+          :filteredItems="section.filteredItems"
           :widgets="section.widgets"
           :itemSize="itemSizeBound"
           @itemClicked="finishedSearching()"
@@ -115,11 +116,11 @@ export default {
     filteredSections() {
       const rawSections = this.$store.state.config.sections || [];
       const sections = this.singleSectionView || this.sections;
-      const showHidden = this.isEditMode || !!this.searchValue || !!this.singleSectionView;
+      const showHidden = this.isEditMode || !!this.singleSectionView;
       return sections.map((section) => ({
         ...section,
         configIndex: rawSections.indexOf(section),
-        filteredItems: this.filterTiles(section.items, section.name, { showHidden }),
+        ...this.filterTiles(section.items, section.name, { showHidden }),
       }));
     },
     /* Updates layout (when button clicked), and saves in local storage */

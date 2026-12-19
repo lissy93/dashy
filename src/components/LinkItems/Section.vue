@@ -27,6 +27,7 @@
       <template v-for="(item) in sortedItems" :key="item.id">
         <SubItemGroup
           v-if="item.subItems"
+          v-show="isShown(item)"
           :itemId="item.id"
           :title="item.title"
           :color="item.color"
@@ -36,6 +37,7 @@
         />
         <Item
           v-else
+          v-show="isShown(item)"
           :item="item"
           :itemSize="itemSize"
           :parentSectionTitle="title"
@@ -158,6 +160,7 @@ export default {
     icon: { type: String, default: '' },
     displayData: { type: Object, required: true },
     items: { type: Array, default: () => [] },
+    filteredItems: { type: Array, default: undefined },
     widgets: { type: Array, default: () => [] },
     index: { type: Number, required: true },
     isWide: Boolean,
@@ -225,6 +228,10 @@ export default {
       if (this.appConfig.disableSmartSort) return [...this.items];
       return sortItems(this.items, this.sortOrder, this.title);
     },
+    /* Ids of the items matching the search, the rest are rendered but hidden */
+    filteredIds() {
+      return new Set((this.filteredItems || this.items).map((item) => item.id));
+    },
     isGridLayout() {
       return this.displayData.sectionLayout === 'grid'
         || !!(this.displayData.itemCountX || this.displayData.itemCountY);
@@ -249,7 +256,8 @@ export default {
     },
     itemDragConfig() {
       return {
-        enabled: this.isEditMode && sameIdOrder(this.storeSection.items || [], this.sortedItems),
+        enabled: this.isEditMode
+          && sameIdOrder(this.storeSection.items || [], this.sortedItems.filter(this.isShown)),
         group: 'section-items',
         draggable: '.item-wrapper:not(.add-new-item), .sub-items-group',
         meta: { sectionIndex: this.index },
@@ -268,6 +276,9 @@ export default {
     },
   },
   methods: {
+    isShown(item) {
+      return this.filteredIds.has(item.id);
+    },
     /* Opens the iframe modal */
     triggerModal(url) {
       this.$refs[`iframeModal-${this.groupId}`].show(url);
