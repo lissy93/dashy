@@ -3028,7 +3028,7 @@ Here's an example for Docker:
 
 - Glances must run in web server mode (`-w`). Add `--disable-webui` if you don't need its own UI. See the [command reference](https://glances.readthedocs.io/en/latest/cmds.html)
 - Glances 5 listens on `127.0.0.1` by default, so add `-B 0.0.0.0` to make it reachable from Dashy
-- Widgets use the Glances 5 API by default. For Glances 4 set `apiVersion: 4`, otherwise widgets show a "not found" error
+- Dashy can attempt to detect whether you're on Glances 4 or 5 if you don't specify `apiVersion`
 - Glances 5 only sends CORS headers when `cors_origins` is set in its config. Without that, use `useProxy: true`
 - If Glances has a password, set `username`, `password` and `useProxy: true`
 - In Docker, set your timezone (e.g. `-e TZ=Europe/London`) so charts show the right time
@@ -3044,7 +3044,7 @@ All Glance's based widgets require a `hostname`. All other parameters are option
 **`hostname`** | `string` |  Required | The URL or IP + port to your Glances instance (without a trailing slash)
 **`username`** | `string` |  _Optional_ | If you have setup basic auth on Glances, specify username here (defaults to `glances`)
 **`password`** | `string` |  _Optional_ | If you have setup basic auth on Glances, specify password here. **Note**: since this password is in plaintext, it is important not to reuse it anywhere else
-**`apiVersion`** | `number` |  _Optional_ | Glances API version. Defaults to `5`, set to `4` if you're using Glances 4. Note that support for older versions is limited
+**`apiVersion`** | `number` |  _Optional_ | Glances API version (e.g. `4` or `5`)
 **`limit`** | `number` |  _Optional_ | For widgets that show a time-series chart, optionally limit the number of data points returned. A higher number will show more historical results, but will take longer to load. A value between 300 - 800 is usually optimal
 
 #### Info
@@ -3389,7 +3389,7 @@ A multi-system overview widget that displays CPU, memory and disk usage for mult
 **Field** | **Type** | **Required** | **Description**
 --- | --- | --- | ---
 **`systems`** | `array` | Required | An array of systems to monitor, each with `header` (display name) and `url` (Glances base URL)
-**`apiVersion`** | `number` | _Optional_ | Glances API version. Defaults to `5`, set to `4` if you're using Glances 4
+**`apiVersion`** | `number` | _Optional_ | Glances API version (e.g. `4`). Detected automatically if not set
 **`username`** | `string` | _Optional_ | If Glances is password-protected, specify the username
 **`password`** | `string` | _Optional_ | If Glances is password-protected, specify the password
 

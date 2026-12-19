@@ -1,4 +1,8 @@
 /** Reusable mixin for all Glances widgets */
+import request from '@/utils/request';
+
+/* Each Glances host's API version, so it's only checked once */
+const apiVersions = {};
 
 const isMetadata = (key) => key.startsWith('_') || key === 'time_since_update';
 
@@ -19,15 +23,16 @@ const historyToPairs = ({ timestamps, series = {} }) => {
 };
 
 export default {
+  data: () => ({ detectedApiVersion: 4 }),
   computed: {
     /* Required, hostname (e.g. IP + port) for Glances instance */
     hostname() {
       if (!this.options.hostname) this.error('You must specify a \'hostname\' for Glances');
-      return this.options.hostname;
+      return this.options.hostname?.replace(/\/$/, '');
     },
-    /* Optionally specify the API version, defaults to V 5 */
+    /* Optionally specify the API version, otherwise it's detected */
     apiVersion() {
-      return this.options.apiVersion || 5;
+      return this.options.apiVersion || this.detectedApiVersion;
     },
     /* Glances 4 and earlier use some different endpoints */
     isLegacyApi() {
@@ -46,9 +51,30 @@ export default {
     /* Make the request to Glances API, and calls handler function with results
     * Requires endpoint attribute and processData method to be implemented by child */
     fetchData() {
-      this.makeRequest(this.endpoint, this.credentials)
+      this.detectApiVersion()
+        .then(() => this.makeRequest(this.endpoint, this.credentials))
         .then((data) => this.processData(this.normalizeGlancesData(data)))
         .catch(this.explainNotFound);
+    },
+    /* Glances 5 added /status, which gives its API version. Older versions return 404 */
+    async detectApiVersion(host = this.hostname) {
+      if (this.options.apiVersion) return this.options.apiVersion;
+      apiVersions[host] ||= request(this.requestConfig(`${host}/status`))
+        .then(({ data }) => data?.version || 4)
+        .catch((error) => {
+          if (error.response?.status !== 404) delete apiVersions[host];
+          return 4;
+        });
+      this.detectedApiVersion = await apiVersions[host];
+      return this.detectedApiVersion;
+    },
+    /* Request config for a Glances URL, sent via the CORS proxy if enabled */
+    requestConfig(url) {
+      return {
+        url: this.useProxy ? this.proxyReqEndpoint : url,
+        headers: this.useProxy ? this.proxyHeaders(url, this.credentials) : this.credentials,
+        timeout: this.requestTimeout,
+      };
     },
     /* Returns URL to Glances API endpoint */
     makeGlancesUrl(apiPath) {
@@ -72,7 +98,7 @@ export default {
     explainNotFound(error) {
       if (error?.response?.status !== 404) return;
       this.error(`Glances API v${this.apiVersion} not found. Set apiVersion to your Glances `
-        + 'major version (e.g. 4 for Glances 4.x), and check the plugin is enabled');
+        + 'major version (e.g. 3 for Glances 3.x), and check the plugin is enabled');
     },
   },
 };
