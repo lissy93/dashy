@@ -89,17 +89,20 @@ const HomeMixin = {
       const localSections = localStorage[localStorageKeys.CONF_SECTIONS];
       return (sections && sections.length >= 1) || (localSections && localSections.length >= 1);
     },
-    /* Returns only the tiles that match the users search query */
+    /* Returns the tiles to render, and the ones matching the users search query */
     filterTiles(allTiles, sectionName, opts = {}) {
-      if (!allTiles) return [];
+      if (!allTiles) return { renderedItems: [], filteredItems: [] };
       const currentUser = getCurrentUser();
       const isGuest = isLoggedInAsGuest();
-      const showHidden = !!opts.showHidden;
-      const visibleTiles = allTiles.filter(
-        (tile) => isVisibleToUser(tile.displayData || {}, currentUser, isGuest)
-          && (showHidden || !tile.displayData?.hideFromHomepage),
+      const userTiles = allTiles.filter(
+        (tile) => isVisibleToUser(tile.displayData || {}, currentUser, isGuest),
       );
-      return searchTiles(visibleTiles, this.searchValue, sectionName || '');
+      const onHomepage = (tile) => opts.showHidden || !tile.displayData?.hideFromHomepage;
+      const homeTiles = userTiles.filter(onHomepage);
+      if (!this.searchValue) return { renderedItems: homeTiles, filteredItems: homeTiles };
+      const filteredItems = searchTiles(userTiles, this.searchValue, sectionName || '');
+      const rendered = new Set([...homeTiles, ...filteredItems]);
+      return { renderedItems: userTiles.filter((tile) => rendered.has(tile)), filteredItems };
     },
     /* Checks if any sections or items use icons from a given CDN */
     checkIfIconLibraryNeeded(prefix) {

@@ -2,10 +2,11 @@
   <div
     :class="`minimal-section-inner ${selected ? 'selected' : ''} ${showAll ? 'show-all': ''}`"
     :style="dynamicStyle">
-    <div class="section-items" :style="gridStyle" v-if="items && (selected || showAll)">
+    <div class="section-items" :style="gridStyle" v-show="selected || showAll">
       <template v-for="(item) in sortedItems" :key="item.id">
         <SubItemGroup
           v-if="item.subItems"
+          v-show="isShown(item)"
           :itemId="item.id"
           :title="item.title"
           :color="item.color"
@@ -15,6 +16,7 @@
         />
         <Item
           v-else
+          v-show="isShown(item)"
           :item="item"
           :itemSize="itemSize"
           :parentSectionTitle="title"
@@ -62,6 +64,7 @@ export default {
     icon: { type: String, default: '' },
     displayData: { type: Object, required: true },
     items: { type: Array, default: () => [] },
+    filteredItems: { type: Array, default: undefined },
     widgets: { type: Array, default: () => [] },
     modalOpen: Boolean,
     index: { type: Number, required: true },
@@ -69,6 +72,9 @@ export default {
     showAll: Boolean,
   },
   emits: ['itemClicked', 'sectionSelected'],
+  data: () => ({
+    mountedIds: new Set(), // Items are mounted once first shown, then kept while listed
+  }),
   computed: {
     appConfig() {
       return this.$store.getters.appConfig;
@@ -86,11 +92,17 @@ export default {
       if (d.itemCountY) parts.push(`grid-template-rows: repeat(${d.itemCountY}, auto)`);
       return parts.join('; ');
     },
+    /* Ids of the items currently shown */
+    shownIds() {
+      if (!this.selected && !this.showAll) return new Set();
+      return new Set((this.filteredItems || this.items).map((item) => item.id));
+    },
     /* Respect sortBy exactly as the home view does; `disableSmartSort` opt-out */
     sortedItems() {
-      if (this.appConfig.disableSmartSort) return [...(this.items || [])];
+      const items = this.items.filter((item) => this.mountedIds.has(item.id));
+      if (this.appConfig.disableSmartSort) return items;
       const order = (this.displayData && this.displayData.sortBy) || undefined;
-      return sortItems(this.items || [], order, this.title);
+      return sortItems(items, order, this.title);
     },
     /* Apply per-section `color` (background tint) and sanitized `customStyles` */
     dynamicStyle() {
@@ -107,7 +119,19 @@ export default {
     SubItemGroup,
     IframeModal,
   },
+  watch: {
+    items: 'updateMountedIds',
+    shownIds: { handler: 'updateMountedIds', immediate: true },
+  },
   methods: {
+    updateMountedIds() {
+      this.mountedIds = new Set(this.items
+        .filter((item) => this.mountedIds.has(item.id) || this.shownIds.has(item.id))
+        .map((item) => item.id));
+    },
+    isShown(item) {
+      return this.shownIds.has(item.id);
+    },
     selectSection(index) {
       this.$emit('sectionSelected', index);
     },
