@@ -157,7 +157,8 @@ export default {
 
     /* Launches the first result (only used when disableWebSearch: true) */
     openFirstResult() {
-      const first = document.querySelector('.item:not(.add-new)');
+      const items = [...document.querySelectorAll('.item:not(.add-new)')];
+      const first = items.find((el) => el.offsetParent);
       if (!first) return;
       first.click();
       this.clearFilterInput();
