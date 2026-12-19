@@ -21,7 +21,7 @@ export default {
       return this.options.limit || 500;
     },
     endpoint() {
-      return this.makeGlancesUrl(`load/history/${this.limit}`);
+      return this.makeGlancesHistoryUrl('load', this.limit);
     },
   },
   methods: {
@@ -34,7 +34,7 @@ export default {
         labels.push(timestampToTime(dataPoint[0]));
         min1.push(dataPoint[1]);
       });
-      loadData.min5.forEach((dataPoint) => {
+      (loadData.min5 || []).forEach((dataPoint) => {
         min5.push(dataPoint[1]);
       });
       loadData.min15.forEach((dataPoint) => {
@@ -46,7 +46,7 @@ export default {
         { name: '1 Minute', type: 'bar', values: min1 },
         { name: '5 Minutes', type: 'bar', values: min5 },
         { name: '15 Minutes', type: 'bar', values: min15 },
-      ];
+      ].filter((dataset) => dataset.values.length);
       this.generateChart({ labels, datasets }, chartTitle);
     },
     makeTitle(system) {

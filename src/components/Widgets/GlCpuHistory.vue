@@ -21,7 +21,7 @@ export default {
       return this.options.limit || 100;
     },
     endpoint() {
-      return this.makeGlancesUrl(`cpu/history/${this.limit}`);
+      return this.makeGlancesHistoryUrl('cpu', this.limit);
     },
   },
   methods: {
