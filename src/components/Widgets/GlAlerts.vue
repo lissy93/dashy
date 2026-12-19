@@ -6,8 +6,10 @@
       <span v-if="alert.ongoing" class="ongoing">Ongoing</span>
     </p>
     <div class="alert-info" v-tooltip="tooltip(alert.minMax, true)">
-      <span class="category">{{ alert.category }}</span> -
-      <span class="value">{{ alert.value }}%</span>
+      <span class="category">{{ alert.category }}</span>
+      <template v-if="alert.value !== undefined">
+        - <span class="value">{{ alert.value }}%</span>
+      </template>
     </div>
     <p :class="`severity ${alert.severity.toLowerCase()}`">{{ alert.severity }}</p>
   </div>
@@ -33,31 +35,45 @@ export default {
   },
   computed: {
     endpoint() {
-      return this.makeGlancesUrl('alert');
+      return this.makeGlancesUrl(this.isLegacyApi ? 'alert' : 'alert/incidents');
     },
   },
   methods: {
     processData(alertData) {
+      const alerts = this.isLegacyApi
+        ? alertData.map(this.fromAlert)
+        : alertData.incidents.map(this.fromIncident);
+      this.noResults = alerts.length === 0;
+      this.alerts = this.noResults ? null : alerts;
+    },
+    fromAlert(alert) {
       const round = (num) => ((num && typeof num === 'number') ? Math.round(num) : num);
-      if (!alertData || alertData.length === 0) {
-        this.noResults = true;
-      } else {
-        const alerts = [];
-        alertData.forEach((alert) => {
-          alerts.push({
-            time: timestampToDateTime(alert.begin * 1000),
-            ongoing: (alert.end === -1),
-            timeAgo: getTimeAgo(alert.begin * 1000),
-            lasted: alert.end !== -1 ? getTimeDifference(alert.begin * 1000, alert.end * 1000) : 'Ongoing',
-            severity: alert.state,
-            category: alert.type,
-            value: round(alert.sum),
-            minMax: `Min: ${round(alert.min)}%<br>Avg: `
-              + `${round(alert.avg)}%<br>Max: ${round(alert.max)}%`,
-          });
-        });
-        this.alerts = alerts;
-      }
+      const begin = alert.begin * 1000;
+      const ongoing = alert.end === -1;
+      return {
+        time: timestampToDateTime(begin),
+        ongoing,
+        timeAgo: getTimeAgo(begin),
+        lasted: ongoing ? 'Ongoing' : getTimeDifference(begin, alert.end * 1000),
+        severity: alert.state,
+        category: alert.type,
+        value: round(alert.sum),
+        minMax: `Min: ${round(alert.min)}%<br>Avg: `
+          + `${round(alert.avg)}%<br>Max: ${round(alert.max)}%`,
+      };
+    },
+    /* Glances 5 incidents don't include the alert's values */
+    fromIncident(incident) {
+      const { begin, ongoing } = incident;
+      const category = [incident.plugin.toUpperCase(), incident.key, incident.field];
+      return {
+        time: begin ? timestampToDateTime(begin) : '',
+        ongoing,
+        timeAgo: begin ? getTimeAgo(begin) : '',
+        lasted: ongoing ? 'Ongoing' : (incident.duration || 'Unknown'),
+        severity: incident.level.toUpperCase(),
+        category: category.filter(Boolean).join(' '),
+      };
     },
   },
 };

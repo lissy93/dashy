@@ -25,10 +25,11 @@ export default {
   },
   methods: {
     processData(resp) {
-      if (typeof resp === 'string') {
-        this.uptimeStr = resp;
-      } else if (typeof resp === 'number') {
-        this.uptimeStr = this.formatSeconds(resp);
+      const uptime = resp?.seconds ?? resp;
+      if (typeof uptime === 'string') {
+        this.uptimeStr = uptime;
+      } else if (typeof uptime === 'number') {
+        this.uptimeStr = this.formatSeconds(uptime);
       } else {
         this.error('Unexpected uptime response format');
       }

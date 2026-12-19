@@ -65,12 +65,12 @@ export default {
       networkData.forEach((network, index) => {
         networks.push({
           name: network.interface_name,
-          speed: network.speed,
-          online: network.speed ? 'up' : 'down', // v3 to v4 is_up no longer seems to be a default response field
+          speed: network.bytes_speed_rate_per_sec ?? network.speed,
+          online: (network.is_up ?? network.speed) ? 'up' : 'down',
           currentDownload: network.bytes_recv,
           currentUpload: network.bytes_sent,
-          totalDownload: network.bytes_recv_gauge,
-          totalUpload: network.bytes_sent_gauge,
+          totalDownload: network.bytes_recv_cumul ?? network.bytes_recv_gauge,
+          totalUpload: network.bytes_sent_cumul ?? network.bytes_sent_gauge,
           changeDownload: this.previous && network.rx > this.previous[index].rx,
           changeUpload: this.previous && network.tx > this.previous[index].tx,
         });

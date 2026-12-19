@@ -24,7 +24,7 @@ export default {
   },
   computed: {
     endpoint() {
-      return this.makeGlancesUrl('quicklook');
+      return this.makeGlancesUrl(this.isLegacyApi ? 'quicklook' : 'percpu');
     },
   },
   created() {
@@ -35,7 +35,8 @@ export default {
     /* Converts returned data into format for the percentage charts */
     processData(cpuData) {
       const cpuSections = [];
-      cpuData.percpu.forEach((cpuInfo) => {
+      const cores = this.isLegacyApi ? cpuData.percpu : cpuData;
+      cores.forEach((cpuInfo) => {
         const cpuSection = [];
         const ignore = ['total', 'key', 'cpu_number', 'idle'];
         cpuSection.push({ label: 'Idle', size: cpuInfo.idle, color: '#20e253' });

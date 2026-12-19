@@ -110,10 +110,11 @@
 <script>
 import request from '@/utils/request';
 import WidgetMixin from '@/mixins/WidgetMixin';
-import { convertBytes } from '@/utils/MiscHelpers';
+import GlancesMixin from '@/mixins/GlancesMixin';
+import { convertBytes, convertDuration } from '@/utils/MiscHelpers';
 
 export default {
-  mixins: [WidgetMixin],
+  mixins: [WidgetMixin, GlancesMixin],
   data() {
     return {
       metricsData: {},
@@ -132,8 +133,8 @@ export default {
       }
       return this.options.systems;
     },
-    apiVersion() {
-      return this.options.apiVersion || 4;
+    requestTimeout() {
+      return this.options.timeout || 8000;
     },
     filteredPartitions() {
       if (!this.detailData.fs) return [];
@@ -151,6 +152,7 @@ export default {
     uptimeDisplay() {
       const { uptime } = this.detailData;
       if (uptime && typeof uptime === 'string') return uptime;
+      if (typeof uptime?.seconds === 'number') return convertDuration(uptime.seconds);
       return '-';
     },
   },
@@ -169,32 +171,12 @@ export default {
       this.fetchAllMetrics();
     },
 
-    makeSystemUrl(systemUrl, path) {
-      return `${systemUrl.replace(/\/$/, '')}/api/${this.apiVersion}/${path}`;
-    },
-
-    requestConfig(endpoint) {
-      const headers = {};
-      if (this.options.username && this.options.password) {
-        const creds = `${this.options.username}:${this.options.password}`;
-        headers.Authorization = `Basic ${window.btoa(creds)}`;
-      }
-      if (this.useProxy) {
-        return {
-          url: this.proxyReqEndpoint,
-          headers: this.proxyHeaders(endpoint, headers),
-        };
-      }
-      return { url: endpoint, headers };
-    },
-
-    async fetchSystemData(endpoint) {
-      const config = this.requestConfig(endpoint);
-      const response = await request.get(config.url, {
-        headers: config.headers,
-        timeout: this.options.timeout || 8000,
-      });
-      return response.data;
+    async fetchSystemData(systemUrl) {
+      const host = systemUrl.replace(/\/$/, '');
+      const version = await this.detectApiVersion(host);
+      const { data } = await request(this.requestConfig(`${host}/api/${version}/all`));
+      if (data.fs) data.fs = this.normalizeGlancesData(data.fs);
+      return data;
     },
 
     async fetchAllMetrics() {
@@ -208,15 +190,14 @@ export default {
     async fetchSystemMetrics(system) {
       const { url } = system;
       try {
-        const data = await this.fetchSystemData(
-          this.makeSystemUrl(url, 'all'),
-        );
+        const data = await this.fetchSystemData(url);
         this.processMetricsData(url, data);
         this.errors[url] = false;
         if (this.selectedSystem && this.selectedSystem.url === url) {
           this.detailData = data;
         }
-      } catch {
+      } catch (error) {
+        this.explainNotFound(error);
         this.errors[url] = true;
         if (this.selectedSystem && this.selectedSystem.url === url) {
           this.detailData = {};
@@ -284,9 +265,7 @@ export default {
 
     async fetchSystemDetails(system) {
       try {
-        const data = await this.fetchSystemData(
-          this.makeSystemUrl(system.url, 'all'),
-        );
+        const data = await this.fetchSystemData(system.url);
         this.detailData = data;
         this.errors[system.url] = false;
       } catch {

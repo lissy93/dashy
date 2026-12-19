@@ -21,7 +21,7 @@ export default {
       return this.options.limit || 100;
     },
     endpoint() {
-      return this.makeGlancesUrl(`network/history/${this.limit}`);
+      return this.makeGlancesHistoryUrl('network', this.limit);
     },
   },
   methods: {
