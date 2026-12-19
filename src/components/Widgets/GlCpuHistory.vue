@@ -21,12 +21,14 @@ export default {
       return this.options.limit || 100;
     },
     endpoint() {
-      return this.makeGlancesUrl(`cpu/history/${this.limit}`);
+      return this.makeGlancesHistoryUrl('cpu', this.limit);
     },
   },
   methods: {
     processData(cpuData) {
-      const { system, user } = cpuData;
+      const system = this.getGlancesHistorySeries(cpuData, 'system');
+      const user = this.getGlancesHistorySeries(cpuData, 'user');
+      if (system.length === 0 || user.length === 0) return;
       const labels = [];
       const systemValues = [];
       const userValues = [];

@@ -25,6 +25,19 @@ export default {
     fetchData() {
       this.makeRequest(this.endpoint, this.credentials).then(this.processData).catch(() => {});
     },
+    makeGlancesHistoryUrl(plugin, limit) {
+      const path = Number(this.apiVersion) >= 5
+        ? `${plugin}/history?nb=${limit}`
+        : `${plugin}/history/${limit}`;
+      return this.makeGlancesUrl(path);
+    },
+    getGlancesHistorySeries(data, field) {
+      if (Number(this.apiVersion) < 5) return data?.[field] || [];
+      const values = data?.series?.[field];
+      if (!Array.isArray(values) || !Array.isArray(data.timestamps)) return [];
+      // Glances 5 reports epoch seconds; chart helpers expect milliseconds.
+      return data.timestamps.map((timestamp, index) => [timestamp * 1000, values[index] ?? null]);
+    },
     /* Returns URL to Glances API endpoint */
     makeGlancesUrl(apiPath) {
       return `${this.hostname}/api/${this.apiVersion}/${apiPath}`;

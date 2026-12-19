@@ -21,12 +21,13 @@ export default {
       return this.options.limit || 100;
     },
     endpoint() {
-      return this.makeGlancesUrl(`mem/history/${this.limit}`);
+      return this.makeGlancesHistoryUrl('mem', this.limit);
     },
   },
   methods: {
     processData(memData) {
-      const readings = memData.percent;
+      const readings = this.getGlancesHistorySeries(memData, 'percent');
+      if (readings.length === 0) return;
       const labels = [];
       const systemValues = [];
       readings.forEach((dataPoint) => {
