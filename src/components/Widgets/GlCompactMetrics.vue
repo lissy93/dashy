@@ -110,10 +110,11 @@
 <script>
 import request from '@/utils/request';
 import WidgetMixin from '@/mixins/WidgetMixin';
-import { convertBytes } from '@/utils/MiscHelpers';
+import GlancesMixin from '@/mixins/GlancesMixin';
+import { convertBytes, convertDuration } from '@/utils/MiscHelpers';
 
 export default {
-  mixins: [WidgetMixin],
+  mixins: [WidgetMixin, GlancesMixin],
   data() {
     return {
       metricsData: {},
@@ -132,9 +133,6 @@ export default {
       }
       return this.options.systems;
     },
-    apiVersion() {
-      return this.options.apiVersion || 4;
-    },
     filteredPartitions() {
       if (!this.detailData.fs) return [];
       return this.detailData.fs.filter(d => d.mnt_point && d.size > 0);
@@ -151,6 +149,7 @@ export default {
     uptimeDisplay() {
       const { uptime } = this.detailData;
       if (uptime && typeof uptime === 'string') return uptime;
+      if (typeof uptime?.seconds === 'number') return convertDuration(uptime.seconds);
       return '-';
     },
   },
@@ -190,11 +189,12 @@ export default {
 
     async fetchSystemData(endpoint) {
       const config = this.requestConfig(endpoint);
-      const response = await request.get(config.url, {
+      const { data } = await request.get(config.url, {
         headers: config.headers,
         timeout: this.options.timeout || 8000,
       });
-      return response.data;
+      if (data.fs) data.fs = this.normalizeGlancesData(data.fs);
+      return data;
     },
 
     async fetchAllMetrics() {
@@ -216,7 +216,8 @@ export default {
         if (this.selectedSystem && this.selectedSystem.url === url) {
           this.detailData = data;
         }
-      } catch {
+      } catch (error) {
+        this.explainNotFound(error);
         this.errors[url] = true;
         if (this.selectedSystem && this.selectedSystem.url === url) {
           this.detailData = {};
