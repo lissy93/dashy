@@ -6,6 +6,7 @@ import SideBarItem from '@/components/Workspace/SideBarItem.vue';
 
 vi.mock('@/utils/request', () => ({ default: { get: vi.fn() } }));
 vi.mock('@/router', () => ({ default: { push: vi.fn() } }));
+vi.mock('@/utils/auth/Auth', () => ({ getCurrentUser: () => null, isLoggedInAsGuest: () => false }));
 
 function mountItem(item, props = {}) {
   return shallowMount(SideBarItem, {

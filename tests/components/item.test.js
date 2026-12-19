@@ -5,6 +5,7 @@ import { shallowMount } from '@vue/test-utils';
 import { createStore } from 'vuex';
 import Item from '@/components/LinkItems/Item.vue';
 import router from '@/router';
+import request from '@/utils/request';
 import pingCheck from '../../services/endpoints/ping-check';
 
 vi.mock('@/utils/request', () => {
@@ -15,6 +16,12 @@ vi.mock('@/utils/request', () => {
   return { default: fn };
 });
 vi.mock('@/router', () => ({ default: { push: vi.fn() } }));
+let mockGuestBlocked = false;
+vi.mock('@/utils/auth/Auth', () => ({
+  getCurrentUser: () => null,
+  isLoggedInAsGuest: () => false,
+  isGuestBlockedByServer: () => mockGuestBlocked,
+}));
 vi.mock('@/utils/logging/ErrorHandler', () => ({ default: vi.fn() }));
 vi.mock('@/assets/interface-icons/interactive-editor-edit-mode.svg', () => ({
   default: { template: '<span />' },
@@ -98,6 +105,7 @@ beforeEach(() => {
   });
   localStorage.getItem.mockReset();
   localStorage.setItem.mockReset();
+  mockGuestBlocked = false;
 });
 
 afterEach(() => {
@@ -211,6 +219,16 @@ describe('Computed: enableStatusCheck', () => {
     const { wrapper } = mountItem({ item: { id: '1', title: 'X', url: '#' } });
     expect(wrapper.vm.enableStatusCheck).toBe(false);
   });
+
+  it('false for guests the server would reject, and no check is made', () => {
+    mockGuestBlocked = true;
+    request.get.mockClear();
+    const { wrapper } = mountItem({
+      item: { id: '1', title: 'X', url: 'https://example.com', statusCheck: true },
+    });
+    expect(wrapper.vm.enableStatusCheck).toBe(false);
+    expect(request.get).not.toHaveBeenCalled();
+  });
 });
 
 describe('Computed: isPingCheckEnabled', () => {
@@ -234,6 +252,16 @@ describe('Computed: isPingCheckEnabled', () => {
 
   it('defaults to false', () => {
     const { wrapper } = mountItem({ item: { id: '1', title: 'X', url: '#' } });
+    expect(wrapper.vm.isPingCheckEnabled).toBe(false);
+  });
+
+  it('false for guests the server would reject', () => {
+    mockGuestBlocked = true;
+    const { wrapper } = mountItem({
+      item: {
+        id: '1', title: 'X', url: '#', pingCheckEnabled: true, pingCheckHost: 'example.com',
+      },
+    });
     expect(wrapper.vm.isPingCheckEnabled).toBe(false);
   });
 
