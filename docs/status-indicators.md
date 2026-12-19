@@ -49,6 +49,8 @@ sections:
     pingCheckHost: 192.168.1.1
 ```
 
+If you use OIDC or Keycloak with guest access, guests won't see the indicators, as the server only runs checks for signed-in users.
+
 ## Continuous Checking
 
 By default, with status indicators enabled Dashy will check an application or host status on page load, and will not keep indicators updated. This is usually the desirable behavior. However, if you do want the status indicators to continue to poll your running services or hosts, this can be enabled by setting the `statusCheckInterval` or `pingCheckInterval` attributes. Here you define an interval as an integer in seconds, and Dashy will poll your apps or hosts every x seconds. Note that if this number is very low (below 5 seconds), you may notice the app running slightly slower.
