@@ -224,6 +224,14 @@ export const isLoggedInAsGuest = () => {
   return guestEnabled && !loggedIn;
 };
 
+/* True for guests when the server requires sign-in for its API endpoints */
+export const isGuestBlockedByServer = () => {
+  if (!isLoggedInAsGuest()) return false;
+  if (isOidcEnabled()) return !isServerSideCheckDisabled();
+  const auth = getAppConfig().auth || {};
+  return isKeycloakEnabled() || Boolean(auth.enableHeaderAuth && auth.headerAuth);
+};
+
 /**
  * Checks if the current user has admin privileges.
  * If no users are set up, then function will always return true

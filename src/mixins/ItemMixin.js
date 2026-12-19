@@ -3,6 +3,7 @@ import request from '@/utils/request';
 import router from '@/router';
 import longPress from '@/directives/LongPress';
 import ErrorHandler from '@/utils/logging/ErrorHandler';
+import { isGuestBlockedByServer } from '@/utils/auth/Auth';
 import { makeWorkspaceRoute } from '@/utils/config/ConfigHelpers';
 import {
   openingMethod as defaultOpeningMethod,
@@ -49,6 +50,7 @@ export default {
     },
     /* Determines if user has enabled online status checks */
     enableStatusCheck() {
+      if (isGuestBlockedByServer()) return false;
       const globalPref = this.appConfig.statusCheck || false;
       const itemPref = this.item.statusCheck;
       return typeof itemPref === 'boolean' ? itemPref : globalPref;
@@ -70,6 +72,7 @@ export default {
     },
     /* Determines if user has enabled hosts ping checks */
     isPingCheckEnabled() {
+      if (isGuestBlockedByServer()) return false;
       const globalPref = this.appConfig.pingCheckEnabled || false;
       const itemPref = this.item.pingCheckEnabled;
       return (typeof itemPref === 'boolean' ? itemPref : globalPref) && !!this.pingCheckHost;
