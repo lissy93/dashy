@@ -247,6 +247,12 @@ export default {
     reducedMotion() {
       return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     },
+    /* Re-runs a check every few seconds, skipping it while the item is hidden */
+    pollWhileShown(check, seconds) {
+      return setInterval(() => {
+        if (this.$el?.offsetParent) check();
+      }, seconds * 1000);
+    },
     openItemSettings() {
       this.editMenuOpen = true;
       this.contextMenuOpen = false;
@@ -282,7 +288,7 @@ export default {
       this.checkPingStatus();
       // If continious ping checking is enabled, then start ever-lasting loop
       if (this.pingCheckInterval > 0) {
-        this.pingIntervalId = setInterval(this.checkPingStatus, this.pingCheckInterval * 1000);
+        this.pingIntervalId = this.pollWhileShown(this.checkPingStatus, this.pingCheckInterval);
       }
     }
     // If status checking is enabled, then check service status
@@ -290,7 +296,7 @@ export default {
       this.checkWebsiteStatus();
       // If continious status checking is enabled, then start ever-lasting loop
       if (this.statusCheckInterval > 0) {
-        this.intervalId = setInterval(this.checkWebsiteStatus, this.statusCheckInterval * 1000);
+        this.intervalId = this.pollWhileShown(this.checkWebsiteStatus, this.statusCheckInterval);
       }
     }
   },
