@@ -3008,9 +3008,7 @@ Glances is a cross-platform monitoring tool developed by [@nicolargo](https://gi
 
 If you don't already have it installed, either follow the [Installation Guide](https://github.com/nicolargo/glances/blob/master/README.rst) for your system, or setup [with Docker](https://glances.readthedocs.io/en/latest/docker.html), or use the one-line install script: `curl -L https://bit.ly/glances | /bin/bash`.
 
-If you are using Docker to run glances make sure to add the enviroment variable `-e TZ = {YourTimeZone}`. You can get a list of valid timezones by running `timedatectl list-timezones` on any linux system. This is needed so the graphs show the currect time.
-
-Here an example for Docker
+Here's an example for Docker:
 ```
  docker run -d \
     --name glances \
@@ -3019,16 +3017,23 @@ Here an example for Docker
     -p 61208:61208 \
     --pid host \
     --privileged \
-    -e GLANCES_OPT=-w \
+    -e GLANCES_OPT="-w -B 0.0.0.0" \
     -e PUID=1000 \
     -e PGID=1000 \
     -e TZ=Europe/Zurich \
     nicolargo/glances:latest
 ```
 
-Glances can be launched with the `glances` command. You'll need to run it in web server mode, using the `-w` option for the API to be reachable. If you don't plan on using the Web UI, then you can disable it using `--disable-webui`. See the [command reference docs](https://glances.readthedocs.io/en/latest/cmds.html) for more info.
+#### Notes
 
-If Glances is running on a Windows system it is recommended to add the following arguments ```--disable-plugin all --enable-plugin cpu,mem,diskio,ip,network,containers,quicklook,load,fs,alert -w``` This is due to Glances not being that stable on windows, so disabling all plugins that aren't used by Dashy widgets can save on ressources.
+- Glances must run in web server mode (`-w`). Add `--disable-webui` if you don't need its own UI. See the [command reference](https://glances.readthedocs.io/en/latest/cmds.html)
+- Glances 5 listens on `127.0.0.1` by default, so add `-B 0.0.0.0` to make it reachable from Dashy
+- Widgets use the Glances 5 API by default. For Glances 4 set `apiVersion: 4`, otherwise widgets show a "not found" error
+- Glances 5 only sends CORS headers when `cors_origins` is set in its config. Without that, use `useProxy: true`
+- If Glances has a password, set `username`, `password` and `useProxy: true`
+- In Docker, set your timezone (e.g. `-e TZ=Europe/London`) so charts show the right time
+- Each widget needs its Glances plugin enabled. CPU temperature and GPU widgets also need hardware Glances can read
+- On Windows, Glances can be unstable, so only enable the plugins Dashy uses: `--disable-plugin all --enable-plugin cpu,percpu,mem,diskio,ip,network,quicklook,load,fs,uptime,sensors,gpu`. On Glances 4, also add `alert` (Glances 5 won't start if it's listed)
 
 #### Options
 
@@ -3039,14 +3044,12 @@ All Glance's based widgets require a `hostname`. All other parameters are option
 **`hostname`** | `string` |  Required | The URL or IP + port to your Glances instance (without a trailing slash)
 **`username`** | `string` |  _Optional_ | If you have setup basic auth on Glances, specify username here (defaults to `glances`)
 **`password`** | `string` |  _Optional_ | If you have setup basic auth on Glances, specify password here. **Note**: since this password is in plaintext, it is important not to reuse it anywhere else
-**`apiVersion`** | `string` |  _Optional_ | Specify an API version, defaults to V `3`. Note that support for older versions is limited
+**`apiVersion`** | `number` |  _Optional_ | Glances API version. Defaults to `5`, set to `4` if you're using Glances 4. Note that support for older versions is limited
 **`limit`** | `number` |  _Optional_ | For widgets that show a time-series chart, optionally limit the number of data points returned. A higher number will show more historical results, but will take longer to load. A value between 300 - 800 is usually optimal
-
-Note that if auth is configured, requests must be proxied with `useProxy: true`
 
 #### Info
 
-- **CORS**: 🟢 Enabled
+- **CORS**: 🟠 Proxied
 - **Auth**: 🟠 Optional
 - **Price**: 🟢 Free
 - **Host**: Self-Hosted (see [GitHub - Nicolargo/Glances](https://github.com/nicolargo/glances))
@@ -3386,7 +3389,7 @@ A multi-system overview widget that displays CPU, memory and disk usage for mult
 **Field** | **Type** | **Required** | **Description**
 --- | --- | --- | ---
 **`systems`** | `array` | Required | An array of systems to monitor, each with `header` (display name) and `url` (Glances base URL)
-**`apiVersion`** | `number` | _Optional_ | Glances API version. Defaults to `4`
+**`apiVersion`** | `number` | _Optional_ | Glances API version. Defaults to `5`, set to `4` if you're using Glances 4
 **`username`** | `string` | _Optional_ | If Glances is password-protected, specify the username
 **`password`** | `string` | _Optional_ | If Glances is password-protected, specify the password
 
@@ -3564,14 +3567,14 @@ Or, human-readable disk usage from a [Glances](https://nicolargo.github.io/glanc
 - type: customapi
   useProxy: true
   options:
-    url: http://192.168.0.1:61208/api/4/fs
+    url: http://192.168.0.1:61208/api/5/fs
     mappings:
-      - field: 0.mnt_point
+      - field: data.0.mnt_point
         label: Mount
-      - field: 0.used
+      - field: data.0.used
         label: Used
         format: bytes
-      - field: 0.percent
+      - field: data.0.percent
         label: Used %
         format: percent
 ```
