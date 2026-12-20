@@ -27,6 +27,7 @@ beforeAll(async () => {
       case '/redirect': res.writeHead(302, { Location: '/ok' }); break;
       case '/redirect-loop': res.writeHead(302, { Location: '/redirect-loop' }); break;
       case '/needs-header': res.writeHead(req.headers['x-key'] ? 200 : 401); break;
+      case '/needs-secret': res.writeHead(req.headers['x-key'] === 'hunter2' ? 200 : 401); break;
       default: res.writeHead(404);
     }
     res.end();
@@ -68,6 +69,16 @@ describe('Status check', () => {
     // the % in the value would throw if the headers param were decoded twice
     const headers = encodeURIComponent(JSON.stringify({ 'X-Key': '50% off' }));
     expect((await check(`${base}/needs-header`, `&headers=${headers}`)).successStatus).toBe(true);
+  });
+
+  it('fills in env var placeholders in custom headers', async () => {
+    process.env.DASHY_TEST_STATUS_KEY = 'hunter2';
+    const headers = encodeURIComponent(JSON.stringify({ 'X-Key': 'DASHY_TEST_STATUS_KEY' }));
+    try {
+      expect((await check(`${base}/needs-secret`, `&headers=${headers}`)).successStatus).toBe(true);
+    } finally {
+      delete process.env.DASHY_TEST_STATUS_KEY;
+    }
   });
 
   it('reports an unreachable host as offline', async () => {
