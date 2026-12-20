@@ -104,6 +104,16 @@
 
 ---
 
+## Bitpont Market Desk
+
+> By [@bitpont](https://github.com/bitpont) <sup>Re: [#2490](https://github.com/Lissy93/dashy/issues/2490)</sup>
+
+> I built this dashboard to keep the same asset easy to find across different networks. Typing USDC in Dashy brings up the Base and Ethereum Aave reserves, a Solana pair and a bridge route. Config is [available here](https://github.com/bitpont/integrations/blob/fc12416a003179fd9575eb26dd250fe16ef5d381/dashy/conf.yml)
+
+![screenshot-bitpont-market-desk](https://raw.githubusercontent.com/bitpont/integrations/fc12416a003179fd9575eb26dd250fe16ef5d381/dashy/Bitpont-Dashy.png)
+
+---
+
 ## The Private Dashboard
 
 > By [@DylanBeMe](https://github.com/DylanBeMe) <sup>Re: [#419](https://github.com/Lissy93/dashy/issues/419)</sup>
