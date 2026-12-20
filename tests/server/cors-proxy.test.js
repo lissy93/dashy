@@ -14,7 +14,7 @@ const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dashy-cors-test-'));
 process.env.USER_DATA_DIR = tmpDir;
 
 const app = require('../../services/app');
-const { substituteEnv } = require('../../services/endpoints/cors-proxy');
+const { substituteEnv } = require('../../services/utils/env-placeholders');
 
 describe('CORS proxy', () => {
   it('rejects missing Target-URL', async () => {

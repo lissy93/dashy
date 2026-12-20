@@ -261,7 +261,7 @@ const app = express()
           res.setHeader('Content-Type', 'application/json');
           res.end(results);
         }
-      });
+      }, { resolveEnv: true });
     } catch (e) {
       printWarning(`Error running status check for ${req.url}\n`, e);
       if (!res.headersSent) {
