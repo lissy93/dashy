@@ -222,11 +222,11 @@ These are opt-in requests (you configure widgets or other features to use them).
 ✅ **Solution**: Configure firewall rules, or disable these endpoints entirely with the `DISABLE_PROXY_ENDPOINTS=true` env var
 
 #### The CORS proxy uses widget env var secrets
-Widgets can reference an environmental variable instead of a hard-coded key (e.g. `apiKey: DASHY_WEATHER_TOKEN`), and the proxy swaps in the real value server-side. That keeps the key out of your config and the browser, but not away from people who can use your dashboard. The proxy fills in the value for every viewer's widgets, so anyone who can reach it can use the key, or have it sent to a host they choose. It can't be limited to admins without breaking widgets for everyone else.
+Widgets can reference an environmental variable instead of a hard-coded key (e.g. `apiKey: DASHY_WEATHER_TOKEN`), and the proxy swaps in the real value server-side. Status checks do the same for `statusCheckHeaders`. That keeps the key out of your config and the browser, but not away from people who can use your dashboard. The proxy fills in the value for every viewer's widgets, so anyone who can reach it can use the key, or have it sent to a host they choose. It can't be limited to admins without breaking widgets for everyone else.
 
 Only `DASHY_`, `VITE_APP_` and `VUE_APP_` vars are substituted, so your other env vars stay unreachable.
 
-✅ **Solution**: Enable server-side auth (a `users` list without `ENABLE_HTTP_AUTH` doesn't protect the proxy), and only give access to people you'd trust with those keys. If you don't use proxied widgets, set `DISABLE_PROXY_ENDPOINTS=true`.
+✅ **Solution**: Enable server-side auth (a `users` list without `ENABLE_HTTP_AUTH` doesn't protect the proxy), and only give access to people you'd trust with those keys. If you don't use proxied widgets or status checks, set `DISABLE_PROXY_ENDPOINTS=true`.
 
 #### Config write leads to stored code execution
 Widgets execute user-controlled code. The code for these widgets live in your YAML config, which can be updated by admins with the config-manager save endpoint. It's the expected functionality that admins can update the config, and add widgets here.

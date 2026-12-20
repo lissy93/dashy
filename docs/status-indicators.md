@@ -73,6 +73,8 @@ You can set the `statusCheckUrl` property on any given item in order to do this.
 If your service is responding with an error, despite being up and running, it is most likely because custom headers for authentication, authorization or encoding are required. You can define these headers under the `statusCheckHeaders` property for any service. It should be defined as an object format, with the name of header as the key, and header content as the value.
 For example, `statusCheckHeaders: { 'X-Custom-Header': 'foobar' }`
 
+To keep a secret out of your config, set the value to the name of an [environment variable](/docs/management#passing-in-environmental-variables) starting with `DASHY_`, and the server will swap in its value. For example, `statusCheckHeaders: { Authorization: DASHY_ES_AUTH }`, with `DASHY_ES_AUTH='Basic <base64 credentials>'` set in Dashy's environment.
+
 ## Disabling Security
 
 By default, (if you're using HTTPS) any requests to insecure or non-HTTPS content will be blocked. This will cause the status check to fail. If you trust the endpoint (e.g. you're self-hosting it), then you can disable this security measure for an individual item. This is done by setting `statusCheckAllowInsecure: true`
