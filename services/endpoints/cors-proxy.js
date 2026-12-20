@@ -5,31 +5,9 @@
  */
 
 const request = require('../utils/request');
-const { validateTargetUrl } = request;
+const { substituteEnv } = require('../utils/env-placeholders');
 
-// If reference to env var is present, substitute for env var value if set
-const PLACEHOLDER_RE = /\b(?:DASHY_|VITE_APP_|VUE_APP_)\w+/g;
-const warnedPlaceholders = new Set();
-const resolvePlaceholder = (name) => {
-  const value = process.env[name];
-  if (value !== undefined) return value;
-  if (!warnedPlaceholders.has(name)) {
-    warnedPlaceholders.add(name);
-    // eslint-disable-next-line no-console
-    console.warn(`[cors-proxy] Env-var placeholder '${name}' is referenced but not set`);
-  }
-  return name;
-};
-const substituteEnv = (val) => {
-  if (typeof val === 'string') return val.replace(PLACEHOLDER_RE, resolvePlaceholder);
-  if (Array.isArray(val)) return val.map(substituteEnv);
-  if (val && typeof val === 'object') {
-    const out = {};
-    Object.keys(val).forEach((k) => { out[k] = substituteEnv(val[k]); });
-    return out;
-  }
-  return val;
-};
+const { validateTargetUrl } = request;
 
 /* Swaps env var name for real value, for widget environmental variable configs */
 const substituteBasicAuth = (value) => {
@@ -147,4 +125,3 @@ const handler = (req, res) => {
 };
 
 module.exports = handler;
-module.exports.substituteEnv = substituteEnv;
