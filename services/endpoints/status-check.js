@@ -4,6 +4,7 @@
  * endpoint, and then resolve the response status code, time taken, and short message
  */
 const request = require('../utils/request');
+const { substituteEnv } = require('../utils/env-placeholders');
 
 const { validateTargetUrl } = request;
 
@@ -99,7 +100,7 @@ const immediateError = (render) => {
 };
 
 /* Main function, will check if a URL present, and call function */
-module.exports = (paramStr, render) => {
+module.exports = (paramStr, render, { resolveEnv = false } = {}) => {
   if (!paramStr || !paramStr.includes('=')) {
     immediateError(render);
   } else {
@@ -108,7 +109,8 @@ module.exports = (paramStr, render) => {
     const url = params.get('url') || '';
     const acceptCodes = params.get('acceptCodes');
     const maxRedirects = Number(params.get('maxRedirects')) || 5;
-    const headers = decodeHeaders(params.get('headers'));
+    const rawHeaders = decodeHeaders(params.get('headers'));
+    const headers = resolveEnv ? substituteEnv(rawHeaders) : rawHeaders;
     const enableInsecure = !!params.get('enableInsecure');
     if (!url || url === 'undefined') {
       immediateError(render);
