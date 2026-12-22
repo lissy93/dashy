@@ -17,6 +17,7 @@ Dashy has support for displaying dynamic content in the form of widgets. There a
   - [Crypto Watch List](#crypto-watch-list)
   - [Crypto Price History](#crypto-token-price-history)
   - [Crypto Wallet Balance](#wallet-balance)
+  - [Nano Wallet Balance](#nano-wallet-balance)
   - [Code Stats](#code-stats)
   - [Mullvad Status](#mullvad-status)
   - [Email Aliases (addy.io)](#addyio)
@@ -626,6 +627,41 @@ Keep track of your crypto balances and see recent transactions. Data is fetched 
 - **Auth**: 🟢 Not Required
 - **Price**: 🟢 Free
 - **Privacy**: _See [BlockCypher Privacy Policy](https://www.blockcypher.com/privacy.html)_
+
+---
+
+### Nano Wallet Balance
+
+Keep track of the balance of a [Nano](https://nano.org/) (XNO) account and see its recent transactions. Nano is not supported by BlockCypher, so this widget reads the account straight from a Nano node, using the [`account_info`](https://docs.nano.org/commands/rpc-protocol/#account_info) and [`account_history`](https://docs.nano.org/commands/rpc-protocol/#account_history) RPC calls. By default it uses [SomeNano](https://somenano.com/)'s public node, which needs no key, but you can point it at your own node instead. The address and each transaction link to the [Nanexplorer](https://nanexplorer.com/) block explorer.
+
+#### Options
+
+**Field** | **Type** | **Required** | **Description**
+--- | --- | --- | ---
+**`address`** | `string` | Required | The Nano account to monitor (`nano_...`). This is your wallet's **public** address
+**`label`** | `string` | _Optional_ | Title shown above the widget. Defaults to `Nano Wallet`
+**`rpc`** | `string` | _Optional_ | URL of a Nano node RPC that accepts `account_info` and `account_history`, e.g. your own node at `http://192.168.1.10:7076`. Defaults to `https://node.somenano.com/proxy`. A node that does not send CORS headers needs `useProxy: true`
+**`limit`** | `number` | _Optional_ | Limit the number of transactions to display. Defaults to `10`
+**`decimals`** | `number` | _Optional_ | Number of decimal places to show for amounts. Defaults to `6`
+**`hideQrCode`** | `boolean` | _Optional_ | Hide the QR code of the address. Defaults to `false`
+
+#### Example
+
+```yaml
+- type: nano-wallet-balance
+  options:
+    address: nano_1nanode8ngaakzbck8smq6ru9bethqwyehomf79sae1k7xd47dkidjqzffeg
+    limit: 5
+```
+
+#### Info
+
+- **CORS**: 🟢 Enabled
+- **Auth**: 🟢 Not Required
+- **Price**: 🟢 Free
+- **Privacy**: _See [SomeNano](https://somenano.com/) (or your own node), and the [QuickChart Privacy Policy](https://quickchart.io/privacy/) for the QR code_
+
+Amounts are returned by the node in raw units (1 XNO = 10<sup>30</sup> raw) and are converted exactly, then rounded down. "Receivable" is XNO that has been sent to the account but not yet received by its wallet. An address that has never received a transaction is shown as "Not opened yet".
 
 ---
 

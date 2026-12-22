@@ -242,6 +242,8 @@ const defaults = {
     minecraftStatus: 'https://api.mcsrvstat.us/',
     mullvad: 'https://am.i.mullvad.net/json',
     mvg: 'https://www.mvg.de/api/fib/v2/',
+    nanoQrCode: 'https://quickchart.io/qr',
+    nanoRpc: 'https://node.somenano.com/proxy',
     userIpLookup: 'https://api.ipify.org?format=json',
     publicIp2: 'https://api.ipgeolocation.io/ipgeo',
     publicIp3: 'http://ip-api.com/json',
