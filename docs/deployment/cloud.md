@@ -22,6 +22,10 @@ Deploy Dashy with a single click on Hostinger - pre-configured and ready to run.
 Hostinger is kindly sponsoring another project of ours, [Web-Check](https://github.com/lissy93/web-check).
 You can use [this link](https://www.hostg.xyz/aff_c?offer_id=48&aff_id=243972&url_id=6825) to get ~70% off a VPS of your choice. If you'd prefer a non-affiliate link, you can use this link: [https://www.hostinger.com/applications/dashy](https://www.hostinger.com/applications/dashy).
 
+### NoctHost
+
+[NoctHost](https://nocthost.com/apps/dashy) provides a one-click Docker deployment of Dashy on an hourly Linux VPS with a persistent `/app/user-data/conf.yml` volume, bound to `127.0.0.1:8080` by default for SSH tunnel access until you place it behind an HTTPS reverse proxy.
+
 ---
 
 ## Static Hosting Providers
