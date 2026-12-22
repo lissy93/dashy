@@ -46,8 +46,7 @@ export default {
       return this.options.units || 'metric';
     },
     hasCoordinates() {
-      const { lat, lon } = this.options;
-      return (lat || lat === 0) && (lon || lon === 0);
+      return [this.options.lat, this.options.lon].every((coord) => coord || coord === 0);
     },
     endpoint() {
       const apiKey = this.parseAsEnvVar(this.options.apiKey);
