@@ -584,7 +584,19 @@
       "user": "utenti",
       "using": "occupa",
       "version": "versione",
-      "wasted": "sprecati"
+      "wasted": "sprecati",
+      "quota-disabled": "La quota disco non è abilitata per questo utente",
+      "quota-enabled": "La quota disco è abilitata per questo utente"
+    },
+    "apod": {
+      "watch-video": "Guarda il video"
     }
+  },
+  "workspace": {
+    "expand-sidebar": "Espandi la barra laterale",
+    "collapse-sidebar": "Comprimi la barra laterale",
+    "open-apps": "App aperte",
+    "close-app": "Chiudi {app}",
+    "empty-state": "Seleziona un'app dalla barra laterale per aprirla qui"
   }
 }
