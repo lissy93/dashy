@@ -45,11 +45,14 @@ export default {
     units() {
       return this.options.units || 'metric';
     },
+    hasCoordinates() {
+      return [this.options.lat, this.options.lon].every((coord) => coord || coord === 0);
+    },
     endpoint() {
       const apiKey = this.parseAsEnvVar(this.options.apiKey);
       const { city, cityId, lat, lon } = this.options;
       let locationParams;
-      if (lat && lon) {
+      if (this.hasCoordinates) {
         locationParams = `lat=${lat}&lon=${lon}`;
       } else if (cityId) {
         locationParams = `id=${cityId}`;
@@ -116,7 +119,7 @@ export default {
       const ops = this.options;
       if (!ops.apiKey) this.error('Missing API key for OpenWeatherMap');
 
-      if ((!ops.lat || !ops.lon) && !ops.city && !ops.cityId) {
+      if (!this.hasCoordinates && !ops.city && !ops.cityId) {
         this.error('A city name, city ID or lat + lon is required to fetch weather');
       }
 

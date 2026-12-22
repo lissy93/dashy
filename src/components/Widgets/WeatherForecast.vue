@@ -55,12 +55,15 @@ export default {
     numDays() {
       return this.options.numDays || 6;
     },
+    hasCoordinates() {
+      return [this.options.lat, this.options.lon].every((coord) => coord || coord === 0);
+    },
     endpoint() {
       const apiKey = this.parseAsEnvVar(this.options.apiKey);
       const { city, cityId, lat, lon } = this.options;
       const cnt = this.numDays * 8; // API returns 3-hourly entries; request enough to cover numDays
       let locationParams;
-      if (lat && lon) {
+      if (this.hasCoordinates) {
         locationParams = `lat=${lat}&lon=${lon}`;
       } else if (cityId) {
         locationParams = `id=${cityId}`;
@@ -157,7 +160,7 @@ export default {
     checkProps() {
       const ops = this.options;
       if (!ops.apiKey) this.error('Missing API key for OpenWeatherMap');
-      if (!ops.city && !ops.cityId && !(ops.lat && ops.lon)) {
+      if (!ops.city && !ops.cityId && !this.hasCoordinates) {
         this.error('A city name, city ID or lat + lon is required to fetch weather');
       }
       if (ops.units && ops.units !== 'metric' && ops.units !== 'imperial') {
