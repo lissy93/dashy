@@ -1,17 +1,33 @@
 {
+  "general": {
+    "close-modal": "대화 상자 닫기",
+    "confirm": "확인",
+    "cancel": "취소"
+  },
   "home": {
     "no-results": "검색 결과 없음",
     "no-data": "설정된 데이터 없음",
-    "no-items-section": "아직 표시할 항목이 없습니다"
+    "no-items-section": "아직 표시할 항목이 없습니다",
+    "session-expired-line1": "세션이 만료되었습니다",
+    "session-expired-line2": "대시보드에 접근하려면 다시 인증하세요",
+    "sign-in-again": "다시 로그인"
   },
   "search": {
     "search-label": "검색",
     "search-placeholder": "검색어를 입력하여 필터링",
     "clear-search-tooltip": "초기화",
-    "enter-to-search-web": "웹에서 검색하려면 Enter 키를 누르세요"
+    "enter-to-search-web": "웹에서 검색하려면 Enter 키를 누르세요",
+    "enter-to-open-url": "Enter 키를 눌러 URL 열기",
+    "enter-to-launch-first": "Enter 키를 눌러 첫 번째 결과 열기"
+  },
+  "splash-screen": {
+    "loading": "불러오는 중"
   },
   "login": {
     "title": "Dashy",
+    "guest-label": "게스트 접근",
+    "oidc-label": "통합 로그인(SSO)",
+    "oidc-login-button": "SSO로 로그인",
     "username-label": "사용자 이름",
     "password-label": "비밀번호",
     "login-button": "로그인",
@@ -31,7 +47,42 @@
     "already-logged-in-text": "이미 로그인되어 있습니다",
     "proceed-to-dashboard": "대시보드로 이동",
     "log-out-button": "로그아웃",
-    "proceed-guest-button": "게스트로 계속"
+    "proceed-guest-button": "게스트로 계속",
+    "guest-intro-1": "이 인스턴스는 게스트 접근이 허용되어 있습니다.",
+    "guest-intro-2": "게스트는 대시보드를 보기만 할 수 있으며, 변경 사항을 디스크에 저장할 수 없습니다.",
+    "error": "오류",
+    "error-no-user-configured": "인증이 활성화되지 않았거나 설정된 사용자가 없습니다",
+    "error-go-home-button": "홈으로 이동",
+    "logged-in-guest": "게스트로 로그인했습니다. 이동하는 중...",
+    "authenticated-redirecting": "인증되었습니다. 이동하는 중...",
+    "error-guest-access": "게스트 접근이 허용되지 않습니다"
+  },
+  "app-info": {
+    "title": "앱 정보",
+    "sponsor-heading": "Dashy 후원하기",
+    "sponsor-l1-prefix": "Dashy가 마음에 드신다면",
+    "sponsor-l1-link": "GitHub에서 후원해 주세요.",
+    "sponsor-l1-suffix": "지속적인 개발에 큰 힘이 됩니다 🩷",
+    "report-bug": "버그 신고",
+    "report-bug-description": "버그를 발견하셨다면",
+    "report-bug-debug-link": "디버그 메뉴를 확인한",
+    "report-bug-middle": "뒤",
+    "report-bug-link": "이슈를 등록해 주세요",
+    "more-info": "추가 정보",
+    "source": "소스 코드",
+    "documentation": "문서",
+    "privacy-and-security": "개인정보 및 보안",
+    "privacy-and-security-l1": "Dashy가 데이터를 관리하는 방식은 다음 문서를 참고하세요:",
+    "privacy-and-security-privacy-policy": "개인정보 처리방침",
+    "privacy-and-security-advice": "대시보드 보안 설정에 관한 안내는 다음 문서를 참고하세요:",
+    "privacy-and-security-advice-link": "관리 문서",
+    "privacy-and-security-security-issue": "보안 문제로 의심되는 점을 발견하셨다면 다음 정책에 따라 신고해 주세요:",
+    "privacy-and-security-security-policy": "보안 정책",
+    "license": "라이선스",
+    "license-under": "라이선스:",
+    "list-contributors": "전체 기여자 목록과 감사 인사는 다음을 참고하세요:",
+    "list-contributors-link": "크레딧",
+    "version": "버전"
   },
   "config": {
     "main-tab": "메인 메뉴",
@@ -46,7 +97,10 @@
     "edit-cloud-sync-button": "클라우드 동기화 수정",
     "change-language-button": "언어 변경",
     "reset-settings-button": "설정 초기화",
+    "disabled-note": "일부 설정 기능은 관리자가 비활성화했습니다",
+    "small-screen-note": "매우 작은 화면을 사용하고 있어 이 메뉴의 일부 화면이 제대로 표시되지 않을 수 있습니다",
     "app-info-button": "앱 정보",
+    "debug-info-button": "디버그 정보",
     "backup-note": "변경하기 전에 설정을 백업하는 것이 좋습니다.",
     "reset-config-msg-l1": "로컬 저장소에서 모든 사용자 설정이 제거되지만 'conf.yml' 파일에는 영향을 미치지 않습니다.",
     "reset-config-msg-l2": "나중에 사용하려면 먼저 로컬에서 변경한 내용을 백업해야 합니다.",
@@ -57,7 +111,11 @@
     "css-save-btn": "변경 사항을 저장",
     "css-note-label": "노트",
     "css-note-l2": "스타일 재정의는 로컬에만 저장되므로 CSS 사본을 만드는 것이 좋습니다.",
-    "css-note-l3": "모든 사용자 정의 스타일을 제거하려면 내용을 삭제하고 변경 사항 저장을 누르십시오."
+    "css-note-l3": "모든 사용자 정의 스타일을 제거하려면 내용을 삭제하고 변경 사항 저장을 누르십시오.",
+    "custom-css": {
+      "title": "사용자 지정 CSS",
+      "base-theme": "기본 테마"
+    }
   },
   "alternate-views": {
     "alternate-view-heading": "뷰 전환",
@@ -65,28 +123,126 @@
     "workspace": "워크스페이스",
     "minimal": "미니멀"
   },
+  "workspace": {
+    "expand-sidebar": "사이드바 펼치기",
+    "collapse-sidebar": "사이드바 접기",
+    "open-apps": "열린 앱",
+    "close-app": "{app} 닫기",
+    "empty-state": "사이드바에서 앱을 선택하면 여기에 열립니다"
+  },
+  "remote-config": {
+    "title": "원격 설정을 불러올까요?",
+    "apply-button": "미리보기 적용",
+    "intro": "외부 URL에서 설정을 불러오려고 합니다. 계속하시겠습니까?",
+    "warning": "진행하기 전에 불러올 내용을 반드시 확인하세요. 불러오면 브라우저가 이 설정에 지정된 클라이언트 측 코드를 실행할 수 있게 됩니다.",
+    "field-title": "제목",
+    "field-source": "출처",
+    "field-sections": "섹션",
+    "field-items": "항목",
+    "preview-note": "미리보기 전용입니다. 디스크에 아무것도 변경하지 않으며 Dashy 인스턴스에도 전혀 영향을 주지 않습니다.",
+    "applied-toast": "원격 설정을 적용했습니다(미리보기 전용)",
+    "previewing-banner": "원격 설정 미리보기 중",
+    "revert-button": "되돌리기",
+    "error-invalid-url": "원격 설정 URL이 올바르지 않습니다(http 또는 https여야 함)",
+    "error-fetch": "원격 설정을 가져올 수 없습니다. URL에 접속할 수 있고 CORS가 허용되어 있는지 확인하세요.",
+    "error-parse": "원격 설정이 올바른 YAML이 아닙니다",
+    "error-not-config": "원격 파일이 Dashy 설정 파일이 아닌 것 같습니다",
+    "error-apply": "원격 설정을 적용하지 못했습니다"
+  },
   "settings": {
     "theme-label": "테마",
     "layout-label": "레이아웃",
     "layout-auto": "자동",
     "layout-horizontal": "수평 배치",
     "layout-vertical": "수직 배치",
+    "layout-masonry": "벽돌형",
     "item-size-label": "항목 크기",
     "item-size-small": "작게",
     "item-size-medium": "중간",
     "item-size-large": "크게",
+    "language-label": "언어",
     "config-launcher-label": "설정",
     "config-launcher-tooltip": "설정 업데이트",
+    "nav-links-tooltip": "탐색 및 설정",
+    "toggle-nav-aria": "탐색 메뉴 열기/닫기",
     "sign-out-tooltip": "로그아웃",
     "sign-in-tooltip": "로그인",
-    "sign-in-welcome": "{username}님 환영합니다!"
+    "sign-in-welcome": "{username}님 환영합니다!",
+    "please-login": "모든 기능을 사용하려면 로그인하세요",
+    "hide": "숨기기",
+    "options-title": "옵션",
+    "options-tooltip": "옵션"
   },
   "updates": {
     "app-version-note": "Dashy 버전",
     "up-to-date": "최신 버전",
     "out-of-date": "업데이트 가능",
     "unsupported-version-l1": "지원되지 않는 버전의 Dashy를 사용하고 있습니다.",
-    "unsupported-version-l2": "최상의 경험과 최신 보안 패치를 위해 다음 버전으로 업데이트하세요."
+    "unsupported-version-l2": "최상의 경험과 최신 보안 패치를 위해 다음 버전으로 업데이트하세요.",
+    "sw-update-available": "Dashy의 새 버전을 사용할 수 있습니다.",
+    "sw-update-action": "새로 고침"
+  },
+  "debug": {
+    "getting-help": "도움 받기",
+    "getting-help-msg": "문제가 생겼다면 커뮤니티에서 도움을 받을 수 있습니다.",
+    "resources": {
+      "troubleshooting-name": "문제 해결",
+      "troubleshooting-desc": "자주 발생하는 문제의 해결 방법을 정리해 두었습니다",
+      "docs-name": "문서",
+      "docs-desc": "사용 안내와 설정 방법",
+      "source-name": "소스 코드",
+      "source-desc": "또는 코드를 보고 직접 원인을 찾을 수 있습니다",
+      "email-name": "이메일 지원",
+      "email-note": "(후원자 전용)",
+      "email-desc": "메일을 보내 주시면 도와드리겠습니다"
+    },
+    "reporting-bug": "버그 신고",
+    "reporting-bug-l1-prefix": "의도대로 작동하지 않는 부분을 발견하셨다면 GitHub 저장소에",
+    "reporting-bug-l1-link": "이슈를 등록해",
+    "reporting-bug-l1-suffix": "주세요.",
+    "reporting-bug-l2-intro": "버그를 신고할 때는 다음과 같은 관련 정보를 함께 적어 주세요.",
+    "reporting-bug-list": {
+      "version": "Dashy 버전",
+      "deployment": "배포 방식",
+      "errors": "오류 로그",
+      "config": "설정 일부",
+      "overrides": "관련 재정의 설정",
+      "environment": "환경 정보"
+    },
+    "reporting-bug-note": "민감한 정보는 반드시 가려 주세요. 디버깅, 진단, 수정에 필요한 정보가 부족한 이슈는 닫힐 수 있습니다. 시간 제약으로 인해 후원자의 지원 및 기능 요청을 우선 처리합니다.",
+    "app-version": "앱 버전",
+    "error-log": "오류 로그",
+    "error-log-hint-prefix": "브라우저 로그를 보는 방법은",
+    "error-log-hint-link": "문제 해결 안내",
+    "error-log-hint-suffix": "문서를 참고하세요. 서버 로그에도 유용한 정보가 있을 수 있습니다.",
+    "no-errors": "이번 세션에 기록된 오류가 없습니다.",
+    "current-config": "현재 설정",
+    "current-config-hint": "이슈를 등록할 때 설정 파일에서 관련된 부분을 함께 적어 주세요.",
+    "config-render-error": "설정을 표시할 수 없습니다: {error}",
+    "local-storage": "로컬 스토리지",
+    "local-storage-hint": "이 브라우저에 저장된 설정입니다. 지우기 전까지 기본값보다 우선 적용됩니다.",
+    "no-local-storage": "로컬에 저장된 내용이 없습니다.",
+    "local-storage-error": "로컬 스토리지를 읽을 수 없습니다: {error}",
+    "environment": "환경",
+    "environment-hint": "버그를 신고할 때 함께 적을 브라우저 및 기기 정보입니다.",
+    "env": {
+      "unknown": "알 수 없음",
+      "yes": "예",
+      "no": "아니요",
+      "browser": "브라우저",
+      "os": "운영체제",
+      "viewport": "뷰포트",
+      "screen": "화면",
+      "dpr": "픽셀 비율",
+      "languages": "언어",
+      "timezone": "시간대",
+      "colorScheme": "색 구성표",
+      "reducedMotion": "동작 줄이기",
+      "online": "온라인",
+      "route": "현재 경로",
+      "mode": "빌드 모드",
+      "swActive": "서비스 워커"
+    }
   },
   "language-switcher": {
     "title": "애플리케이션 언어 변경",
@@ -96,7 +252,7 @@
   },
   "theme-maker": {
     "title": "테마 설정",
-    "export-button": "시용자 정의 변수 저장",
+    "export-button": "사용자 정의 변수 내보내기",
     "reset-button": "테마 초기화",
     "show-all-button": "모든 변수 표시",
     "change-fonts-button": "글꼴 변경",
@@ -104,7 +260,7 @@
     "cancel-button": "취소",
     "saved-toast": "{theme} 업데이트 완료",
     "copied-toast": "클립보드에 복사된 {theme} 테마 데이터",
-    "reset-toast": "C{theme}에 대한 사용자 정의 색상이 제거되었습니다."
+    "reset-toast": "{theme}의 사용자 정의 색상이 제거되었습니다."
   },
   "config-editor": {
     "preview-button": "변경 사항 미리보기",
@@ -112,13 +268,33 @@
     "success-msg-disk": "설정 파일이 디스크에 성공적으로 저장되었습니다.",
     "success-msg-local": "로컬 변경 사항이 성공적으로 저장되었습니다.",
     "error-msg-cannot-save": "설정을 저장하는 동안 오류가 발생했습니다.",
-    "not-admin-note": "관리자로 로그인하지 않았기 때문에 디스크에 변경 사항을 저장할 수 없습니다."
+    "not-admin-note": "관리자로 로그인하지 않았기 때문에 디스크에 변경 사항을 저장할 수 없습니다.",
+    "preview-applied-msg": "설정을 미리 적용했습니다. 이 창을 닫으면 변경 사항을 볼 수 있습니다.",
+    "reset-confirm-msg": "저장하지 않은 변경 사항을 모두 버리고 원래 설정으로 되돌릴까요?",
+    "wrap-label": "줄 바꿈",
+    "format-label": "서식 정리",
+    "reset-label": "초기화",
+    "reset-tooltip": "모든 편집 내용을 버리고 원래 설정으로 되돌리기",
+    "download-tooltip": "conf.yml로 다운로드",
+    "download-label": "YAML 다운로드",
+    "copy-tooltip": "YAML을 클립보드에 복사",
+    "copy-label": "YAML 복사",
+    "copy-success-msg": "설정을 클립보드에 복사했습니다",
+    "copy-fail-msg": "복사하지 못했습니다: {message}",
+    "format-fail-msg": "서식을 정리할 수 없습니다: {message}",
+    "status-valid": "유효함",
+    "status-invalid": "유효하지 않음",
+    "status-warning": "경고 {n}개",
+    "status-warnings": "경고 {n}개",
+    "parse-fail-msg": "YAML 구문 분석 오류: {message}",
+    "editor-init-fail-msg": "편집기를 시작하지 못했습니다: {message}"
   },
   "cloud-sync": {
     "title": "클라우드 백업 및 복원",
     "intro-l1": "클라우드 백업 및 복원은 옵션 기능으로 설정을 인터넷에 업로드한 다음 다른 기기나 Dashy 인스턴스에서 복원할 수 있습니다.",
     "intro-l2": "모든 데이터는 암호를 키로 사용하여 AES로 종단 간 암호화됩니다..",
     "intro-l3": "자세한 내용은",
+    "intro-docs": "문서",
     "backup-title-setup": "백업 생성하기",
     "password-label-setup": "비밀번호 선택",
     "password-label-update": "비밀번호를 입력하세요",
@@ -144,6 +320,7 @@
       "modal": "팝업 모달",
       "workspace": "작업 공간 보기",
       "clipboard": "클립보드에 복사",
+      "newwindow": "새 창",
       "options-section-title": "옵션",
       "edit-item": "수정",
       "move-item": "복사 또는 이동",
@@ -154,19 +331,24 @@
       "open-section": "섹션 열기",
       "edit-section": "수정",
       "expand-collapse": "펼치기 / 접기",
-      "remove-section": "제거"
+      "remove-section": "제거",
+      "section-options": "섹션 옵션"
     }
   },
   "interactive-editor": {
     "menu": {
       "start-editing-tooltip": "대화형 편집기 시작",
+      "config-unavailable": "설정 편집기를 사용할 수 없습니다",
       "edit-site-data-subheading": "사이트 데이터 수정",
+      "edit-config-as-code-btn": "설정을 코드로 편집",
+      "edit-config-as-code-tooltip": "YAML 편집기를 열어 설정 파일 원본을 편집합니다",
       "edit-page-info-btn": "페이지 정보 수정",
       "edit-page-info-tooltip": "앱 제목, 설명, 탐색 링크, 바닥글 텍스트 등",
       "edit-app-config-btn": "앱 설정 수정",
       "edit-app-config-tooltip": "기타 모든 앱 설정 옵션",
       "edit-pages-btn": "페이지 편집",
       "edit-pages-tooltip": "보기 추가 또는 제거",
+      "edit-pages-subconfig-disabled": "페이지는 루트 설정에서만 편집할 수 있습니다",
       "config-save-methods-subheading": "설정 저장 옵션",
       "save-locally-btn": "로컬에 저장",
       "save-locally-tooltip": "설정을 브라우저 저장소에 로컬로 저장합니다. 이것은 설정 파일에 영향을 미치지 않지만 변경 사항은 이 장치에만 저장됩니다.",
@@ -180,6 +362,7 @@
       "edit-raw-config-tooltip": "JSON 편집기를 통해 설정 파일 보기 및 수정",
       "cancel-changes-btn": "편집 취소",
       "cancel-changes-tooltip": "현재 수정 사항을 재설정하고 편집 모드를 종료합니다. 이것은 저장된 설정에 영향을 주지 않습니다",
+      "leave-while-editing-confirm": "저장하지 않은 변경 사항이 있습니다. 변경 사항을 버리고 이 페이지를 떠날까요?",
       "edit-mode-name": "편집 모드",
       "edit-mode-subtitle": "편집 모드에 있습니다.",
       "edit-mode-description": "설정을 수정하고 결과를 미리 볼 수 있지만 저장할 때까지 변경 사항은 보존되지 않습니다.",
@@ -188,13 +371,37 @@
       "save-locally-warning": "계속하면 변경 사항이 브라우저에만 저장됩니다. 다른 컴퓨터에서 사용하기 위해 설정 사본을 내보내야 합니다. 계속하시겠습니까?"
     },
     "edit-item": {
-      "missing-title-err": "제목은 반드시 입력해야 합니다"
+      "missing-title-err": "제목은 반드시 입력해야 합니다",
+      "add-item-title": "새 항목 추가",
+      "add-item-description": "클릭하여 새 항목 추가"
     },
     "edit-section": {
       "edit-section-title": "섹션 편집",
       "add-section-title": "새 섹션 추가",
       "edit-tooltip": "편집하려면 클릭하거나 더 많은 옵션을 보려면 마우스 오른쪽 버튼을 클릭하십시오.",
-      "remove-confirm": "이 섹션을 삭제하시겠습니까? 이 작업은 나중에 취소할 수 있습니다."
+      "edit-tooltip-basic": "클릭하여 편집",
+      "remove-confirm": "이 섹션을 삭제하시겠습니까? 이 작업은 나중에 취소할 수 있습니다.",
+      "missing-name-err": "섹션 이름을 입력해야 합니다",
+      "duplicate-name-err": "'{name}' 섹션이 이미 있습니다"
+    },
+    "edit-widget": {
+      "edit-widget-title": "위젯 편집",
+      "add-widget-title": "새 위젯 추가",
+      "add-widget-btn": "위젯 추가",
+      "type-label": "위젯 유형",
+      "label-label": "레이블",
+      "update-interval-label": "업데이트 간격(초)",
+      "timeout-label": "시간 제한(ms)",
+      "use-proxy-label": "프록시 사용",
+      "allow-insecure-label": "안전하지 않은 연결 허용",
+      "ignore-errors-label": "오류 무시",
+      "options-heading": "위젯 옵션",
+      "add-option-btn": "옵션 추가",
+      "key-placeholder": "키",
+      "value-placeholder": "값",
+      "missing-type-err": "위젯 유형을 선택해야 합니다",
+      "remove-widget": "위젯 삭제",
+      "remove-confirm": "이 위젯을 삭제하시겠습니까? 이 작업은 나중에 되돌릴 수 있습니다."
     },
     "edit-app-config": {
       "warning-msg-title": "변경에 주의가 필요함",
@@ -207,14 +414,63 @@
       "copy-clipboard-btn": "클립보드에 복사",
       "copy-clipboard-tooltip": "모든 앱 설정을 YAML 형식으로 시스템 클립보드에 복사",
       "download-file-btn": "파일로 다운로드",
-      "download-file-tooltip": "모든 앱 설정을 YAML 파일로 기기에 다운로드합니다."
+      "download-file-tooltip": "모든 앱 설정을 YAML 파일로 기기에 다운로드합니다.",
+      "current-config-title": "현재 설정",
+      "preview-toggle": "YAML 미리보기",
+      "issues-title": "스키마 문제 ({n})",
+      "config-list-title": "설정 목록",
+      "col-title": "제목",
+      "col-path": "경로",
+      "col-content": "내용",
+      "col-status": "상태",
+      "col-actions": "작업",
+      "content-summary": "섹션 {sections}개, 항목 {items}개, 위젯 {widgets}개",
+      "status-loading": "불러오는 중",
+      "status-valid": "유효함",
+      "status-warnings": "경고 {n}개",
+      "status-error": "오류",
+      "status-unknown": "알 수 없음",
+      "edit-current-btn": "설정 편집",
+      "edit-current-tooltip": "현재 설정을 JSON 편집기에서 열기",
+      "copy-fail-msg": "클립보드에 복사할 수 없습니다. 로그를 확인하세요",
+      "download-row-tooltip": "YAML 다운로드",
+      "preview-row-tooltip": "YAML 미리보기 전환",
+      "apply-row-tooltip": "설정 적용"
     }
+  },
+  "critical-error": {
+    "title": "설정 불러오기 오류",
+    "subtitle": "설정 오류로 인해 Dashy를 제대로 불러오지 못했습니다.",
+    "sub-ensure-that": "다음 사항을 확인하세요",
+    "sub-error-details": "오류 상세 정보",
+    "sub-next-steps": "다음 단계",
+    "ignore-button": "치명적 오류 무시"
   },
   "widgets": {
     "general": {
       "show-more": "더보기",
+      "cpu-details": "CPU 상세 정보",
+      "mem-details": "메모리 상세 정보",
       "show-less": "줄이기",
       "open-link": "계속 읽기"
+    },
+    "apod": {
+      "watch-video": "동영상 보기"
+    },
+    "calendar": {
+      "all-day": "종일",
+      "no-events": "예정된 일정 없음",
+      "today": "오늘",
+      "tomorrow": "내일",
+      "untitled": "제목 없는 일정"
+    },
+    "github-profile": {
+      "repos": "저장소",
+      "followers": "팔로워",
+      "following": "팔로잉",
+      "stars": "스타",
+      "forks": "포크",
+      "issues": "이슈"
     },
     "pi-hole": {
       "status-heading": "상태"
@@ -236,7 +492,12 @@
       "disk-file-system": "파일 시스템",
       "disk-io-read": "읽기",
       "disk-io-write": "쓰기",
-      "system-load-desc": "모든 코어에서 평균을 낸 실행 대기열에서 대기 중인 프로세스 수"
+      "system-load-desc": "모든 코어에서 평균을 낸 실행 대기열에서 대기 중인 프로세스 수",
+      "gpu-usage": "사용률",
+      "gpu-memory": "메모리",
+      "gpu-temperature": "온도",
+      "gpu-fan-speed": "팬",
+      "gpu-none": "감지된 GPU 없음"
     },
     "system-info": {
       "uptime": "가동 시간"
@@ -262,7 +523,80 @@
       "post-code": "우편번호",
       "location": "위경도",
       "timezone": "타임존",
-      "organization": "조직"
+      "organization": "조직",
+      "forwarded-port": "포워딩된 포트"
+    },
+    "nextcloud": {
+      "active": "활성",
+      "and": "및",
+      "applications": "애플리케이션",
+      "available": "사용 가능",
+      "away": "자리 비움",
+      "cache-full": "캐시 가득 참",
+      "chat-room": "대화방",
+      "delete-all": "모두 삭제",
+      "delete-notification": "알림 삭제",
+      "disabled": "비활성화됨",
+      "disk-quota": "디스크 할당량",
+      "disk-space": "디스크 공간",
+      "dnd": "방해 금지",
+      "email": "이메일",
+      "enabled": "활성화됨",
+      "federated-shares-ucfirst": "연합 공유",
+      "federated-shares": "연합 공유",
+      "files": "파일",
+      "free": "여유",
+      "groups": "그룹",
+      "hit-rate": "적중률",
+      "hits": "적중",
+      "home": "홈",
+      "in": "/",
+      "keys": "키",
+      "last-24-hours": "최근 24시간",
+      "last-5-minutes": "최근 5분 동안",
+      "last-hour": "최근 1시간 동안",
+      "last-login": "마지막 로그인",
+      "last-restart": "마지막 재시작",
+      "load-averages": "전체 CPU 코어의 평균 부하",
+      "local-shares": "로컬 공유",
+      "local": "로컬",
+      "max-keys": "최대 키",
+      "memory-used": "사용 중인 메모리",
+      "memory-utilisation": "메모리 사용률",
+      "memory": "메모리",
+      "misses": "미적중",
+      "no-notifications": "알림 없음",
+      "no-pending-updates": "대기 중인 업데이트 없음",
+      "nothing-to-show": "현재 표시할 내용이 없습니다",
+      "of-which": "중",
+      "of": "/",
+      "offline": "오프라인",
+      "online": "온라인",
+      "other": "기타",
+      "overall": "전체",
+      "private-link": "비공개 링크",
+      "public-link": "공개 링크",
+      "quota-disabled": "이 사용자에게는 디스크 할당량이 설정되어 있지 않습니다",
+      "quota-enabled": "이 사용자에게는 디스크 할당량이 설정되어 있습니다",
+      "received": "받음",
+      "scripts": "스크립트",
+      "sent": "보냄",
+      "started": "시작 시각",
+      "storages-by-type": "유형별 저장소",
+      "storages": "저장소",
+      "strings-use": "개 문자열 사용량",
+      "tasks": "작업",
+      "total-files": "전체 파일",
+      "total-users": "전체 사용자",
+      "total": "전체",
+      "until": "해제 시각",
+      "updates-available-for": "업데이트가 있는 항목",
+      "updates-available": "업데이트 가능",
+      "used": "사용",
+      "user": "사용자",
+      "using": "사용량",
+      "version": "버전",
+      "wasted": "낭비됨"
     }
   }
 }
