@@ -150,7 +150,6 @@ export default {
       overflow: hidden;
       text-overflow: ellipsis;
       text-align: center;
-      outline: none;
       border-radius: var(--curve-factor);
       box-shadow: var(--nav-link-shadow);
       color: var(--nav-link-text-color);
@@ -163,6 +162,7 @@ export default {
         border-color: var(--nav-link-border-color-hover);
         box-shadow: var(--nav-link-shadow-hover);
       }
+      &:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
     }
 
     &.as-menu {
