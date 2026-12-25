@@ -16,7 +16,7 @@ const childText = (el, name) => childByName(el, name)?.textContent?.trim() || ''
 
 const atomLink = (el) => {
   const links = childrenByName(el, 'link');
-  const alt = links.find((l) => l.getAttribute('rel') === 'alternate') || links[0];
+  const alt = links.find((l) => (l.getAttribute('rel') || 'alternate') === 'alternate') || links[0];
   return alt?.getAttribute('href') || '';
 };
 
