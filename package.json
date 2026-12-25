@@ -70,7 +70,7 @@
     "globals": "^17.15.0",
     "happy-dom": "^21.0.4",
     "postcss": "^8.5.35",
-    "sass": "^1.109.0",
+    "sass": "^2.3.0",
     "supertest": "^7.3.2",
     "typescript": "^6.0.3",
     "vite": "^8.4.3",
