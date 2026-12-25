@@ -43,7 +43,7 @@ Typical contents:
 - `favicon.ico`, `manifest.webmanifest`, `robots.txt` - Override the bundled defaults
 - `fonts/`, `widget-resources/` - Custom fonts or assets used by widgets
 
-**[⬆️ Back to Top](#management)**
+**[⬆️ Back to Top](#app-management)**
 
 ---
 
@@ -79,7 +79,7 @@ If you're on rootless Podman, use `--userns=keep-id` instead of `--user`. Rootle
 
 Note that if you run the container as root (e.g. `--user 0:0`), Dashy will still work, but you lose the security benefit of a non-root container. Don't do that unless you've a good reason.
 
-**[⬆️ Back to Top](#management)**
+**[⬆️ Back to Top](#app-management)**
 
 ---
 
@@ -89,7 +89,7 @@ If you're running an app in Docker, then commands will need to be passed to the 
 
 Dashy has several commands that can be used for various tasks, you can find a list of these either in the [Developing Docs](/docs/developing.md#project-commands), or by looking at the [`package.json`](https://github.com/Lissy93/dashy/blob/master/package.json#L5). These can be used by running `yarn [command-name]`.
 
-**[⬆️ Back to Top](#management)**
+**[⬆️ Back to Top](#app-management)**
 
 ---
 
@@ -136,7 +136,7 @@ reverse_proxy dashy:8080 {
 }
 ```
 
-**[⬆️ Back to Top](#management)**
+**[⬆️ Back to Top](#app-management)**
 
 ---
 
@@ -158,7 +158,7 @@ You can also view logs, resource usage and other info as well as manage your ent
 
 Docker supports using [Prometheus](https://prometheus.io/) to collect logs, which can then be visualized using a platform like [Grafana](https://grafana.com/). For more info, see [this guide](https://docs.docker.com/config/daemon/prometheus/). If you need to route your logs to a remote syslog, then consider using [logspout](https://github.com/gliderlabs/logspout). For enterprise-grade instances, there are managed services, that make monitoring container logs and metrics very easy, such as [Sematext](https://sematext.com/blog/docker-container-monitoring-with-sematext/) with [Logagent](https://github.com/sematext/logagent-js).
 
-**[⬆️ Back to Top](#management)**
+**[⬆️ Back to Top](#app-management)**
 
 ---
 
@@ -170,7 +170,7 @@ For Podman, use [Quadlet](https://docs.podman.io/en/latest/markdown/podman-syste
 
 To restart the container after something within it has crashed, consider using [`docker-autoheal`](https://github.com/willfarrell/docker-autoheal) by @willfarrell, a service that monitors and restarts unhealthy containers. For more info, see the [Healthchecks](#healthchecks) section above.
 
-**[⬆️ Back to Top](#management)**
+**[⬆️ Back to Top](#app-management)**
 
 ---
 
@@ -218,7 +218,7 @@ Major releases can include breaking changes, so skim the [release notes](https:/
 
 To check a download is genuine, see [Verifying Releases](#verifying-releases).
 
-**[⬆️ Back to Top](#management)**
+**[⬆️ Back to Top](#app-management)**
 
 ---
 
@@ -272,7 +272,7 @@ Restore:
 docker run --rm -v some_volume:/volume -v /tmp:/backup alpine sh -c "rm -rf /volume/* /volume/..?* /volume/.[!.]* ; tar -C /volume/ -xjf /backup/some_archive.tar.bz2"
 ```
 
-**[⬆️ Back to Top](#management)**
+**[⬆️ Back to Top](#app-management)**
 
 ---
 
@@ -281,7 +281,7 @@ docker run --rm -v some_volume:/volume -v /tmp:/backup alpine sh -c "rm -rf /vol
 If you need to periodically schedule the running of a given command on Dashy (or any other container), then a useful tool for doing so it [ofelia](https://github.com/mcuadros/ofelia). This runs as a Docker container and is really useful for things like backups, logging, updating, notifications, etc. Crons are specified using Go's crontab format, and a useful tool for visualizing this is [crontab.guru](https://crontab.guru/). This can also be done natively with Alpine: `docker run -it alpine ls /etc/periodic`.
 I recommend combining this with [healthchecks](https://github.com/healthchecks/healthchecks) for easy monitoring of jobs, and failure notifications.
 
-**[⬆️ Back to Top](#management)**
+**[⬆️ Back to Top](#app-management)**
 
 ---
 
@@ -321,7 +321,7 @@ By default the SSL port is `443` within a Docker container, or `4001` if running
 
 Once everything is setup, you can verify your site is secured using a tool like [SSL Checker](https://www.sslchecker.com/sslchecker).
 
-**[⬆️ Back to Top](#management)**
+**[⬆️ Back to Top](#app-management)**
 
 ---
 
@@ -329,7 +329,7 @@ Once everything is setup, you can verify your site is secured using a tool like 
 
 Dashy has built-in auth (users defined in your config), and supports Keycloak and any OIDC provider (Authentik, Authelia, Zitadel, Pocket ID, etc), header auth from a reverse proxy, and HTTP basic auth on the server endpoints. Usage instructions for all of these, as well as alternative auth methods, are on the **[Authentication Docs](/docs/authentication.md)** page.
 
-**[⬆️ Back to Top](#management)**
+**[⬆️ Back to Top](#app-management)**
 
 ---
 
@@ -345,7 +345,7 @@ The CORS proxy (`/cors-proxy`) is worth calling out specifically: it forwards re
 
 If you don't use widgets or status checks, you can disable the endpoints which make outbound requests (`/status-check`, `/ping-check` and `/cors-proxy`) entirely, by setting the `DISABLE_PROXY_ENDPOINTS=true` environmental variable. They will then respond with a 403 error, and never make an external request.
 
-**[⬆️ Back to Top](#management)**
+**[⬆️ Back to Top](#app-management)**
 
 ---
 
@@ -375,7 +375,7 @@ services:
       start_period: 30s
 ```
 
-**[⬆️ Back to Top](#management)**
+**[⬆️ Back to Top](#app-management)**
 
 ---
 
@@ -400,7 +400,7 @@ With Docker, you can define environmental variables under the `environment` sect
 
 Anything starting with `VITE_` is a build-time variable, baked in when the app is compiled, so it has no effect on the published image. If you need one of those (e.g. `VITE_APP_ROUTING_MODE=hash`), you'll need to [build your own container](#building-your-own-container). The full list is in the [developing docs](/docs/developing.md#environmental-variables).
 
-**[⬆️ Back to Top](#management)**
+**[⬆️ Back to Top](#app-management)**
 
 ---
 
@@ -487,7 +487,7 @@ Header always set Access-Control-Allow-Origin "*"
 request_header_access Authorization allow all
 ```
 
-**[⬆️ Back to Top](#management)**
+**[⬆️ Back to Top](#app-management)**
 
 ---
 
@@ -617,7 +617,7 @@ There's so much more you can do with Ngrok, such as exposing a directory as a fi
 
 It's worth noting that Ngrok isn't the only option here, other options include: [FRP](https://github.com/fatedier/frp), [Inlets](https://inlets.dev), [Local Tunnel](https://localtunnel.me/), [TailScale](https://tailscale.com/), etc. Check out [Awesome Tunneling](https://github.com/anderspitman/awesome-tunneling) for a list of alternatives.
 
-**[⬆️ Back to Top](#management)**
+**[⬆️ Back to Top](#app-management)**
 
 ---
 
@@ -677,7 +677,7 @@ dashy.example.com {
 
 For more info, [this guide](https://thehomelab.wiki/books/dns-reverse-proxy/page/create-domain-records-to-point-to-your-home-server-on-cloudflare-using-nginx-progy-manager) on Setting up Domains with NGINX Proxy Manager and CloudFlare may be useful.
 
-**[⬆️ Back to Top](#management)**
+**[⬆️ Back to Top](#app-management)**
 
 ---
 
@@ -702,7 +702,7 @@ If verification passes, the artifact was built by our GitHub Actions workflow, f
 
 To pull the SBOM and see exactly what's inside an image, use [cosign](https://github.com/sigstore/cosign): `cosign download sbom ghcr.io/lissy93/dashy:latest`
 
-**[⬆️ Back to Top](#management)**
+**[⬆️ Back to Top](#app-management)**
 
 ---
 
@@ -880,7 +880,7 @@ Docker supports several modules that let you write your own security profiles.
 
 [Seccomp](https://en.wikipedia.org/wiki/Seccomp) (Secure Computing Mode) is a sandboxing facility in the Linux kernel that acts like a firewall for system calls (syscalls). It uses Berkeley Packet Filter (BPF) rules to filter syscalls and control how they are handled. These filters can significantly limit a containers access to the Docker Host's Linux kernel - especially for simple containers/applications. It requires a Linux-based Docker host, with secomp enabled, and you can check for this by running `docker info | grep seccomp`. A great resource for learning more about this is [DockerLabs](https://training.play-with-docker.com/security-seccomp/).
 
-**[⬆️ Back to Top](#management)**
+**[⬆️ Back to Top](#app-management)**
 
 ---
 
@@ -1015,7 +1015,7 @@ Create a file names `firebase.json`, and populate it with something similar to:
 8. If you need to change the port, click 'Add environmental variable', give it the name 'PORT', choose a port number and press 'Save'.
 9. Dashy should now be running at your selected path an on a given port
 
-**[⬆️ Back to Top](#management)**
+**[⬆️ Back to Top](#app-management)**
 
 ---
 
@@ -1025,7 +1025,7 @@ If you'd like to make any code changes to the app, and deploy your modified vers
 
 The first step is to fork the project on GitHub, and clone it to your local system. Next, install the dependencies (`yarn`), and start the development server (`yarn dev`) and visit `localhost:8080` in your browser. You can then make changes to the codebase, and see the live app update in real-time. Once you've finished, running `yarn build` will build the app for production, and output the assets into `./dist` which can then be deployed using a web server, CDN or the built-in Node server with `yarn start`. For more info on all of this, take a look at the [Developing Docs](/docs/developing.md). To build your own Docker container from the modified app, see [Building your Own Container](#building-your-own-container)
 
-**[⬆️ Back to Top](#management)**
+**[⬆️ Back to Top](#app-management)**
 
 ---
 
@@ -1042,6 +1042,6 @@ Your container should now be running, and will appear in the list when you run `
 You may wish to upload your image to a container registry for easier access. Note that if you choose to do this on a public registry, please name your container something other than just 'dashy', to avoid confusion with the official image.
 You can push your build image, by running: `docker push ghcr.io/OWNER/IMAGE_NAME:latest`. You will first need to authenticate, this can be done by running `echo $CR_PAT | docker login ghcr.io -u USERNAME --password-stdin`, where `CR_PAT` is an environmental variable containing a token generated from your GitHub account. For more info, see the [Container Registry Docs](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry).
 
-**[⬆️ Back to Top](#management)**
+**[⬆️ Back to Top](#app-management)**
 
 ---
