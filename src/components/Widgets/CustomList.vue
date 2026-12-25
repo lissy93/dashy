@@ -48,7 +48,7 @@ export default {
     },
     processData(data) {
       const today = new Date();
-      this.data = data.sort((a, b) => new Date(a.date) < new Date(b.date));
+      this.data = data.sort((a, b) => (new Date(b.date) - new Date(a.date)) || 0);
       if (this.daysForNew) {
         const threshold = this.daysForNew * 1000 * 60 * 60 * 24;
         this.data = this.data.map((item) => ({
