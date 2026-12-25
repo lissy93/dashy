@@ -36,6 +36,7 @@ export const languages = [
   { name: 'Kiswahili', code: 'sw', flag: '🇰🇪' },
   { name: 'Türkçe', code: 'tr', flag: '🇹🇷' },
   { name: 'Ukrainian', code: 'uk', flag: '🇺🇦' },
+  { name: 'Tiếng Việt', code: 'vi', flag: '🇻🇳' },
   { name: '简体中文', code: 'zh-CN', flag: '🇨🇳' },
   { name: '繁體中文', code: 'zh-TW', flag: '🇹🇼' },
   { name: 'Pirate', code: 'zz-pirate', flag: '🏴‍☠️' },
