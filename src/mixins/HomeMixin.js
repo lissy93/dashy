@@ -157,7 +157,7 @@ const HomeMixin = {
       else {
         let itemsFound = true;
         sections.forEach((section) => {
-          if (section.widgets && section.widgets.length > 0) itemsFound = false;
+          if (!this.searchValue && section.widgets?.length) itemsFound = false;
           if (section.filteredItems.length > 0) itemsFound = false;
         });
         return itemsFound;
