@@ -123,6 +123,13 @@
     "workspace": "Çalışma Alanı",
     "minimal": "Minimal"
   },
+  "workspace": {
+    "expand-sidebar": "Kenar çubuğunu genişlet",
+    "collapse-sidebar": "Kenar çubuğunu daralt",
+    "open-apps": "Açık uygulamalar",
+    "close-app": "{app} uygulamasını kapat",
+    "empty-state": "Burada açmak istediğiniz uygulamayı kenar çubuğundan seçin"
+  },
   "remote-config": {
     "title": "Uzak Yapılandırma Yüklensin mi?",
     "apply-button": "Önizlemeyi Uygula",
