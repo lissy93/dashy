@@ -134,4 +134,20 @@ describe('NanoWalletBalance widget', () => {
     expect(wrapper.findAll('.balance-info-row .amount').map((n) => n.text())[2]).toBe('Not opened yet');
     expect(wrapper.findAll('.transaction-row')).toHaveLength(0);
   });
+
+  it('shows XNO already sent to an account that was never opened', async () => {
+    request.mockImplementation(({ data }) => {
+      const { action } = JSON.parse(data);
+      if (action === 'account_balance') {
+        /* above 2^53 raw: 1.234567890123456789012345678901 XNO */
+        return Promise.resolve({ data: { balance: '0', receivable: '1234567890123456789012345678901' } });
+      }
+      return Promise.resolve({ data: { error: 'Account not found' } });
+    });
+    const wrapper = await mount();
+    expect(wrapper.find('.main-balance').text()).toBe('0.000000 XNO');
+    const rows = wrapper.findAll('.balance-info-row .amount').map((n) => n.text());
+    expect(rows[0]).toBe('1.234567 XNO');
+    expect(rows[2]).toBe('Not opened yet');
+  });
 });

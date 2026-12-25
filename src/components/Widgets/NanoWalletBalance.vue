@@ -106,12 +106,20 @@ export default {
       Promise.all([
         this.rpcRequest({ action: 'account_info', account, receivable: 'true' }),
         this.rpcRequest({ action: 'account_history', account, count: String(this.limit) }),
-      ]).then(([info, history]) => this.processData(info, history)).catch(() => {});
+      ]).then(([info, history]) => {
+        if (info && info.error === 'Account not found') {
+          /* An unopened account can still have XNO waiting for it: account_balance reports it */
+          return this.rpcRequest({ action: 'account_balance', account })
+            .catch(() => null)
+            .then((waiting) => this.processData(info, history, waiting));
+        }
+        return this.processData(info, history);
+      }).catch(() => {});
     },
     formatAmount(raw) {
       return `${rawToXno(raw, this.decimals)} XNO`;
     },
-    processData(info, history) {
+    processData(info, history, waiting = null) {
       const notOpened = info && info.error === 'Account not found';
       if (info && info.error && !notOpened) {
         this.error(`Nano node returned an error: ${info.error}`);
@@ -120,7 +128,9 @@ export default {
       const lastModified = notOpened ? null : Number(info.modified_timestamp) * 1000;
       this.balances = {
         current: this.formatAmount(notOpened ? '0' : info.balance),
-        receivable: this.formatAmount(notOpened ? '0' : (info.receivable || info.pending)),
+        receivable: this.formatAmount(notOpened
+          ? ((waiting && !waiting.error && (waiting.receivable || waiting.pending)) || '0')
+          : (info.receivable || info.pending)),
         blockCount: notOpened ? 0 : Number(info.block_count),
         lastActivity: lastModified ? getTimeAgo(lastModified) : 'Not opened yet',
       };
