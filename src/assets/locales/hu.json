@@ -1,14 +1,24 @@
 {
+  "general": {
+    "close-modal": "Párbeszédablak bezárása",
+    "confirm": "Megerősítés",
+    "cancel": "Mégse"
+  },
   "home": {
     "no-results": "Nincs találat a keresésre",
     "no-data": "Nincs beállítva adat",
-    "no-items-section": "Még nincs mit megjeleníteni"
+    "no-items-section": "Még nincs mit megjeleníteni",
+    "session-expired-line1": "A munkameneted lejárt",
+    "session-expired-line2": "Jelentkezz be újra az irányítópult eléréséhez",
+    "sign-in-again": "Újbóli bejelentkezés"
   },
   "search": {
     "search-label": "Keresés",
     "search-placeholder": "Kezdj el gépelni a szűréshez",
     "clear-search-tooltip": "Keresés törlése",
-    "enter-to-search-web": "Nyomj entert a webes kereséshez"
+    "enter-to-search-web": "Nyomj entert a webes kereséshez",
+    "enter-to-open-url": "Nyomj entert az URL megnyitásához",
+    "enter-to-launch-first": "Nyomj entert az első találat megnyitásához"
   },
   "splash-screen": {
     "loading": "Betöltés"
@@ -42,7 +52,10 @@
     "error-no-user-configured": "A hitelesítés nincs engedélyezve, vagy nincs beállított felhasználó",
     "error-go-home-button": "Vissza a főoldalra",
     "logged-in-guest": "Vendégként bejelentkezve, átirányítás...",
-    "error-guest-access": "A vendég hozzáférés nem engedélyezett"
+    "error-guest-access": "A vendég hozzáférés nem engedélyezett",
+    "oidc-label": "Egyszeri bejelentkezés",
+    "oidc-login-button": "Bejelentkezés SSO-val",
+    "authenticated-redirecting": "Hitelesítve, átirányítás..."
   },
   "app-info": {
     "title": "App Info",
@@ -63,7 +76,13 @@
     "license-under": "Licenc típusa:",
     "list-contributors": "A teljes közreműködői lista és köszönetnyilvánítás itt található:",
     "list-contributors-link": "Készítők",
-    "version": "Verzió"
+    "version": "Verzió",
+    "sponsor-heading": "Dashy támogatása",
+    "sponsor-l1-prefix": "Tetszik a Dashy? Fontold meg",
+    "sponsor-l1-link": "a GitHubon keresztüli támogatásomat",
+    "sponsor-l1-suffix": "a további fejlesztés finanszírozása érdekében 🩷",
+    "report-bug-debug-link": "nézd meg a hibakeresési menüt",
+    "report-bug-middle": "és"
   },
   "config": {
     "main-tab": "Főmenü",
@@ -95,13 +114,40 @@
     "custom-css": {
       "title": "Egyéni CSS",
       "base-theme": "Alaptéma"
-    }
+    },
+    "debug-info-button": "Hibakeresési adatok"
   },
   "alternate-views": {
     "alternate-view-heading": "Váltás másik nézetre",
     "default": "Alapértelmezett",
     "workspace": "Munkaterület",
     "minimal": "Minimalista"
+  },
+  "workspace": {
+    "expand-sidebar": "Oldalsáv kibontása",
+    "collapse-sidebar": "Oldalsáv összecsukása",
+    "open-apps": "Megnyitott alkalmazások",
+    "close-app": "{app} bezárása",
+    "empty-state": "Válassz ki egy alkalmazást az oldalsávból, hogy itt megnyisd"
+  },
+  "remote-config": {
+    "title": "Távoli konfiguráció betöltése?",
+    "apply-button": "Előnézet alkalmazása",
+    "intro": "Konfigurációt töltesz be egy külső URL-ről. Folytatod?",
+    "warning": "Győződj meg róla, hogy elolvastad a betölteni kívánt tartalmat, mielőtt folytatnád. Betöltés után a böngésződ bármilyen, ebben a konfigurációban megadott kliensoldali kódot végrehajthat.",
+    "field-title": "Cím",
+    "field-source": "Forrás",
+    "field-sections": "Szakaszok",
+    "field-items": "Elemek",
+    "preview-note": "Csak előnézet. Nem módosít semmit a lemezen, és a Dashy-példányodat sem érinti.",
+    "applied-toast": "Távoli konfiguráció alkalmazva (csak előnézet)",
+    "previewing-banner": "Távoli konfiguráció előnézete",
+    "revert-button": "Visszaállítás",
+    "error-invalid-url": "A távoli konfiguráció URL-je érvénytelen (http vagy https szükséges)",
+    "error-fetch": "Nem sikerült lekérni a távoli konfigurációt. Ellenőrizd, hogy az URL elérhető-e, és a CORS engedélyezett-e.",
+    "error-parse": "A távoli konfiguráció nem érvényes YAML",
+    "error-not-config": "A távoli fájl nem tűnik Dashy-konfigurációnak",
+    "error-apply": "Nem sikerült alkalmazni a távoli konfigurációt"
   },
   "settings": {
     "theme-label": "Téma",
@@ -118,14 +164,85 @@
     "sign-out-tooltip": "Kijelentkezés",
     "sign-in-tooltip": "Bejelentkezés",
     "sign-in-welcome": "Szia, {username}!",
-    "hide": "Elrejtés"
+    "hide": "Elrejtés",
+    "layout-masonry": "Mozaikelrendezés",
+    "language-label": "Nyelv",
+    "nav-links-tooltip": "Navigáció és konfigurációk",
+    "toggle-nav-aria": "Navigációs menü megnyitása és bezárása",
+    "please-login": "Jelentkezz be a teljes hozzáférésért",
+    "options-title": "Beállítások",
+    "options-tooltip": "Beállítások"
   },
   "updates": {
     "app-version-note": "Dashy verzió",
     "up-to-date": "Naprakész",
     "out-of-date": "Frissítés elérhető",
     "unsupported-version-l1": "A Dashy nem támogatott verzióját használod",
-    "unsupported-version-l2": "A legjobb élmény és a biztonsági javítások érdekében frissíts a következő verzióra"
+    "unsupported-version-l2": "A legjobb élmény és a biztonsági javítások érdekében frissíts a következő verzióra",
+    "sw-update-available": "Elérhető a Dashy új verziója.",
+    "sw-update-action": "Újratöltés"
+  },
+  "debug": {
+    "getting-help": "Segítségkérés",
+    "getting-help-msg": "Ha elakadtál, a közösség segíthet.",
+    "resources": {
+      "troubleshooting-name": "Hibaelhárítás",
+      "troubleshooting-desc": "Itt összefoglaltuk a gyakori problémák megoldásait",
+      "docs-name": "Dokumentáció",
+      "docs-desc": "Használati útmutatók és konfigurációs útmutatók",
+      "source-name": "Forráskód",
+      "source-desc": "Vagy a kódból is megállapíthatod a problémát",
+      "email-name": "E-mailes támogatás",
+      "email-note": "(csak támogatóknak)",
+      "email-desc": "Írj nekem, és megpróbálok segíteni"
+    },
+    "reporting-bug": "Hiba bejelentése",
+    "reporting-bug-l1-prefix": "Ha valamit találtál, ami nem a szándék szerint működik, kérlek",
+    "reporting-bug-l1-link": "nyiss egy issue-t",
+    "reporting-bug-l1-suffix": "a GitHub-repónkban.",
+    "reporting-bug-l2-intro": "Hibajelentéskor kérlek add meg a releváns információkat, például:",
+    "reporting-bug-list": {
+      "version": "Dashy-verzió",
+      "deployment": "Telepítés típusa",
+      "errors": "Hibanaplók",
+      "config": "Konfigurációrészletek",
+      "overrides": "Releváns felülírások",
+      "environment": "Környezeti információk"
+    },
+    "reporting-bug-note": "Ügyelj arra, hogy minden érzékeny információt kitakarj. A hibakereséshez és javításhoz nem elegendő információt tartalmazó jegyek lezárhatók. Időhiány miatt a támogatók kérései és funkcióigényei elsőbbséget élveznek.",
+    "app-version": "Alkalmazásverzió",
+    "error-log": "Hibanapló",
+    "error-log-hint-prefix": "A böngészőnaplók megtekintésének módját lásd",
+    "error-log-hint-link": "itt",
+    "error-log-hint-suffix": ". A szerver naplóiban is lehet hasznos információ.",
+    "no-errors": "Ebben a munkamenetben nincs rögzített hiba.",
+    "current-config": "Aktuális konfiguráció",
+    "current-config-hint": "Issue nyitásakor kérlek add meg a konfigurációs fájlod releváns részeit.",
+    "config-render-error": "Nem sikerült megjeleníteni a konfigurációt: {error}",
+    "local-storage": "Helyi tároló",
+    "local-storage-hint": "Ebben a böngészőben mentett beállítások. Törlésükig felülírják az alapértelmezett értékeket.",
+    "no-local-storage": "Még nincs semmi helyben tárolva.",
+    "local-storage-error": "Nem sikerült beolvasni a helyi tárolót: {error}",
+    "environment": "Környezet",
+    "environment-hint": "Böngésző- és eszközinformációk a hibajelentéshez.",
+    "env": {
+      "unknown": "Ismeretlen",
+      "yes": "Igen",
+      "no": "Nem",
+      "browser": "Böngésző",
+      "os": "Operációs rendszer",
+      "viewport": "Nézetablak",
+      "screen": "Képernyő",
+      "dpr": "Pixelarány",
+      "languages": "Nyelvek",
+      "timezone": "Időzóna",
+      "colorScheme": "Színséma",
+      "reducedMotion": "Csökkentett mozgás",
+      "online": "Online",
+      "route": "Aktuális útvonal",
+      "mode": "Build mód",
+      "swActive": "Service Worker"
+    }
   },
   "language-switcher": {
     "title": "Alkalmazás nyelvének módosítása",
@@ -151,7 +268,26 @@
     "success-msg-disk": "A konfigurációs fájl sikeresen mentve a lemezre",
     "success-msg-local": "A helyi változtatások sikeresen elmentve",
     "error-msg-cannot-save": "Hiba történt a konfiguráció mentése közben",
-    "not-admin-note": "Nem írhatsz a lemezre, mert nem rendszergazdaként vagy bejelentkezve"
+    "not-admin-note": "Nem írhatsz a lemezre, mert nem rendszergazdaként vagy bejelentkezve",
+    "preview-applied-msg": "A konfiguráció előnézete alkalmazva. Zárd be ezt a párbeszédablakot a változások megtekintéséhez.",
+    "reset-confirm-msg": "Elveted az összes nem mentett változást, és visszaállsz az eredeti konfigurációra?",
+    "wrap-label": "Sortörés",
+    "format-label": "Formázás",
+    "reset-label": "Visszaállítás",
+    "reset-tooltip": "Minden módosítás elvetése és visszaállás az eredeti konfigurációra",
+    "download-tooltip": "Letöltés conf.yml néven",
+    "download-label": "YAML letöltése",
+    "copy-tooltip": "YAML másolása a vágólapra",
+    "copy-label": "YAML másolása",
+    "copy-success-msg": "A konfiguráció a vágólapra másolva",
+    "copy-fail-msg": "A másolás nem sikerült: {message}",
+    "format-fail-msg": "Nem sikerült a formázás: {message}",
+    "status-valid": "Érvényes",
+    "status-invalid": "Érvénytelen",
+    "status-warning": "{errorCount} figyelmeztetés",
+    "status-warnings": "{errorCount} figyelmeztetés",
+    "parse-fail-msg": "YAML-elemzési hiba: {message}",
+    "editor-init-fail-msg": "A szerkesztő nem tudott elindulni: {message}"
   },
   "cloud-sync": {
     "title": "Mentés felhőbe, visszaállítás",
@@ -188,13 +324,15 @@
       "edit-item": "Szerkesztés",
       "move-item": "Másolás vagy áthelyezés",
       "remove-item": "Eltávolítás",
-      "copied-toast": "Az URL a vágólapra másolva"
+      "copied-toast": "Az URL a vágólapra másolva",
+      "newwindow": "Új ablak"
     },
     "section": {
       "open-section": "Szakasz megnyitása",
       "edit-section": "Szerkesztés",
       "expand-collapse": "Kinyitás / Összecsukás",
-      "remove-section": "Eltávolítás"
+      "remove-section": "Eltávolítás",
+      "section-options": "Szakasz beállításai"
     }
   },
   "interactive-editor": {
@@ -225,16 +363,26 @@
       "edit-mode-description": "Ez azt jelenti, hogy módosíthatod a beállításokat és megtekintheted az eredményt, de a változtatások nem lesznek automatikusan mentve, amíg kézzel el nem mented azokat.",
       "save-stage-btn": "Mentés",
       "cancel-stage-btn": "Mégse",
-      "save-locally-warning": "Ha folytatod, a változtatások csak a böngészőben kerülnek mentésre. Javasolt egy másolat exportálása más eszközök használatához. Szeretnéd folytatni?"
+      "save-locally-warning": "Ha folytatod, a változtatások csak a böngészőben kerülnek mentésre. Javasolt egy másolat exportálása más eszközök használatához. Szeretnéd folytatni?",
+      "config-unavailable": "A konfigurációszerkesztő nem érhető el",
+      "edit-config-as-code-btn": "Konfiguráció szerkesztése kódként",
+      "edit-config-as-code-tooltip": "Nyisd meg a YAML-szerkesztőt a nyers konfigurációs fájl szerkesztéséhez",
+      "edit-pages-subconfig-disabled": "Oldalak csak a gyökérkonfigurációból szerkeszthetők",
+      "leave-while-editing-confirm": "Nem mentett változásaid vannak. Elhagyod az oldalt, és elveted őket?"
     },
     "edit-item": {
-      "missing-title-err": "Hiányzó elemcím"
+      "missing-title-err": "Hiányzó elemcím",
+      "add-item-title": "Új elem hozzáadása",
+      "add-item-description": "Kattints új elem hozzáadásához"
     },
     "edit-section": {
       "edit-section-title": "Szakasz szerkesztése",
       "add-section-title": "Új szakasz hozzáadása",
       "edit-tooltip": "Kattints a szerkesztéshez, vagy jobb klikk a további lehetőségekért",
-      "remove-confirm": "Biztosan törölni szeretnéd ezt a szakaszt? Ez a művelet később nem vonható vissza."
+      "remove-confirm": "Biztosan törölni szeretnéd ezt a szakaszt? Ez a művelet később nem vonható vissza.",
+      "edit-tooltip-basic": "Kattints a szerkesztéshez",
+      "missing-name-err": "A szakasz neve kötelező",
+      "duplicate-name-err": "Már létezik „{name}” nevű szakasz"
     },
     "edit-app-config": {
       "warning-msg-title": "Csak óvatosan!",
@@ -247,7 +395,47 @@
       "copy-clipboard-btn": "Másolás vágólapra",
       "copy-clipboard-tooltip": "Az összes beállítás másolása a vágólapra YAML formátumban",
       "download-file-btn": "Letöltés fájlként",
-      "download-file-tooltip": "Az összes beállítás letöltése YAML fájlként az eszközre"
+      "download-file-tooltip": "Az összes beállítás letöltése YAML fájlként az eszközre",
+      "current-config-title": "Aktuális konfiguráció",
+      "preview-toggle": "YAML-előnézet",
+      "issues-title": "Sémaproblémák ({n})",
+      "config-list-title": "Konfigurációk listája",
+      "col-title": "Cím",
+      "col-path": "Útvonal",
+      "col-content": "Tartalom",
+      "col-status": "Állapot",
+      "col-actions": "Műveletek",
+      "content-summary": "{sections} szakasz, {items} elem, {widgets} widget",
+      "status-loading": "betöltés alatt",
+      "status-valid": "érvényes",
+      "status-warnings": "{n} figyelmeztetés",
+      "status-error": "hiba",
+      "status-unknown": "ismeretlen",
+      "edit-current-btn": "Konfiguráció szerkesztése",
+      "edit-current-tooltip": "Nyisd meg az aktuális konfigurációt a JSON-szerkesztőben",
+      "copy-fail-msg": "Nem sikerült a vágólapra másolni, lásd a naplót",
+      "download-row-tooltip": "YAML letöltése",
+      "preview-row-tooltip": "YAML-előnézet ki- és bekapcsolása",
+      "apply-row-tooltip": "Konfiguráció alkalmazása"
+    },
+    "edit-widget": {
+      "edit-widget-title": "Widget szerkesztése",
+      "add-widget-title": "Új widget hozzáadása",
+      "add-widget-btn": "Widget hozzáadása",
+      "type-label": "Widget típusa",
+      "label-label": "Címke",
+      "update-interval-label": "Frissítési időköz (másodperc)",
+      "timeout-label": "Időkorlát (ms)",
+      "use-proxy-label": "Proxy használata",
+      "allow-insecure-label": "Nem biztonságos kapcsolatok engedélyezése",
+      "ignore-errors-label": "Hibák figyelmen kívül hagyása",
+      "options-heading": "Widget beállításai",
+      "add-option-btn": "Beállítás hozzáadása",
+      "key-placeholder": "Kulcs",
+      "value-placeholder": "Érték",
+      "missing-type-err": "A widget típusa kötelező",
+      "remove-widget": "Widget eltávolítása",
+      "remove-confirm": "Biztosan eltávolítod ezt a widgetet? Ez a művelet később visszavonható."
     }
   },
   "critical-error": {
@@ -286,7 +474,12 @@
       "disk-file-system": "Fájlrendszer",
       "disk-io-read": "Olvasás",
       "disk-io-write": "Írás",
-      "system-load-desc": "A futási sorban várakozó folyamatok száma, az összes mag átlaga"
+      "system-load-desc": "A futási sorban várakozó folyamatok száma, az összes mag átlaga",
+      "gpu-usage": "Használat",
+      "gpu-memory": "Memória",
+      "gpu-temperature": "Hőmérséklet",
+      "gpu-fan-speed": "Ventilátor",
+      "gpu-none": "Nem észlelhető GPU"
     },
     "system-info": {
       "uptime": "Rendszer futási ideje"
@@ -312,7 +505,98 @@
       "post-code": "Irányítószám",
       "location": "Cím / Földrajzi hely",
       "timezone": "Időzóna",
-      "organization": "Szervezet"
+      "organization": "Szervezet",
+      "forwarded-port": "Továbbított port"
+    },
+    "apod": {
+      "watch-video": "Videó megtekintése"
+    },
+    "calendar": {
+      "all-day": "Egész nap",
+      "no-events": "Nincs közelgő esemény",
+      "today": "Ma",
+      "tomorrow": "Holnap",
+      "untitled": "Cím nélküli esemény"
+    },
+    "github-profile": {
+      "repos": "Repók",
+      "followers": "Követők",
+      "following": "Követett",
+      "stars": "Csillagok",
+      "forks": "Forkok",
+      "issues": "Issue-k"
+    },
+    "nextcloud": {
+      "active": "aktív",
+      "and": "és",
+      "applications": "alkalmazás",
+      "available": "elérhető",
+      "away": "Távol",
+      "cache-full": "A GYORSÍTÓTÁR TELE",
+      "chat-room": "csevegőszoba",
+      "delete-all": "Összes törlése",
+      "delete-notification": "Értesítés törlése",
+      "disabled": "letiltva",
+      "disk-quota": "Lemezkvóta",
+      "disk-space": "Lemezterület",
+      "dnd": "Ne zavarj",
+      "email": "e-mail",
+      "enabled": "engedélyezve",
+      "federated-shares-ucfirst": "Összevont megosztások",
+      "federated-shares": "összevont megosztás",
+      "files": "fájl | fájl",
+      "free": "szabad",
+      "groups": "csoport",
+      "hit-rate": "találati arány",
+      "hits": "találat",
+      "home": "otthoni",
+      "in": "-",
+      "keys": "kulcs",
+      "last-24-hours": "az elmúlt 24 órában",
+      "last-5-minutes": "az elmúlt 5 percben",
+      "last-hour": "az elmúlt órában",
+      "last-login": "Utolsó bejelentkezés",
+      "last-restart": "Utolsó újraindítás",
+      "load-averages": "Terhelési átlagok az összes CPU-magon",
+      "local-shares": "Helyi megosztások",
+      "local": "helyi",
+      "max-keys": "max. kulcs",
+      "memory-used": "használt memória",
+      "memory-utilisation": "memóriahasználat",
+      "memory": "memória",
+      "misses": "találathiány",
+      "no-notifications": "Nincs értesítés",
+      "no-pending-updates": "nincs függőben lévő frissítés",
+      "nothing-to-show": "Itt jelenleg nincs megjeleníthető tartalom",
+      "of-which": "ebből",
+      "of": "/",
+      "offline": "Offline",
+      "online": "Online",
+      "other": "egyéb",
+      "overall": "Összesen",
+      "private-link": "privát hivatkozás",
+      "public-link": "nyilvános hivatkozás",
+      "quota-disabled": "A lemezkvóta nincs engedélyezve ennél a felhasználónál",
+      "quota-enabled": "A lemezkvóta engedélyezve van ennél a felhasználónál",
+      "received": "fogadott",
+      "scripts": "szkript",
+      "sent": "küldött",
+      "started": "Elindítva:",
+      "storages-by-type": "Tárhelyek típus szerint",
+      "storages": "tárhelyen | tárhelyen",
+      "strings-use": "sztring, használat:",
+      "tasks": "Feladatok",
+      "total-files": "fájl összesen",
+      "total-users": "felhasználó összesen",
+      "total": "összesen",
+      "until": "Lejárat:",
+      "updates-available-for": "Frissítés érhető el a következőhöz:",
+      "updates-available": "frissítés érhető el | frissítés érhető el",
+      "used": "használt",
+      "user": "felhasználó",
+      "using": "használat:",
+      "version": "verzió",
+      "wasted": "pazarolt"
     }
   }
 }
