@@ -284,8 +284,8 @@
     "format-fail-msg": "Cannot format: {message}",
     "status-valid": "Valid",
     "status-invalid": "Invalid",
-    "status-warning": "{n} Warning",
-    "status-warnings": "{n} Warnings",
+    "status-warning": "{errorCount} Warning",
+    "status-warnings": "{errorCount} Warnings",
     "parse-fail-msg": "YAML parse error: {message}",
     "editor-init-fail-msg": "Editor failed to start: {message}"
   },
