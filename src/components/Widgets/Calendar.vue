@@ -71,9 +71,20 @@ export default {
   methods: {
     /* The window to show events for. A method, so refreshes move it along with the clock */
     range() {
-      const requested = this.options.startDate ? new Date(this.options.startDate).getTime() : NaN;
+      const { startDate } = this.options;
+      const requested = startDate ? new Date(startDate).getTime() : NaN;
       const start = Number.isNaN(requested) ? Date.now() : requested;
-      return { start, end: start + this.daysAhead * 86400000 };
+      const end = start + this.daysAhead * 86400000;
+
+      // A date-only startDate and the days ahead follow the browser's calendar for DATE events.
+      const dateStart = !Number.isNaN(requested) && /^\d{4}-\d{2}-\d{2}$/.test(startDate)
+        ? new Date(`${startDate}T00:00:00`) : new Date(start);
+      const dateEnd = new Date(dateStart);
+      dateEnd.setDate(dateEnd.getDate() + Math.trunc(this.daysAhead));
+      if (this.daysAhead % 1) {
+        dateEnd.setMilliseconds(dateEnd.getMilliseconds() + (this.daysAhead % 1) * 86400000);
+      }
+      return { start, end, dateRange: { start: dateStart.getTime(), end: dateEnd.getTime() } };
     },
     fetchData() {
       if (!this.calendars.length) {

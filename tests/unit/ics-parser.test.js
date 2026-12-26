@@ -55,6 +55,37 @@ describe('IcsParser', () => {
     expect(starts([event])).toEqual(['2026-12-25T00:00:00.000Z']);
   });
 
+  it('only includes date spans overlapping both local window boundaries', () => {
+    const ics = calendar(
+      ['UID:1', 'DTSTART;VALUE=DATE:20261230', 'DTEND;VALUE=DATE:20270101',
+        'SUMMARY:Ends at the lower boundary'],
+      ['UID:2', 'DTSTART;VALUE=DATE:20261231', 'DTEND;VALUE=DATE:20270102',
+        'SUMMARY:Continues across New Year'],
+      ['UID:3', 'DTSTART;VALUE=DATE:20270102', 'DTEND;VALUE=DATE:20270103',
+        'SUMMARY:Starts at the upper boundary'],
+    );
+
+    const events = parse(ics, {
+      start: new Date(2027, 0, 1).getTime(),
+      end: new Date(2027, 0, 2).getTime(),
+    });
+    expect(titles(events)).toEqual(['Continues across New Year']);
+    expect(starts(events)).toEqual(['2026-12-31T00:00:00.000Z']);
+  });
+
+  it('expands an all-day recurrence on the last partial local day', () => {
+    const ics = calendar([
+      'UID:1', 'DTSTART;VALUE=DATE:20261231', 'DTEND;VALUE=DATE:20270101',
+      'RRULE:FREQ=DAILY;COUNT=3', 'SUMMARY:Round-the-clock maintenance',
+    ]);
+
+    const events = parse(ics, {
+      start: new Date(2027, 0, 1, 23).getTime(),
+      end: new Date(2027, 0, 2, 1).getTime(),
+    });
+    expect(days(events)).toEqual(['2027-01-01', '2027-01-02']);
+  });
+
   it('reads end times from either DTEND or DURATION', () => {
     const ics = calendar(
       ['UID:1', 'DTSTART:20260904T090000Z', 'DTEND:20260904T103000Z', 'SUMMARY:Long lunch'],
