@@ -232,3 +232,8 @@ Only `DASHY_`, `VITE_APP_` and `VUE_APP_` vars are substituted, so your other en
 Widgets execute user-controlled code. The code for these widgets live in your YAML config, which can be updated by admins with the config-manager save endpoint. It's the expected functionality that admins can update the config, and add widgets here.
 
 ✅ **Solution**: Enable auth, and set `appConfig.disableConfigurationForNonAdmin: true`. Or, disable config saving entirely with `appConfig.preventWriteToDisk: true`
+
+#### Remote configs can run code
+Configs can include widgets that run scripts, and this also applies to configs loaded from a `?config=` link or a remote sub-page. Dashy shows a warning before applying a `?config=` link. Remote sub-pages load without one, since the admin chose that URL in `conf.yml`.
+
+✅ **Solution**: Only load configs from sources you trust. You can also disable config saving with `appConfig.preventWriteToDisk: true`
