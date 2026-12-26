@@ -302,11 +302,24 @@ const buildOccurrence = (event, wall) => {
 };
 
 const isCancelled = (event) => event.status === 'CANCELLED';
+const hasDateSpan = (event) => event.start.allDay && event.end?.allDay
+  && event.end.wall > event.start.wall;
+
+const localMidnight = (wall) => {
+  const date = new Date(wall);
+  return new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()).getTime();
+};
+
+const wallDate = (timestamp) => {
+  const date = new Date(timestamp);
+  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+};
 
 /**
  * Parse an ICS document into the occurrences falling within `range`.
  * @param {string} text - Raw iCalendar document
- * @param {{ start: number, end: number }} range - Window, as epoch milliseconds
+ * @param {{ start: number, end: number, dateRange?: { start: number, end: number } }} range
+ * Window as epoch milliseconds, with optional separate bounds for DATE spans.
  * @returns {{ name: string, events: Array }} Feed name, and occurrences ordered by start time
  */
 export const parseIcs = (text, range) => {
@@ -321,27 +334,41 @@ export const parseIcs = (text, range) => {
     }
   });
 
-  /* Anything overlapping the window, so events stay listed while they are still running */
-  const inRange = ({ start, end }) => start <= range.end
-    && (start >= range.start || end > range.start);
+  const dateRange = range.dateRange ?? range;
+  const dateWallStart = wallDate(dateRange.start);
+  const dateWallEnd = wallDate(dateRange.end);
+  const recurrenceRange = (event) => {
+    if (!hasDateSpan(event)) return range;
+    // Start looking early enough to include a date span already in progress.
+    return { start: dateWallStart - (event.end.wall - event.start.wall), end: dateWallEnd };
+  };
+
   const occurrences = [];
+  const addIfOverlapping = (event, wall) => {
+    const occurrence = buildOccurrence(event, wall);
+    const { start, end } = occurrence;
+    // DATE spans end at local midnight, while their stored values are UTC date markers.
+    const overlaps = hasDateSpan(event)
+      ? localMidnight(start) < dateRange.end && localMidnight(end) > dateRange.start
+      : start <= range.end && (start >= range.start || end > range.start);
+    if (overlaps) occurrences.push(occurrence);
+  };
 
   events.forEach((event) => {
     if (event.recurrenceId || !event.start || isCancelled(event)) return;
-    const starts = event.rrule ? expandRule(event.rrule, event.start, range) : [event.start.wall];
+    const starts = event.rrule
+      ? expandRule(event.rrule, event.start, recurrenceRange(event)) : [event.start.wall];
     const all = [...new Set([...starts, ...event.rdates])];
     all.forEach((wall) => {
       if (event.exdates.includes(wall)) return;
       if (overrides.has(`${event.uid}|${wall}`)) return;
-      const occurrence = buildOccurrence(event, wall);
-      if (inRange(occurrence)) occurrences.push(occurrence);
+      addIfOverlapping(event, wall);
     });
   });
 
   overrides.forEach((event) => {
     if (!event.start || isCancelled(event)) return;
-    const occurrence = buildOccurrence(event, event.start.wall);
-    if (inRange(occurrence)) occurrences.push(occurrence);
+    addIfOverlapping(event, event.start.wall);
   });
 
   return { name, events: occurrences.sort((a, b) => a.start - b.start) };

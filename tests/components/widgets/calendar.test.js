@@ -121,6 +121,42 @@ describe('Calendar widget', () => {
     expect(today).not.toContain('Dentist, reluctantly');
   });
 
+  it.each([
+    ['2026-12-31T23:59:00', 'Year-end closure'],
+    ['2027-01-01T00:00:00', 'Morning appointment'],
+    ['2027-01-01T00:15:00', 'Morning appointment'],
+  ])('uses local midnight to expire an all-day event at %s', async (now, expected) => {
+    vi.setSystemTime(new Date(now));
+    request.mockResolvedValue({
+      data: feed(
+        ['UID:1', 'DTSTART;VALUE=DATE:20261231', 'DTEND;VALUE=DATE:20270101',
+          'SUMMARY:Year-end closure'],
+        ['UID:2', 'DTSTART:20270101T090000', 'SUMMARY:Morning appointment'],
+      ),
+    });
+
+    const wrapper = await mount({ limit: 1 });
+    expect(titles(wrapper)).toEqual([expected]);
+    expect(textOf(wrapper, '.day-label')).toEqual(['widgets.calendar.today']);
+  });
+
+  it('uses local midnights for a date-only startDate window', async () => {
+    vi.setSystemTime(new Date('2027-01-01T00:00:00'));
+    request.mockResolvedValue({
+      data: feed(
+        ['UID:1', 'DTSTART;VALUE=DATE:20261231', 'DTEND;VALUE=DATE:20270101',
+          'SUMMARY:Year-end closure'],
+        ['UID:2', 'DTSTART;VALUE=DATE:20270101', 'DTEND;VALUE=DATE:20270102',
+          'SUMMARY:New Year'],
+        ['UID:3', 'DTSTART;VALUE=DATE:20270102', 'DTEND;VALUE=DATE:20270103',
+          'SUMMARY:Following day'],
+      ),
+    });
+
+    const wrapper = await mount({ startDate: '2027-01-01', days: 1 });
+    expect(titles(wrapper)).toEqual(['New Year']);
+  });
+
   it('links events that have a URL, and leaves the others as plain rows', async () => {
     const links = (await mount()).findAll('a.event-row');
     expect(links).toHaveLength(1);
