@@ -233,7 +233,7 @@ Widgets execute user-controlled code. The code for these widgets live in your YA
 
 ✅ **Solution**: Enable auth, and set `appConfig.disableConfigurationForNonAdmin: true`. Or, disable config saving entirely with `appConfig.preventWriteToDisk: true`
 
-#### Remote configs can run code
-Configs can include widgets that run scripts, and this also applies to configs loaded from a `?config=` link or a remote sub-page. Dashy shows a warning before applying a `?config=` link. Remote sub-pages load without one, since the admin chose that URL in `conf.yml`.
+#### Remote configs can run code and make requests
+Just like your own `conf.yml`, a config loaded from a URL can run scripts and call Dashy's API as the current user. That's expected, so Dashy asks you to confirm before applying one from a `?config=` link. Remote sub-pages don't ask, as the admin chose the URL.
 
-✅ **Solution**: Only load configs from sources you trust. You can also disable config saving with `appConfig.preventWriteToDisk: true`
+✅ **Solution**: Only load configs you trust. To limit what they can do, set `appConfig.preventWriteToDisk: true` and `DISABLE_PROXY_ENDPOINTS=true`
