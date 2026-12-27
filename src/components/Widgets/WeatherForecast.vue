@@ -123,15 +123,15 @@ export default {
     makeWeatherData(data) {
       return [
         [
-          { label: 'Min Temp', value: this.processTemp(data.main.temp_min) },
-          { label: 'Max Temp', value: this.processTemp(data.main.temp_max) },
-          { label: 'Feels Like', value: this.processTemp(data.main.feels_like) },
+          { label: this.$t('widgets.weather.min-temp'), value: this.processTemp(data.main.temp_min) },
+          { label: this.$t('widgets.weather.max-temp'), value: this.processTemp(data.main.temp_max) },
+          { label: this.$t('widgets.weather.feels-like'), value: this.processTemp(data.main.feels_like) },
         ],
         [
-          { label: 'Pressure', value: `${data.main.pressure}hPa` },
-          { label: 'Humidity', value: `${data.main.humidity}%` },
-          { label: 'wind', value: `${data.wind.speed}${this.speedDisplayUnits}` },
-          { label: 'clouds', value: `${data.clouds.all}%` },
+          { label: this.$t('widgets.weather.pressure'), value: `${data.main.pressure}hPa` },
+          { label: this.$t('widgets.weather.humidity'), value: `${data.main.humidity}%` },
+          { label: this.$t('widgets.weather.wind'), value: `${data.wind.speed}${this.speedDisplayUnits}` },
+          { label: this.$t('widgets.weather.clouds'), value: `${data.clouds.all}%` },
         ],
       ];
     },
