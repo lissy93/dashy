@@ -126,8 +126,8 @@ Pocket ID generates a client ID (a UUID, e.g. `268a3701-e9ec-41f6-bad5-87c78ce87
 
 1. Open **Admin > User Groups**
 2. Click **Add Group**
-3. Set **Name** to `Dashy admins` (or anything you like)
-4. Set **Friendly name** to `admins` (this is what Pocket ID emits in the OIDC `groups` claim, and what Dashy matches against)
+3. Set **Friendly name** to `Dashy admins` (or anything you like)
+4. Set **Name** to `admins` (this is what Pocket ID emits in the OIDC `groups` claim, and what Dashy matches against)
 5. Click **Save**
 
 ### Create test users
@@ -162,19 +162,19 @@ appConfig:
 ```
 
 Where:
-- `disableConfigurationForNonAdmin` - Prevent read/write config access to non-admin users
+- `disableConfigurationForNonAdmin` - Hide the config editor from non-admins
 - `auth.enableOidc` - Set the auth mode to OIDC
 - `clientId` - The client ID from Pocket ID. It's a UUID, so no YAML quoting needed
 - `endpoint` - Pocket ID's `APP_URL`. Must match exactly. Dashy appends `/.well-known/openid-configuration` itself
-- `adminGroup` - The group's **friendly name** (not the display name) that grants admin in Dashy
+- `adminGroup` - The group's **name** (not the friendly name) that grants admin in Dashy
 - `scope` - `groups` is needed for the `adminGroup` check. Pocket ID emits the claim by default when the scope is requested
 
 Restart Dashy after editing.
 
-If Pocket ID runs behind a reverse proxy, make sure `endpoint` and `APP_URL` agree, and that Dashy can reach `endpoint` from its container. With both services in Docker, you can either put them on the same network and use the service name, or use the host's exposed port.
+If Pocket ID runs behind a reverse proxy, make sure `endpoint` and `APP_URL` agree, and that Dashy can reach `endpoint` from its container. The same URL has to work from your browser too, so with both services in Docker, use a hostname that resolves in both rather than the service name.
 
 Everything should now be fully configured and working 🎉
-When you load Dashy, you'll be redirected to Pocket ID's sign-in page. Authenticate with your passkey (or paste a one-time code), and you'll land back on Dashy with full access. All of Dashy's client, server and asset endpoints will be locked behind authentication.
+When you load Dashy, you'll be redirected to Pocket ID's sign-in page. Authenticate with your passkey (or paste a one-time code), and you'll land back on Dashy with full access. Your config and Dashy's API endpoints will be locked behind authentication.
 
 ---
 
@@ -243,7 +243,7 @@ Solution: OTA tokens are single-use and expire after 1 hour. If you've already u
 
 #### Logged in but config saves return 403
 Problem: User authenticates fine, but saving the dashboard returns 403.<br />
-Solution: The `groups` claim isn't matching. Two things to check. First, that `adminGroup` in `conf.yml` equals the group's **friendly name**, not the display name. Second, that the user is actually in the group via **Admin > Users > [user] > Groups**. You can decode the id_token at [jwt.io](https://jwt.io) (take it from localStorage, key `ID_TOKEN`) to see what's in the claim.
+Solution: The `groups` claim isn't matching. Two things to check. First, that `adminGroup` in `conf.yml` equals the group's **name**, not the friendly name. Second, that the user is actually in the group via **Admin > Users > [user] > Groups**. You can decode the id_token at [jwt.io](https://jwt.io) (take it from localStorage, key `idToken`) to see what's in the claim.
 
 #### Redirect URI mismatch
 Problem: Pocket ID returns an `invalid_request` for the redirect URI on the authorize step.<br />
@@ -251,7 +251,7 @@ Solution: Pocket ID matches callback URLs exactly. Register both the bare URL an
 
 #### Dashy server can't reach Pocket ID
 Problem: Auth'd API calls return 401 and Dashy logs show fetch errors for `.well-known/openid-configuration`.<br />
-Solution: `endpoint` must be reachable from inside the Dashy container. If both run in Docker, share a network and use service names, or use `network_mode: service:pocket-id` (then `localhost` inside Dashy resolves to Pocket ID). Test with `docker exec <dashy-container> wget -qO- "$ENDPOINT/.well-known/openid-configuration"`.
+Solution: `endpoint` must be reachable from inside the Dashy container. If both run in Docker, use a hostname that also works from your browser (not the service name), or use `network_mode: service:pocket-id` (then `localhost` inside Dashy resolves to Pocket ID). Test with `docker exec <dashy-container> wget -qO- "$ENDPOINT/.well-known/openid-configuration"`.
 
 #### Issuer mismatch on token verification
 Problem: Dashy server logs show `unexpected "iss" claim value`. The token's `iss` claim doesn't match Dashy's `endpoint`.<br />
@@ -279,27 +279,27 @@ The same OIDC pipeline backs Pocket ID, Authelia, Authentik, Keycloak, Zitadel, 
 
 ### Client side
 
-Boot starts in [`src/main.js`](https://github.com/lissy93/dashy/blob/4.1.5/src/main.js). After the initial `/conf.yml` fetch parses the auth block, `isOidcEnabled()` decides whether to lazily import [`oidc-client-ts`](https://github.com/authts/oidc-client-ts) and call `initOidcAuth()`.
+Boot starts in [`src/main.js`](https://github.com/lissy93/dashy/blob/master/src/main.js). After the initial `/conf.yml` fetch parses the auth block, `isOidcEnabled()` decides whether to lazily import [`oidc-client-ts`](https://github.com/authts/oidc-client-ts) and call `initOidcAuth()`.
 
-[`src/utils/auth/OidcAuth.js`](https://github.com/lissy93/dashy/blob/4.1.5/src/utils/auth/OidcAuth.js) wraps `oidc-client-ts`. On load it inspects the URL: if it sees a `?code=` callback it runs `userManager.signinCallback()` to exchange the code (and PKCE verifier) for tokens, persists the user info, and hard-redirects to `/`. Otherwise it calls `userManager.getUser()`; if there's no usable session it falls through to `userManager.signinRedirect()` to send the browser to Pocket ID. A short-lived `sessionStorage` guard prevents the redirect loop that would otherwise occur if the IdP returns without a usable user.
+[`src/utils/auth/OidcAuth.js`](https://github.com/lissy93/dashy/blob/master/src/utils/auth/OidcAuth.js) wraps `oidc-client-ts`. On load it inspects the URL: if it sees a `?code=` callback it runs `userManager.signinCallback()` to exchange the code (and PKCE verifier) for tokens, persists the user info, and hard-redirects back to the page you opened. Otherwise it calls `userManager.getUser()`; if there's no usable session it falls through to `userManager.signinRedirect()` to send the browser to Pocket ID. A short-lived `sessionStorage` guard prevents the redirect loop that would otherwise occur if the IdP returns without a usable user.
 
-`persistUserInfo()` writes the raw `id_token`, the user's `groups` and `roles`, a derived `isAdmin` flag, and a username (falling back through `preferred_username`, `email`, and `sub`) to localStorage. The keys (`ID_TOKEN`, `KEYCLOAK_INFO`, `USERNAME`, `ISADMIN`) live in [`src/utils/config/defaults.js`](https://github.com/lissy93/dashy/blob/4.1.5/src/utils/config/defaults.js); the `KEYCLOAK_INFO` name is historical and reused for all OIDC providers, including Pocket ID.
+`persistUserInfo()` writes the raw `id_token`, the user's `groups` and `roles`, a derived `isAdmin` flag, and a username (falling back through `preferred_username`, `email`, and `sub`) to localStorage. The keys (`idToken`, `keycloakInfo`, `username`, `isAdmin`) live in [`src/utils/config/defaults.js`](https://github.com/lissy93/dashy/blob/master/src/utils/config/defaults.js); the `keycloakInfo` name is historical and reused for all OIDC providers, including Pocket ID.
 
-[`src/utils/auth/getApiAuthHeader.js`](https://github.com/lissy93/dashy/blob/4.1.5/src/utils/auth/getApiAuthHeader.js) builds the Authorization header for every internal API call. It does a client-side `exp` check and returns `null` for missing or expired tokens, so the next request triggers a fresh login rather than a 401.
+[`src/utils/auth/getApiAuthHeader.js`](https://github.com/lissy93/dashy/blob/master/src/utils/auth/getApiAuthHeader.js) builds the Authorization header for every internal API call. It does a client-side `exp` check and returns `null` for missing or expired tokens, so the request is sent without one. If that gets a 401, Dashy then tries to renew the session.
 
-[`src/utils/IsVisibleToUser.js`](https://github.com/lissy93/dashy/blob/4.1.5/src/utils/IsVisibleToUser.js) reads `KEYCLOAK_INFO` when evaluating `show`/`hideForGroups` and `show`/`hideForRoles` rules.
+[`src/utils/IsVisibleToUser.js`](https://github.com/lissy93/dashy/blob/master/src/utils/IsVisibleToUser.js) reads `keycloakInfo` when evaluating `show`/`hideForGroups` and `show`/`hideForRoles` rules.
 
 ### Server side
 
-[`services/auth-oidc.js`](https://github.com/lissy93/dashy/blob/4.1.5/services/auth-oidc.js) contains the entire server-side auth surface, in five small pieces:
+[`services/utils/auth-oidc.js`](https://github.com/lissy93/dashy/blob/master/services/utils/auth-oidc.js) contains the entire server-side auth surface, in five small pieces:
 
 - `loadOidcSettings()` reads `auth.oidc` (or `auth.keycloak`) at boot and returns a normalised `{ issuer, clientId, adminGroup, adminRole }`. For generic OIDC providers the `issuer` is whatever you set as `endpoint` in `conf.yml`, verbatim
-- `createOidcMiddleware()` returns a Connect middleware. Permissive on no-token requests so the SPA can bootstrap; otherwise it verifies the Bearer token against the issuer's JWKS using [`jose`](https://github.com/panva/jose). Checks cover signature, issuer (against the canonical value from the discovery doc), audience (must equal `clientId`), and expiry, with a 30-second clock-skew tolerance. Sets `req.auth = { user, isAdmin, claims }` on success, `401` on failure
+- `createOidcMiddleware()` returns a Connect middleware. Permissive on no-token requests so the SPA can bootstrap; otherwise it verifies the Bearer token against the issuer's JWKS using [`jose`](https://github.com/panva/jose). Checks cover signature, issuer (against the canonical value from the discovery doc), audience (must equal `clientId`), and expiry, with a 30-second clock-skew tolerance. Sets `req.auth = { user, isAdmin, claims }` on success, `401` on failure (except for YAML files, where it carries on as signed out)
 - `getIssuerContext()` lazily fetches `.well-known/openid-configuration` on first use and wraps `jwks_uri` in `createRemoteJWKSet`, which handles JWKS caching and on-demand key rotation. The result is memoised per-issuer for the life of the process
 - `deriveIsAdmin()` checks the token's `groups` claim against `adminGroup`, and the top-level `roles` claim against `adminRole` (for Keycloak it also folds in the nested `realm_access.roles` / `resource_access.<clientId>.roles` arrays). Pocket ID emits `groups` natively, so the group path is what's used in practice
-- `maybeBootstrapConfig()` is the stripped-response helper. When auth is configured, guest access is off, and an unauthenticated request hits the root `/conf.yml`, it returns a minimal copy with only `appConfig.auth`, `appConfig.enableServiceWorker`, and a `pageInfo.title` of `Login | <your title>`. Sections, items, hostnames and any other secrets never leave the server
+- `maybeBootstrapConfig()` is the stripped-response helper. When auth is configured, guest access is off, and an unauthenticated request hits the root `/conf.yml`, it returns a minimal copy with only `appConfig.auth`, `appConfig.enableServiceWorker`, `appConfig.enableAuthProxyCompat`, a `_bootstrap` marker, and a `pageInfo.title` of `Login | <your title>`. Sections, items, hostnames and any other secrets never leave the server
 
-[`services/app.js`](https://github.com/lissy93/dashy/blob/4.1.5/services/app.js) wires it all together. The middleware mounts as `protectConfig` in front of every YAML route and config-mutating route. The `/*.yml` handler sets `Cache-Control: private, no-store` and `Vary: Authorization` whenever auth is configured (so intermediate caches can never mix auth states), then calls `maybeBootstrapConfig`; a stripped result is sent as-is, otherwise `res.sendFile` serves the full file. `POST /config-manager/save` is additionally guarded by `requireAdmin`, which returns `401` if `req.auth` is unset and `403` if `req.auth.isAdmin` is false.
+[`services/app.js`](https://github.com/lissy93/dashy/blob/master/services/app.js) wires it all together. The middleware mounts as `protectConfig` in front of every config-mutating route. YAML files are served by [`services/endpoints/serve-config.js`](https://github.com/lissy93/dashy/blob/master/services/endpoints/serve-config.js), which sets `Cache-Control: private, no-store` and `Vary: Authorization` whenever auth is configured (so intermediate caches can never mix auth states), then calls `maybeBootstrapConfig`; a stripped result is sent as-is, otherwise `res.sendFile` serves the full file. `POST /config-manager/save` is additionally guarded by `requireAdmin`, which returns `401` if `req.auth` is unset and `403` if `req.auth.isAdmin` is false.
 
 ### Visual Overview
 
@@ -360,7 +360,7 @@ flowchart TD
     Bearer -- No --> NoAuth[req.auth unset<br />pass through]:::neutral
     Bearer -- Yes --> Verify[/Verify JWT against cached JWKS:<br />signature · issuer · audience · expiry/]
     Verify --> Valid{Valid?}
-    Valid -- No --> R401Bad[/401 Unauthorized/]:::err
+    Valid -- No --> R401Bad[/401 Unauthorized,<br />or stripped conf for conf.yml/]:::err
     Valid -- Yes --> SetAuth[req.auth = user + isAdmin<br />derived from claims]:::ok
 
     NoAuth --> Route{Endpoint}

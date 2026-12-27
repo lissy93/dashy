@@ -36,7 +36,6 @@ Once you've got Dashy up and running, you'll want to configure it with your own 
   - [1Panel](/docs/deployment/self-hosted-platforms#1panel)
   - [Runtipi](/docs/deployment/self-hosted-platforms#runtipi)
   - [Cosmos Cloud](/docs/deployment/self-hosted-platforms#cosmos-cloud)
-  - [CasaOS](/docs/deployment/self-hosted-platforms#casaos)
   - [Umbrel](/docs/deployment/self-hosted-platforms#umbrel)
   - [EasyPanel](/docs/deployment/self-hosted-platforms#easypanel)
   - [Saltbox](/docs/deployment/self-hosted-platforms#saltbox)
@@ -71,7 +70,7 @@ The pre-built Docker image runs on `amd64` and `arm64` (32-bit `armv7` and `armv
 ### System Resources
 - CPU: any single core, x86-64 or ARM
 - RAM: Node server idles around ~80-120 MB; 256 MB is comfortable, works in less
-- Disk: ~250 MB for the image + whatever your config/icons need
+- Disk: ~400 MB for the image + whatever your config/icons need
 - Runs fine on a Pi 3 and up
 
 ### Bare Metal
@@ -81,15 +80,15 @@ Requires [Node.js](https://nodejs.org/) LTS (22.22+, 24.15+ or 26+) and [Yarn](h
 No specific requirements. The built app (without the Node server) is very lightweight and can be served by any static host or CDN. If you're using custom icons or other assets, additional disk space will be needed.
 
 ### Browser Support
-JavaScript is required. Dashy targets browsers with >1% global usage and the last 2 versions of each (via [browserslist](https://browsersl.ist/)). In practice, any modern browser works fine. Internet Explorer is not supported.
+JavaScript is required. Dashy targets [Vite's default browsers](https://vite.dev/guide/build#browser-compatibility). In practice, any modern browser works fine. Internet Explorer is not supported.
 
 | Browser | Minimum Version | Status |
 |---------|----------------|--------|
-| Chrome / Chromium | 90+ | Fully supported |
-| Firefox | 90+ | Fully supported |
-| Edge | 90+ | Fully supported |
-| Safari | 14+ | Mostly Supported |
-| Opera | 76+ | Supported |
-| Samsung Internet | 15+ | Supported |
+| Chrome / Chromium | 111+ | Fully supported |
+| Firefox | 114+ | Fully supported |
+| Edge | 111+ | Fully supported |
+| Safari | 16.4+ | Mostly Supported |
+| Opera | 97+ | Supported |
+| Samsung Internet | 22+ | Supported |
 | Firefox ESR | Latest | Supported |
 | Internet Explorer | - | Not supported |

@@ -86,7 +86,7 @@ services:
         condition: service_healthy
 
   dashy:
-    image: lissy93/dashy:4.1.5
+    image: lissy93/dashy:latest
     restart: unless-stopped
     environment:
       NODE_ENV: production
@@ -179,8 +179,8 @@ Open `https://dashy.example.com`. Cloudflare bounces you to its login page, you 
 - Set `proxyWhitelist` to the smallest possible set of IPs. For Docker compose that's typically just the one `cloudflared` container address
 - Pin `cloudflared` to a version tag in production rather than `:latest`. Cloudflare updates the daemon often
 - Configure Access policies before public release. A tunnel without an Access policy is wide open
-- Use Access groups in the dashboard for "who is an admin" rather than relying solely on Dashy's `type: admin`, so identity changes don't require redeploying Dashy
-- For machine-to-machine access (CI, healthchecks, monitoring), use Access [Service Tokens](https://developers.cloudflare.com/cloudflare-one/identity/service-tokens/) and a separate bypass policy keyed on the token. Don't try to share user credentials
+- Use Access groups in the dashboard to control who gets in. Who's an admin is still down to `type: admin` in Dashy
+- For machine-to-machine access (CI, healthchecks, monitoring), use Access [Service Tokens](https://developers.cloudflare.com/cloudflare-one/identity/service-tokens/) and a separate Service Auth policy keyed on the token. Don't try to share user credentials
 - If Dashy and `cloudflared` aren't on the same Docker network, force them on one with an explicit `networks:` block
 
 ## Troubleshooting common Cloudflare Tunnel issues
@@ -219,7 +219,7 @@ Solution: YAML parsed an all-zeros (or all-digit) hash as a number. Wrap the val
 
 #### Want to bypass Cloudflare Access for automation
 Problem: A monitoring or CI agent needs to hit `/healthz` or scrape Dashy, but Cloudflare Access blocks it.<br />
-Solution: In the Access application, add a Service Token, then create a Bypass policy keyed on that token. The agent sends `Cf-Access-Client-Id` and `Cf-Access-Client-Secret` headers to authenticate as a machine. Don't share user logins.
+Solution: In the Access application, add a Service Token, then create a Service Auth policy keyed on that token. The agent sends `Cf-Access-Client-Id` and `Cf-Access-Client-Secret` headers to authenticate as a machine. Don't share user logins.
 
 ---
 
@@ -227,14 +227,14 @@ Solution: In the Access application, add a Service Token, then create a Bypass p
 
 ### Server side
 
-When Dashy has `enableHeaderAuth: true`, [`services/app.js`](https://github.com/lissy93/dashy/blob/4.1.5/services/app.js) installs a small middleware in front of every API and asset route. The middleware does two things per request:
+When Dashy has `enableHeaderAuth: true`, [`services/app.js`](https://github.com/lissy93/dashy/blob/master/services/app.js) installs a small middleware in front of every API and YAML route. The middleware does two things per request:
 
 - Check `req.socket.remoteAddress` against `proxyWhitelist`. If the source IP isn't in the list, return 401 immediately. The header is never even inspected
 - Read the header named by `userHeader` (case-insensitive). If empty, return 401. If the email is in `users[]`, set `req.auth = { user: <email> }`. Otherwise the request continues as signed out
 
 The IP check is the security boundary. Cloudflare adds `Cf-Access-Authenticated-User-Email` only after a successful Access policy match, and `cloudflared` is the only thing that can talk to Dashy (no exposed port). So the only way that header can be set on a request reaching Dashy is via the Cloudflare to cloudflared to dashy path, after a real Cloudflare Access authentication.
 
-The SPA fetches `/get-user` once on load, which returns whatever email the server saw. The client-side code in [`src/utils/auth/HeaderAuth.js`](https://github.com/lissy93/dashy/blob/4.1.5/src/utils/auth/HeaderAuth.js) matches that email against the configured `users[]` to determine `type: admin` vs `normal`, then sets the session cookie. The route guard in [`src/router.js`](https://github.com/lissy93/dashy/blob/4.1.5/src/router.js) skips its usual `/login` bounce when `enableHeaderAuth` is on, since the SPA can't tell "not logged in" from "header auth still resolving" and the server is authoritative anyway.
+The SPA fetches `/get-user` once on load, which returns whatever email the server saw. The client-side code in [`src/utils/auth/HeaderAuth.js`](https://github.com/lissy93/dashy/blob/master/src/utils/auth/HeaderAuth.js) matches that email against the configured `users[]` to determine `type: admin` vs `normal`, then sets the session cookie. The route guard in [`src/router.js`](https://github.com/lissy93/dashy/blob/master/src/router.js) skips its usual `/login` bounce when `enableHeaderAuth` is on, since the SPA can't tell "not logged in" from "header auth still resolving" and the server is authoritative anyway.
 
 #### Server-side auth middleware
 
@@ -281,13 +281,13 @@ sequenceDiagram
     Browser->>CF: GET / (with CF_Authorization)
     CF->>Tunnel: Forward, add headers:<br />Cf-Access-Authenticated-User-Email<br />Cf-Access-Jwt-Assertion
     Tunnel->>Dashy: Proxy to dashy:8080
-    Dashy->>Dashy: Check req.socket.remoteAddress in proxyWhitelist<br />Read user header, set req.auth
     Dashy-->>Tunnel: 200 + SPA
     Tunnel-->>CF: 200
     CF-->>Browser: 200
 
     Note over Browser,Dashy: 4. SPA auto-login
     Browser->>Dashy: GET /get-user
+    Dashy->>Dashy: Check req.socket.remoteAddress in proxyWhitelist<br />Read user header, set req.auth
     Dashy-->>Browser: { user: "alice@example.com" }
     Browser->>Browser: Match email to users[], set cookie,<br />render dashboard with right admin level
 ```

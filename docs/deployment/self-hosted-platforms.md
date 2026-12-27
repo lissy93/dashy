@@ -24,7 +24,7 @@ Alternatively, add the [lissy93/portainer-templates](https://github.com/Lissy93/
 
 ## Coolify
 
-[Coolify](https://coolify.io/) is a self-hostable PaaS (a Heroku/Netlify alternative). Dashy is available as a service template: under **+ New Resource** > **Service**, search "Dashy" and deploy. The current template may still mount config at `/app/public/conf.yml`; for Dashy 4, change this to `/app/user-data`. ([template source](https://github.com/coollabsio/coolify/blob/v4.x/templates/compose/dashy.yaml))
+[Coolify](https://coolify.io/) is a self-hostable PaaS (a Heroku/Netlify alternative). Dashy is available as a service template: under **+ New Resource** > **Service**, search "Dashy" and deploy. ([template source](https://github.com/coollabsio/coolify/blob/v4.x/templates/compose/dashy.yaml))
 
 ---
 
@@ -62,21 +62,6 @@ Cosmos pulls `lissy93/dashy:latest` and sets up its reverse proxy for you. ([mar
 
 ---
 
-## CasaOS
-
-Dashy isn't in the built-in CasaOS store, but it is in the community [BigBear app store](https://github.com/bigbeartechworld/big-bear-casaos).
-
-1. In the CasaOS **App Store**, open the menu and choose **Add Source**
-2. Paste `https://github.com/bigbeartechworld/big-bear-casaos/archive/refs/heads/master.zip` and save
-3. A **BigBearCasaOS** category appears. Search for **Dashy v4** and click **Install**
-
-> [!CAUTION]
-> The store lists two Dashy apps. Pick **"Dashy v4"** (`lissy93/dashy:4.0.8`). The plain **"Dashy"** entry is pinned to the old `3.3.1`, so avoid it.
-
-The same BigBear store should also work on [ZimaOS](https://www.zimaspace.com/) (Zimaboard), with the same steps.
-
----
-
 ## Umbrel
 
 Dashy isn't in the official Umbrel App Store, but it is in the community [Denny's Umbrel App Store](https://github.com/dennysubke/dennys-umbrel-app-store). ([package source](https://github.com/dennysubke/dennys-umbrel-app-store/tree/master/denny-dashy))
@@ -99,7 +84,7 @@ Dashy isn't in the official Umbrel App Store, but it is in the community [Denny'
 Template: `https://easypanel.io/docs/templates/dashy`
 
 > [!CAUTION]
-> The Easypanel template pins an old Dashy version (`3.3.1`). After deploying, change the image tag to `lissy93/dashy:latest` (or a recent 4.x version) to get the current release.
+> The Easypanel template pins a specific Dashy version. After deploying, change the image tag to `lissy93/dashy:latest` to get the current release.
 
 ---
 

@@ -95,10 +95,10 @@ curl -X PATCH -H 'Content-Type: application/json' \
   -d '{"name": "Monitoring"}' \
   'http://localhost:8080/api/config/conf.yml/sections/Old%20Name'
 
-# Update the theme
+# Replace your page info (this overwrites all of it, so include everything you want to keep)
 curl -X PUT -H 'Content-Type: application/json' \
-  -d '{"theme": "nord-frost"}' \
-  http://localhost:8080/api/config/conf.yml/appConfig
+  -d '{"title": "Home Lab", "description": "All my apps"}' \
+  http://localhost:8080/api/config/conf.yml/pageInfo
 ```
 
 After modifying your config, refresh the page to see changes.

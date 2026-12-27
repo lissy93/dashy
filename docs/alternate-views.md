@@ -8,7 +8,7 @@ Dashy has three different views:
 - Workspace View - Items displayed on the side, and are launched within Dashy
 - Minimal View - A clean + simple tabbed view
 
-You can switch between views using the dropdown in the top-right corner. Set your chosen Starting View with `appConfig.startingView`. Click the page title at any time to go back to your selected starting view.
+You can switch between views from the Options menu in the top-right corner. Set your chosen Starting View with `appConfig.startingView`. Click the page title at any time to go back to your selected starting view.
 
 ### Default
 
@@ -32,7 +32,7 @@ You can also opt to keep previously opened websites/ apps open in the background
 
 ### Minimal View
 
-The minimal view aims to be super fast and simple, and can be used as a browser startpage. Items are grouped into a tab view, and the last opened tab will be remembered. Similar to the main view, you can search and launch items just by typing, and right-clicking will show more options (like open in modal, workspace or new tab).
+The minimal view aims to be super fast and simple, and can be used as a browser startpage. Items are grouped into a tab view. Similar to the main view, you can search and launch items just by typing, and right-clicking will show more options (like open in modal, workspace or new tab).
 
   <b>Example of Minimal View</b><br />
   <img alt="Workspace view demo" src="https://raw.githubusercontent.com/Lissy93/dashy/master/docs/assets/minimal-view-demo.gif" width="800" />
@@ -46,6 +46,9 @@ Dashy supports several different ways to launch your apps. The primary opening m
 - `top` - Opens in the top-most browsing context, useful if you're accessing Dashy through an iframe
 - `modal` - Launch app in a resizable/ movable popup modal on the current page
 - `workspace` - Changes to Workspace view, and launches app
+- `newwindow` - The app will be launched in a new window
+- `parent` - Opens in the parent frame, also for if you're accessing Dashy through an iframe
+- `clipboard` - Copies the app's URL to your clipboard, without launching it
 
 You can also set a default opening method, which will be applied to all items that don't have a specified target, using `appConfig.defaultOpeningMethod`, to one of the above values.
 

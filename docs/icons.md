@@ -35,12 +35,12 @@ The following favicon APIs are supported:
 - `allesedv` - [allesedv.com](https://favicon.allesedv.com/) is a highly efficient IPv6-enabled service
 - `iconhorse` - [Icon.Horse](https://icon.horse/) returns quality icons for any site, with caching for speed and fallbacks for sites without an icon
 - `faviconkit` - [faviconkit.com](https://faviconkit.com/) good quality icons and most sites supported (Note: down as of Nov '21)
-- `besticon` - [BestIcon](https://github.com/mat/besticon) fetches websites icons from manifest
+- `besticon` - [BestIcon](https://github.com/mat/besticon) fetches websites icons from manifest (Note: down as of Dec '26)
 - `mcapi` - [MC-API](https://eu.mc-api.net/) fetches default website favicon, originally a Minecraft util
 - `duckduckgo` - Returns decent quality website icons, from DuckDuckGo search
 - `google` - Official Google favicon API service, good support for all sites, but poor quality
 - `yandex` - Lower quality icons, but useful in some regions where other services are blocked
-- `webmasterapi` - [WebMasterAPI](https://www.webmasterapi.com/) fetches website favicons via their API
+- `webmasterapi` - WebMasterAPI fetches website favicons via their API (Note: down as of Dec '26)
 - `local` - Set to local to fetch the default icon at /favicon.ico instead of using an API
 
 If for a given service none of the APIs work in your situation, and nor does local, then the best option is to find the path of the services logo or favicon, and set the icon to the URL of the raw image. For example, `icon: https://monitoring.local/faviconx128.png`- you can find this path using the browser dev tools.
@@ -59,7 +59,7 @@ Font-Awesome has a wide variety of free icons, but you can also use their pro ic
 
 ## Simple Icons
 
-[SimpleIcons.org](https://simpleicons.org/) is a collection of 2000+ high quality, free and open source brand and logo SVG icons. Usage of which is very similar to font-awesome icons. First find the glyph you want to use on the [website](https://simpleicons.org/), then just set your icon to the simple icon slug, prefixed with `si-`.
+[SimpleIcons.org](https://simpleicons.org/) is a collection of 3000+ high quality, free and open source brand and logo SVG icons. Usage of which is very similar to font-awesome icons. First find the glyph you want to use on the [website](https://simpleicons.org/), then just set your icon to the simple icon slug, prefixed with `si-`.
 
   <img width="580" src="https://i.ibb.co/MVhkXfC/simple-icons-example.png" />
 
@@ -83,7 +83,7 @@ sections:
 
 ## Generative Icons
 
-To uses a unique and programmatically generated icon for a given service just set `icon: generative`. This is particularly useful when you have a lot of similar services with a different IP or port, and no specific icon. These icons are generated with [DiceBear](https://api.dicebear.com/) (or [Evatar](https://evatar.io/) for fallback), and use a hash of the services domain/ ip for entropy, so each domain will have a unique icon.
+To uses a unique and programmatically generated icon for a given service just set `icon: generative`. This is particularly useful when you have a lot of similar services with a different IP or port, and no specific icon. These icons are generated with [DiceBear](https://api.dicebear.com/) (or Evatar for fallback), and use a hash of the services domain/ ip for entropy, so each domain will have a unique icon.
 
   <img width="500" src="https://i.ibb.co/b2pC2CL/generative-icons-2.png" />
 
@@ -91,7 +91,7 @@ To uses a unique and programmatically generated icon for a given service just se
 
 ## Emoji Icons
 
-You can use almost any emoji as an icon for items or sections. You can specify the emoji either by pasting it directly, using it's unicode ( e.g. `'U+1F680'`) or shortcode (e.g. `':rocket:'`). You can find these codes for any emoji using [Emojipedia](https://emojipedia.org/) (near the bottom of emoji each page), or for a quick reference to emoji shortcodes, check out [emojis.ninja](https://emojis.ninja/) by @nomanoff.
+You can use almost any emoji as an icon for items or sections. You can specify the emoji either by pasting it directly, using it's unicode ( e.g. `'U+1F680'`) or shortcode (e.g. `':rocket:'`). You can find these codes for any emoji using [Emojipedia](https://emojipedia.org/) (near the bottom of emoji each page), or for a quick reference to emoji shortcodes, check out this [emoji cheat sheet](https://github.com/ikatyang/emoji-cheat-sheet).
 
   <img width="580" src="https://i.ibb.co/YLwgTf9/emoji-icons-1.png" />
 
@@ -120,13 +120,13 @@ sections:
 - name: Home Lab Icons Example
   items:
   - title: AdGuard Home
-    icon: hl-adguardhome
+    icon: hl-adguard-home
   - title: Long Horn
     icon: hl-longhorn
   - title: Nagios
     icon: hl-nagios
   - title: Whoogle Search
-    icon: hl-whooglesearch
+    icon: hl-whoogle
 ```
 
   <img width="580" src="https://i.ibb.co/PQzYHmD/homelab-icons-2.png" />
@@ -135,7 +135,7 @@ sections:
 
 ## Material Design Icons
 
-Dashy also supports 5000+ [material-design-icons](https://github.com/Templarian/MaterialDesign). To use these, first find the name/ slug for your icon [here](https://dev.materialdesignicons.com/icons), and then prefix is with `mdi-`.
+Dashy also supports 5000+ [material-design-icons](https://github.com/Templarian/MaterialDesign). To use these, first find the name/ slug for your icon [here](https://pictogrammers.com/library/mdi/), and then prefix is with `mdi-`.
 
 For example:
 
@@ -157,7 +157,7 @@ sections:
 
 ## Icons by URL
 
-You can also set an icon by passing in a valid URL pointing to the icons location. For example `icon: https://i.ibb.co/710B3Yc/space-invader-x256.png`, this can be in .png, .jpg or .svg format, and hosted anywhere (local or remote) - so long as it's accessible from where you are hosting Dashy. The icon will be automatically scaled to fit, however loading in a lot of large icons may have a negative impact on performance, especially if you visit Dashy from new devices often.
+You can also set an icon by passing in a valid URL pointing to the icons location. For example `icon: https://i.ibb.co/710B3Yc/space-invader-x256.png`, this can be in .png, .jpg or .svg format, and hosted anywhere (local or remote) - so long as it's accessible from your browser. The icon will be automatically scaled to fit, however loading in a lot of large icons may have a negative impact on performance, especially if you visit Dashy from new devices often.
 
 ---
 

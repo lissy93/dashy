@@ -15,7 +15,7 @@ If you don't want to use Docker, then you can use one of Dashy's other supported
 
 ## 2. Installation
 
-To pull the latest image, and build and start the app run:
+To pull the latest image, and start the app run:
 
 ```bash
 docker run -d \
@@ -54,12 +54,10 @@ Example Files in `user-data`:
 - `conf.yml` - This is the only file that is compulsory, it's your main Dashy config
 - `**.yml` - Include more config files, if you'd like to have multiple pages, see [Multi-page support](/docs/pages-and-sections#multi-page-support) for docs
 - `favicon.ico` - The default favicon, shown in the browser's tab title
-- `initialization.html` - Static HTML page displayed before the app has finished compiling, see [`public/initialization.html`](https://github.com/Lissy93/dashy/blob/master/public/initialization.html)
-- `robots.txt` - Search engine crawl rules, override this if you want your dashboard to be indexable
-- `manifest.json` - PWA configuration file, for installing Dashy on mobile devices
-- `index.html` - The main index page which initializes the client-side app, copy it from [`/public/index.html`](https://github.com/Lissy93/dashy/blob/master/public/index.html)
+- `robots.txt` - Search engine crawl rules, override this if you don't want your dashboard to be indexable
+- `manifest.webmanifest` - PWA configuration file, for installing Dashy on mobile devices
 - `**.html` - Write your own HTML pages, and access them at `http://my-dashy-instance.local/my-page.html`
-- `fonts/` - Custom fonts (be sure to include the ones already in [`public/fonts`](https://github.com/Lissy93/dashy/tree/master/public/fonts)
+- `fonts/` - Custom fonts
 - `item-icons/` - To use your own icons for items on your dashboard, see [Icons --> Local Icons](/docs/icons#local-icons)
 - `web-icons/` - Override Dashy logo
 - `widget-resources/` - Fonts, icons and assets for custom widgets
@@ -159,7 +157,7 @@ Then edit `./user-data/conf.yml`
 
 ## Alternative Deployment Method 2 - Netlify
 
-Don't have a server? No problem! You can run Dashy for free on Netlify (as well as many [other cloud providers](/docs/deployment#deploy-to-cloud-service)). All you need it a GitHub account.
+Don't have a server? No problem! You can run Dashy for free on Netlify (as well as many [other cloud providers](/docs/deployment/cloud)). All you need it a GitHub account.
 
 1. Fork Dashy's repository on GitHub
 2. [Log in](https://app.netlify.com/login/) to Netlify with GitHub
@@ -173,9 +171,8 @@ Don't have a server? No problem! You can run Dashy for free on Netlify (as well 
 Dashy supports 1-Click deployments on several popular cloud platforms. To spin up a new instance, just click a link below:
 
 - [<img src="https://i.ibb.co/ZxtzrP3/netlify.png" width="18"/> Deploy to Netlify](https://app.netlify.com/start/deploy?repository=https://github.com/lissy93/dashy)
-- [<img src="https://i.ibb.co/d2P1WZ7/heroku.png" width="18"/> Deploy to Heroku](https://heroku.com/deploy?template=https://github.com/Lissy93/dashy)
-- [<img src="https://i.ibb.co/Ld2FZzb/vercel.png" width="18"/> Deploy to Vercel](https://vercel.com/new/project?template=https://github.com/lissy93/dashy)
-- [<img src="https://i.ibb.co/xCHtzgh/render.png" width="18"/> Deploy to Render](https://render.com/deploy?repo=https://github.com/lissy93/dashy/tree/deploy_render)
+- [<img src="https://i.ibb.co/Ld2FZzb/vercel.png" width="18"/> Deploy to Vercel](https://vercel.com/new/clone?repository-url=https://github.com/lissy93/dashy)
+- [<img src="https://i.ibb.co/xCHtzgh/render.png" width="18"/> Deploy to Render](https://render.com/deploy?repo=https://github.com/lissy93/dashy)
 - [<img src="https://i.ibb.co/J7MGymY/googlecloud.png" width="18"/> Deploy to GCP](https://deploy.cloud.run/?git_repo=https://github.com/lissy93/dashy.git)
 - [<img src="https://i.ibb.co/HVWVYF7/docker.png" width="18"/> Deploy to PWD](https://labs.play-with-docker.com/?stack=https://raw.githubusercontent.com/Lissy93/dashy/master/docker-compose.yml)
 - [<img src="https://i.ibb.co/7NxnM2P/easypanel.png" width="18"/> Deploy to Easypanel](https://easypanel.io/docs/templates/dashy)

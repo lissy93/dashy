@@ -2,7 +2,7 @@
 
 Dashy supports using [Authelia](https://www.authelia.com/) as its OIDC provider.
 
-[Authelia](https://www.authelia.com/) is an [open source](https://github.com/authelia/authelia) authentication and authorization server for self-hosted services. It speaks OIDC, supports MFA, and is configured via a single YAML file. Users live in a flat file, LDAP, or your own SQL store. It's a popular pairing with reverse proxies for forward-auth across many apps, and the same instance can act as your Dashy OIDC provider.
+[Authelia](https://www.authelia.com/) is an [open source](https://github.com/authelia/authelia) authentication and authorization server for self-hosted services. It speaks OIDC, supports MFA, and is configured via a single YAML file. Users live in a flat file or LDAP. It's a popular pairing with reverse proxies for forward-auth across many apps, and the same instance can act as your Dashy OIDC provider.
 
 ### Contents
 
@@ -194,7 +194,7 @@ Key things to note:
 - `userinfo_signed_response_alg: none` keeps the userinfo response as JSON, which is what `oidc-client-ts` (Dashy's OIDC client) expects
 - The `cors` block is required: Dashy is a SPA and makes cross-origin calls from the browser to Authelia's token and userinfo endpoints, and without these origins allow-listed the browser blocks the token exchange after login. `allowed_origins` must list Dashy's exact origin (scheme + host + port)
 
-For production, swap `server.tls` out for a reverse proxy doing HTTPS, change `session.cookies` to your real domain (e.g. `domain: example.com`, `authelia_url: https://auth.example.com`), and pick a real user backend (LDAP or SQL).
+For production, swap `server.tls` out for a reverse proxy doing HTTPS, change `session.cookies` to your real domain (e.g. `domain: example.com`, `authelia_url: https://auth.example.com`), and pick a real user backend (LDAP).
 
 Bring Authelia up:
 
@@ -228,7 +228,7 @@ appConfig:
 ```
 
 Where:
-- `disableConfigurationForNonAdmin` - Prevent read/write config access to non-admin users
+- `disableConfigurationForNonAdmin` - Hide the config editor from non-admins
 - `auth.enableOidc` - Set the auth mode to OIDC
 - `clientId` - Must match the `client_id` field of the Authelia client
 - `endpoint` - The Authelia base URL (the OIDC issuer). Dashy appends `/.well-known/openid-configuration` itself
@@ -240,7 +240,7 @@ Restart Dashy for these changes to take effect.
 If Authelia uses a self-signed cert, Dashy's server has to trust it before it can fetch the discovery doc or JWKS. Start Dashy with `NODE_EXTRA_CA_CERTS=/path/to/tls.crt`, or mount your CA bundle into the Dashy container and point that env var at it. With a real cert this isn't needed. Your browser also needs to trust the cert (visit `https://authelia.lvh.me:9091` once and accept the warning, or import the cert into the browser's trust store).
 
 Everything should now be fully configured and working 🎉
-When you load Dashy, you'll be redirected to Authelia's login page. After signing in, you'll land back on Dashy's homepage with full access, and all of Dashy's client, server and asset endpoints will be locked behind authentication.
+When you load Dashy, you'll be redirected to Authelia's login page. After signing in, you'll land back on Dashy's homepage with full access, and your config and Dashy's API endpoints will be locked behind authentication.
 
 ---
 
@@ -333,7 +333,7 @@ Solution: Authelia matches redirect URIs exactly. Register both the bare URL and
 
 #### Logged in but config saves return 403
 Problem: User authenticates fine, but saving the dashboard returns 403.<br />
-Solution: The id_token isn't carrying the group claim. Paste the token (from localStorage, key `ID_TOKEN`) into [jwt.io](https://jwt.io) and look for `groups`. If it's missing, the client's `scopes` list doesn't include `groups`. If the claim is there but the user isn't in it, add them to the `admins` group in `users_database.yml` (or whatever backend you're using) and restart Authelia.
+Solution: The id_token isn't carrying the group claim. Paste the token (from localStorage, key `idToken`) into [jwt.io](https://jwt.io) and look for `groups`. If it's missing, either the client's `scopes` list doesn't include `groups`, or (on Authelia 4.39+) the client needs a `claims_policy` that puts `groups` in the id_token. If the claim is there but the user isn't in it, add them to the `admins` group in `users_database.yml` (or whatever backend you're using) and restart Authelia.
 
 #### Issuer mismatch behind a reverse proxy
 Problem: Server logs show `unexpected "iss" claim value`. The browser reaches Authelia at `https://auth.example.com` but Authelia advertises a different issuer.<br />
@@ -341,11 +341,11 @@ Solution: Make sure your reverse proxy forwards `X-Forwarded-Proto: https` and `
 
 #### Locked out after a few wrong passwords
 Problem: Login fails with "User has been banned" even with the correct password.<br />
-Solution: The `regulation` block bans an account after `max_retries` failed attempts within `find_time`. Default ban is 5 minutes. Wait it out or `docker compose restart authelia` to clear the in-memory ban.
+Solution: The `regulation` block bans an account after `max_retries` failed attempts within `find_time`. Default ban is 5 minutes. Wait it out.
 
 #### Two-factor prompt appears unexpectedly
 Problem: After password entry Authelia asks for a TOTP code or other 2FA, but you wanted password-only for Dashy.<br />
-Solution: `access_control.default_policy` is set to `two_factor`. Change it to `one_factor`, or add a specific rule with `policy: one_factor` matching the Dashy redirect.
+Solution: The Dashy client's `authorization_policy` is set to `two_factor`. Change it to `one_factor`.
 
 #### Username claim is a UUID, not the username
 Problem: Dashy logs show users with random-looking subject IDs.<br />
@@ -377,27 +377,27 @@ The same OIDC pipeline backs Authelia, Authentik, Keycloak, and any other generi
 
 ### Client side
 
-Boot starts in [`src/main.js`](https://github.com/lissy93/dashy/blob/4.1.5/src/main.js). After the initial `/conf.yml` fetch parses the auth block, `isOidcEnabled()` decides whether to lazily import [`oidc-client-ts`](https://github.com/authts/oidc-client-ts) and call `initOidcAuth()`.
+Boot starts in [`src/main.js`](https://github.com/lissy93/dashy/blob/master/src/main.js). After the initial `/conf.yml` fetch parses the auth block, `isOidcEnabled()` decides whether to lazily import [`oidc-client-ts`](https://github.com/authts/oidc-client-ts) and call `initOidcAuth()`.
 
-[`src/utils/auth/OidcAuth.js`](https://github.com/lissy93/dashy/blob/4.1.5/src/utils/auth/OidcAuth.js) wraps `oidc-client-ts`. On load it inspects the URL: if it sees a `?code=` callback it runs `userManager.signinCallback()` to exchange the code (and PKCE verifier) for tokens, persists the user info, and hard-redirects to `/`. Otherwise it calls `userManager.getUser()`; if there's no usable session it falls through to `userManager.signinRedirect()` to send the browser to Authelia. A short-lived `sessionStorage` guard prevents the redirect loop that would otherwise occur if the IdP returns without a usable user.
+[`src/utils/auth/OidcAuth.js`](https://github.com/lissy93/dashy/blob/master/src/utils/auth/OidcAuth.js) wraps `oidc-client-ts`. On load it inspects the URL: if it sees a `?code=` callback it runs `userManager.signinCallback()` to exchange the code (and PKCE verifier) for tokens, persists the user info, and hard-redirects back to the page you opened. Otherwise it calls `userManager.getUser()`; if there's no usable session it falls through to `userManager.signinRedirect()` to send the browser to Authelia. A short-lived `sessionStorage` guard prevents the redirect loop that would otherwise occur if the IdP returns without a usable user.
 
-`persistUserInfo()` writes the raw `id_token`, the user's `groups` and `roles`, a derived `isAdmin` flag, and a username (falling back through `preferred_username`, `email`, and `sub`) to localStorage. The keys (`ID_TOKEN`, `KEYCLOAK_INFO`, `USERNAME`, `ISADMIN`) live in [`src/utils/config/defaults.js`](https://github.com/lissy93/dashy/blob/4.1.5/src/utils/config/defaults.js); the `KEYCLOAK_INFO` name is historical and reused for all OIDC providers, including Authelia.
+`persistUserInfo()` writes the raw `id_token`, the user's `groups` and `roles`, a derived `isAdmin` flag, and a username (falling back through `preferred_username`, `email`, and `sub`) to localStorage. The keys (`idToken`, `keycloakInfo`, `username`, `isAdmin`) live in [`src/utils/config/defaults.js`](https://github.com/lissy93/dashy/blob/master/src/utils/config/defaults.js); the `keycloakInfo` name is historical and reused for all OIDC providers, including Authelia.
 
-[`src/utils/auth/getApiAuthHeader.js`](https://github.com/lissy93/dashy/blob/4.1.5/src/utils/auth/getApiAuthHeader.js) builds the Authorization header for every internal API call. It does a client-side `exp` check and returns `null` for missing or expired tokens, so the next request triggers a fresh login rather than a 401.
+[`src/utils/auth/getApiAuthHeader.js`](https://github.com/lissy93/dashy/blob/master/src/utils/auth/getApiAuthHeader.js) builds the Authorization header for every internal API call. It does a client-side `exp` check and returns `null` for missing or expired tokens, so the request is sent without one. If that gets a 401, Dashy then tries to renew the session.
 
-[`src/utils/IsVisibleToUser.js`](https://github.com/lissy93/dashy/blob/4.1.5/src/utils/IsVisibleToUser.js) reads `KEYCLOAK_INFO` when evaluating `show`/`hideForGroups` and `show`/`hideForRoles` rules.
+[`src/utils/IsVisibleToUser.js`](https://github.com/lissy93/dashy/blob/master/src/utils/IsVisibleToUser.js) reads `keycloakInfo` when evaluating `show`/`hideForGroups` and `show`/`hideForRoles` rules.
 
 ### Server side
 
-[`services/auth-oidc.js`](https://github.com/lissy93/dashy/blob/4.1.5/services/auth-oidc.js) contains the entire server-side auth surface, in five small pieces:
+[`services/utils/auth-oidc.js`](https://github.com/lissy93/dashy/blob/master/services/utils/auth-oidc.js) contains the entire server-side auth surface, in five small pieces:
 
 - `loadOidcSettings()` reads `auth.oidc` (or `auth.keycloak`) at boot and returns a normalised `{ issuer, clientId, adminGroup, adminRole }`. For generic OIDC providers the `issuer` is whatever you set as `endpoint` in `conf.yml`, verbatim
-- `createOidcMiddleware()` returns a Connect middleware. Permissive on no-token requests so the SPA can bootstrap; otherwise it verifies the Bearer token against the issuer's JWKS using [`jose`](https://github.com/panva/jose). Checks cover signature, issuer (against the canonical value from the discovery doc), audience (must equal `clientId`), and expiry, with a 30-second clock-skew tolerance. Sets `req.auth = { user, isAdmin, claims }` on success, `401` on failure
+- `createOidcMiddleware()` returns a Connect middleware. Permissive on no-token requests so the SPA can bootstrap; otherwise it verifies the Bearer token against the issuer's JWKS using [`jose`](https://github.com/panva/jose). Checks cover signature, issuer (against the canonical value from the discovery doc), audience (must equal `clientId`), and expiry, with a 30-second clock-skew tolerance. Sets `req.auth = { user, isAdmin, claims }` on success, `401` on failure (except for YAML files, where it carries on as signed out)
 - `getIssuerContext()` lazily fetches `.well-known/openid-configuration` on first use and wraps `jwks_uri` in `createRemoteJWKSet`, which handles JWKS caching and on-demand key rotation. The result is memoised per-issuer for the life of the process
 - `deriveIsAdmin()` checks the token's `groups` claim against `adminGroup`, and the top-level `roles` claim against `adminRole` (for Keycloak it also folds in the nested `realm_access.roles` / `resource_access.<clientId>.roles` arrays). Authelia only emits `groups`, so the group path is what's used in practice
-- `maybeBootstrapConfig()` is the stripped-response helper. When auth is configured, guest access is off, and an unauthenticated request hits the root `/conf.yml`, it returns a minimal copy with only `appConfig.auth`, `appConfig.enableServiceWorker`, and a `pageInfo.title` of `Login | <your title>`. Sections, items, hostnames and any other secrets never leave the server
+- `maybeBootstrapConfig()` is the stripped-response helper. When auth is configured, guest access is off, and an unauthenticated request hits the root `/conf.yml`, it returns a minimal copy with only `appConfig.auth`, `appConfig.enableServiceWorker`, `appConfig.enableAuthProxyCompat`, a `_bootstrap` marker, and a `pageInfo.title` of `Login | <your title>`. Sections, items, hostnames and any other secrets never leave the server
 
-[`services/app.js`](https://github.com/lissy93/dashy/blob/4.1.5/services/app.js) wires it all together. The middleware mounts as `protectConfig` in front of every YAML route and config-mutating route. The `/*.yml` handler sets `Cache-Control: private, no-store` and `Vary: Authorization` whenever auth is configured (so intermediate caches can never mix auth states), then calls `maybeBootstrapConfig`; a stripped result is sent as-is, otherwise `res.sendFile` serves the full file. `POST /config-manager/save` is additionally guarded by `requireAdmin`, which returns `401` if `req.auth` is unset and `403` if `req.auth.isAdmin` is false.
+[`services/app.js`](https://github.com/lissy93/dashy/blob/master/services/app.js) wires it all together. The middleware mounts as `protectConfig` in front of every config-mutating route. YAML files are served by [`services/endpoints/serve-config.js`](https://github.com/lissy93/dashy/blob/master/services/endpoints/serve-config.js), which sets `Cache-Control: private, no-store` and `Vary: Authorization` whenever auth is configured (so intermediate caches can never mix auth states), then calls `maybeBootstrapConfig`; a stripped result is sent as-is, otherwise `res.sendFile` serves the full file. `POST /config-manager/save` is additionally guarded by `requireAdmin`, which returns `401` if `req.auth` is unset and `403` if `req.auth.isAdmin` is false.
 
 ### Visual Overview
 
@@ -458,7 +458,7 @@ flowchart TD
     Bearer -- No --> NoAuth[req.auth unset<br />pass through]:::neutral
     Bearer -- Yes --> Verify[/Verify JWT against cached JWKS:<br />signature · issuer · audience · expiry/]
     Verify --> Valid{Valid?}
-    Valid -- No --> R401Bad[/401 Unauthorized/]:::err
+    Valid -- No --> R401Bad[/401 Unauthorized,<br />or stripped conf for conf.yml/]:::err
     Valid -- Yes --> SetAuth[req.auth = user + isAdmin<br />derived from claims]:::ok
 
     NoAuth --> Route{Endpoint}
