@@ -55,12 +55,13 @@ If you use OIDC or Keycloak with guest access, guests won't see the indicators, 
 
 By default, with status indicators enabled Dashy will check an application or host status on page load, and will not keep indicators updated. This is usually the desirable behavior. However, if you do want the status indicators to continue to poll your running services or hosts, this can be enabled by setting the `statusCheckInterval` or `pingCheckInterval` attributes. Here you define an interval as an integer in seconds, and Dashy will poll your apps or hosts every x seconds. Note that if this number is very low (below 5 seconds), you may notice the app running slightly slower.
 
-The following example, will instruct Dashy to continuously check the status of your services and hosts every 20 seconds.
+The following example, will instruct Dashy to continuously check the status of your services every 20 seconds, and your hosts every 5 seconds.
 
-```text
+```yaml
 appConfig:
   statusCheck: true
   statusCheckInterval: 20
+  pingCheckEnabled: true
   pingCheckInterval: 5
 ```
 
@@ -79,7 +80,7 @@ To keep a secret out of your config, set the value to the name of an [environmen
 
 ## Disabling Security
 
-By default, (if you're using HTTPS) any requests to insecure or non-HTTPS content will be blocked. This will cause the status check to fail. If you trust the endpoint (e.g. you're self-hosting it), then you can disable this security measure for an individual item. This is done by setting `statusCheckAllowInsecure: true`
+By default, any requests to services with a self-signed or invalid certificate will be blocked. This will cause the status check to fail. If you trust the endpoint (e.g. you're self-hosting it), then you can disable this security measure for an individual item. This is done by setting `statusCheckAllowInsecure: true`
 
 ## Allowing Alternative Status Codes
 
@@ -91,14 +92,7 @@ If you're using status checks, and despite a given service being online, the che
 
 If your service requires requests to include any authorization in the headers, then use the  `statusCheckHeaders` property, as described  [above](#setting-custom-headers).
 
-If you are still having issues, it may be because your target application is blocking requests from Dashy's IP. This is a [CORS error](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS), and can be fixed by setting the headers on your target app, to include:
-
-```text
-Access-Control-Allow-Origin: https://location-of-dashy/
-Vary: Origin
-```
-
-If the URL you are checking has an unsigned certificate, or is not using HTTPS, then you may need to disable the rejection of insecure requests. This can be done by setting `statusCheckAllowInsecure` to true for a given item.
+If the URL you are checking has a self-signed or invalid certificate, then you may need to disable the rejection of insecure requests. This can be done by setting `statusCheckAllowInsecure` to true for a given item.
 
 If your service is online, but responds with a status code that is not in the 2xx range, then you can use `statusCheckAcceptCodes` to set an accepted status code.
 
@@ -108,11 +102,9 @@ Running Dashy in HOST network mode, instead of BRIDGE will allow status check ac
 
 If you have firewall rules configured, then ensure that they don't prevent Dashy from making requests to the other services you are trying to access.
 
-Currently, the status check needs a page to be rendered, so if this URL in your browser does not return anything, then status checks will not work. This may be modified in the future, but in the meantime, a fix would be to make your own status service, which just checks if your app responds with whatever code you'd like, and then return a 200 plus renders an arbitrary message. Then just point `statusCheckUrl` to your custom page.
-
 For further troubleshooting, use an application like [Postman](https://postman.com) to diagnose the issue. Set the parameter to `GET`, and then make a call to: `https://[url-of-dashy]/status-check/?&url=[service-url]`. Where the service URL must have first been encoded (e.g. with `encodeURIComponent()` or [urlencoder.io](https://www.urlencoder.io/))
 
-If you're serving Dashy though a CDN, instead of using the Node server or Docker image, then the Node endpoint that makes requests will not be available to you, and all requests will fail. A workaround for this may be implemented in the future, but in the meantime, your only option is to use the Docker or Node deployment method.
+If you're serving Dashy though a CDN, instead of using the Node server or Docker image, then the Node endpoint that makes requests will not be available to you, and all requests will fail. Netlify is the exception, as it can check public URLs. Otherwise, your only option is to use the Docker or Node deployment method.
 
 ## Color-Blind Accessibility
 
@@ -133,6 +125,6 @@ Alternatively, you can set your own colors for status indicators, with these var
 
 When the app is loaded, if `appConfig.statusCheck: true` or `appConfig.pingCheckEnabled: true` are set, or if any items have the `statusCheck: true` or `pingCheckEnabled: true` enabled, then Dashy will make a request, to `https://[your-host-name]/status-check?&url=[address-or-servce]` or `https://[your-host-name]/ping-check?&host=[hostname-or-ip]` (may also include GET params for headers and the secure flag for status check or ping count and timeout GET params for ping checks), which in turn will ping that running service or host, and respond with a status code. Response time is calculated from the difference between start and end time of the request for the status check of on the return of the ping command for the ping check.
 
-When the response completes, an indicator will display next to each item. The color denotes the status: Yellow while waiting for the response to return, green if request was successful, red if it failed, and grey if it was unable to make the request all together.
+When the response completes, an indicator will display next to each item. The color denotes the status: Yellow while waiting for the response to return, green if request was successful, red if it failed, and grey if there was no response in time.
 
 All requests are made straight from your server, there is no intermediary. So providing you are hosting Dashy yourself, and are checking the status of other self-hosted services, there shouldn't be any privacy concerns. Requests are made asynchronously, so this won't have any significant impact on page load speeds. However recurring requests (using `statusCheckInterval` or `pingCheckInterval`) may run more slowly if the interval between requests is very short.

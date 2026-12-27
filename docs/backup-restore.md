@@ -2,7 +2,7 @@
 
 Beyond the cloud backup/restore service, there are several other self-hosted options you can use to backup Dashy, and any other Docker container data. These are outlined in the Management docs, at: [Docker Backup Options](/docs/management.md#backing-up).
 
-Dashy has a built-in feature for securely backing up your config to a hosted cloud service, and then restoring it on another instance. This feature is totally optional, and if you do not enable it, then Dashy will not make any external network requests.
+Dashy has a built-in feature for securely backing up your config to a hosted cloud service, and then restoring it on another instance. This feature is totally optional, and if you do not enable it, then nothing will be sent to the backup service.
 
 This is useful not only for backing up your configuration off-site, but it also enables Dashy to be used without having write a YAML config file, and makes it possible to use a public hosted instance, without the need to self-host.
 
@@ -16,7 +16,7 @@ All data is encrypted before being sent to the backend. In Dashy, this is done i
 
 ## Creating a Backup
 
-Once you've got Dashy configured to your preference, open the Backup & Restore menu (click the Cloud icon in the top-right corner). Here you will be prompted to choose a password, which will be used to encrypt your data. If you forget this password, there will be no way to recover your config. After clicking 'Backup' your data will be encrypted, compressed and sent to the hosted cloud service. A backup ID will be returned (in the format of xxxx-xxxx-xxxx-xxxx), this is what you use, along with your password to restore the backup on another system, so take note of it. To update a backup, return to this menu, enter your password, and click 'Update Backup'.
+Once you've got Dashy configured to your preference, open the Backup & Restore menu (click "Enable Cloud Sync" in the config menu). Here you will be prompted to choose a password, which will be used to encrypt your data. If you forget this password, there will be no way to recover your config. After clicking 'Backup' your data will be encrypted and sent to the hosted cloud service. A backup ID will be returned (in the format of xxxx-xxxx-xxxx-xxxx), this is what you use, along with your password to restore the backup on another system, so take note of it. To update a backup, return to this menu, enter your password, and click 'Update Backup'.
 
 ## Restoring a Backup
 
@@ -40,9 +40,9 @@ Maximum of 24mb of storage per user. Please do not repeatedly hit the endpoint, 
 
 ### Quick Start
 
-- Install Wrangler CLI Tool: `npm i -g @cloudflare/wrangler`
+- Install Wrangler CLI Tool: `npm i -g wrangler`
 - Log into Cloudflare account: `wrangler login`
-- Create a new project: `wrangler generate my-project`
+- Create a new project: `npm create cloudflare@latest my-project`
 - Install dependencies: `cd my-project` && `npm i`
 
 ### Populate `wrangler.toml`
@@ -88,7 +88,7 @@ async function handleRequest(request) {
 ### Commands
 
 - `wrangler dev` - To start the wrangler development server
-- `wrangler publish` - To publish to your cloudflare account (first run `wrangler login`)
+- `wrangler deploy` - To publish to your cloudflare account (first run `wrangler login`)
 
 ## API
 
@@ -96,10 +96,10 @@ There are four endpoints, and to keep things simple, they all use the same base 
 
 - **`GET`** - Get config for a given user
   - `backupId` - The ID of the desired encrypted object
-  - `subHash`	- The latter half of the password hash, to verify ownership
+  - `subHash`	- The first part of the password hash, to verify ownership
 - **`POST`** - Save a new config object, and returns `backupId`
-  - `userData` - The encrypted, compressed and stringified user config
-  - `subHash` - The latter half of the password hash, to verify ownership
+  - `userData` - The encrypted and stringified user config
+  - `subHash` - The first part of the password hash, to verify ownership
 - **`PUT`** - Update an existing config object
   - `backupId` - The ID of the object to update
   - `subHash`	- Part of the hash, to verify ownership of said object
@@ -110,4 +110,4 @@ There are four endpoints, and to keep things simple, they all use the same base 
 
 For more info, see the [API Docs](https://documenter.getpostman.com/view/2142819/TzXumzce).
 
-If you are using Postman, you may find this pre-made [collection](https://www.getpostman.com/collections/58f79ddb150223f67b35) helpful in getting things setup.
+If you are using Postman, you may find this pre-made [collection](https://www.postman.com/collections/58f79ddb150223f67b35) helpful in getting things setup.
