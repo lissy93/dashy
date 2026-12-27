@@ -228,6 +228,7 @@ const defaults = {
     flights: 'https://aerodatabox.p.rapidapi.com/flights/airports/icao/',
     githubApi: 'https://api.github.com',
     githubTrending: 'https://trend.doforce.xyz/',
+    gradesReviews: 'https://app.grades.com/api/v1',
     hackernewsTrending: 'https://hacker-news.firebaseio.com/v0',
     healthChecks: 'https://healthchecks.io/api/v1/checks',
     holidays: 'https://kayaposoft.com/enrico/json/v2.0/?action=getHolidaysForDateRange',

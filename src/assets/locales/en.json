@@ -464,6 +464,11 @@
       "tomorrow": "Tomorrow",
       "untitled": "Untitled event"
     },
+    "grades-reviews": {
+      "reviews": "reviews",
+      "no-reviews": "No reviews to show yet",
+      "via": "Reviews via Grades.com"
+    },
     "github-profile": {
       "repos": "Repos",
       "followers": "Followers",

@@ -44,6 +44,7 @@ Dashy has support for displaying dynamic content in the form of widgets. There a
   - [Custom search](#custom-search)
   - [Rescuetime overview](#rescuetime-overview)
   - [Minecraft Server](#minecraft-server)
+  - [Grades.com Reviews](#gradescom-reviews)
 - **[Self-Hosted Services Widgets](#self-hosted-services-widgets)**
   - [System Info](#system-info)
   - [CPU History](#cpu-history-netdata)
@@ -1797,6 +1798,40 @@ Show minecraft server status
 
 ---
 
+### Grades.com Reviews
+
+Shows a business's average star rating, total review count and latest customer reviews (Google, Facebook and the other review sites the business tracks), from the [Grades.com](https://www.grades.com) Reviews API. Read-only: it never posts, replies or contacts anyone. The Grades.com API doesn't send CORS headers, so this widget always goes through Dashy's proxy, which also keeps the API key out of the browser when you pass it as an environment variable.
+
+<p align="center"><img width="380" src="https://raw.githubusercontent.com/mikemelen/dashy/pr-screenshots/grades-reviews.png" /></p>
+
+#### Options
+
+**Field** | **Type** | **Required** | **Description**
+--- | --- | --- | ---
+**`apiKey`** | `string` |  Required | A secret Grades.com API key (`gk_live_...`) with the `reviews:read` scope, created in the Grades.com dashboard under [Reviews MCP](https://my.grades.com/connect). Pass the name of an env var, e.g. `DASHY_GRADES_API_KEY`, see [Handling Secrets](#handling-secrets)
+**`businessId`** | `string` |  Required | The uuid of the business (location). `GET https://app.grades.com/api/v1/companies` with the same key lists the businesses it can reach
+**`limit`** | `number` |  _Optional_ | How many of the latest reviews to list, `0` to `10`. `0` shows the rating only. Defaults to `3`
+
+#### Example
+
+```yaml
+- type: grades-reviews
+  options:
+    apiKey: DASHY_GRADES_API_KEY
+    businessId: 11111111-2222-4333-8444-555555555555
+    limit: 3
+  updateInterval: 3600
+```
+
+#### Info
+
+- **CORS**: 🔴 Disabled (uses the proxy)
+- **Auth**: 🔴 Required
+- **Price**: 🟠 Paid plans, with a 14-day free trial
+- **Host**: Managed Instance Only
+- **Privacy**: _See [Grades.com Privacy Policy](https://www.grades.com/privacy-policy)_
+
+---
 
 
 ## Self-Hosted Services Widgets

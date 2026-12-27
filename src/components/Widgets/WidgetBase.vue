@@ -98,6 +98,7 @@ const COMPAT = {
   'gl-cpu-temp': 'GlCpuTemp',
   'gl-gpu': 'GlGpu',
   'gluetun-status': 'GluetunStatus',
+  'grades-reviews': 'GradesReviews',
   'health-checks': 'HealthChecks',
   'hackernews-trending': 'HackernewsTrending',
   iframe: 'IframeWidget',
