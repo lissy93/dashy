@@ -65,7 +65,7 @@ services:
       retries: 15
 
   dashy:
-    image: lissy93/dashy:4.1.0
+    image: lissy93/dashy:latest
     network_mode: service:keycloak
     restart: unless-stopped
     depends_on:
@@ -246,21 +246,22 @@ appConfig:
 ```
 
 Where:
-- `disableConfigurationForNonAdmin` - Prevent read/write config access to non-admin Keycloak users
+- `disableConfigurationForNonAdmin` - Hide the config editor from non-admins
 - `auth.enableKeycloak` - Set the auth mode to Keycloak
-- `serverUrl` - The host (no paths) to your Keycloak instance, accessible from the Dashy container
+- `serverUrl` - The host (no paths) to your Keycloak instance, accessible from both your browser and the Dashy container
 - `realm` - The name (case sensitive) of the Keycloak realm to use
 - `clientId` - Client ID that you created for Dashy
 - `adminRole` - The role name that grants admin
 - `adminGroup` - (Alternative to `adminRole`) Group name that grants admin
 - `idpHint` - (Optional) Alias of an external IdP federated through Keycloak; skips the Keycloak login page and redirects straight to that provider
+- `legacySupport` - (Optional) Set to `true` if you're using Keycloak 17 or older
 
 Note that a restart is required for these changes to take effect.
 
 If Keycloak runs on a different host or behind a reverse proxy, make sure `serverUrl` is reachable from inside the Dashy container, and that the realm's redirect URIs and Web Origins match Dashy's public URL.
 
 Everything should now be fully configured and working 🎉<br>
-Now, when you load Dashy, you'll be redirected to your Keycloak login page, after logging in you will then land back on Dashy's homepage with full access! Until you're authenticated, Dashy's config and API endpoints return a 401 (a write attempt by a non-admin returns a 403).
+Now, when you load Dashy, you'll be redirected to your Keycloak login page, after logging in you will then land back on Dashy's homepage with full access! Until you're authenticated, Dashy's config only includes what's needed to log in, and API endpoints return a 401 (a write attempt by a non-admin returns a 403).
 
 ---
 
@@ -300,7 +301,7 @@ sections:
 
 #### Client Authentication Issue
 Problem: Redirect loop, if client authentication is enabled.<br>
-Solution: Switch off "Client authentication" in the dashy client's "Advanced" settings.
+Solution: Switch off "Client authentication" under "Capability config" in the dashy client's "Settings" tab.
 
 #### Double URL
 Problem: If you get redirected to "https://dashy.my.domain/#iss=https://keycloak.my.domain/realms/dashy"<br>
@@ -320,11 +321,11 @@ Solution: In the dashy realm (not master), open Realm settings -> Security defen
 
 #### Dashy server can't reach Keycloak
 Problem: SPA loads fine but every authenticated API call returns 401, and the Dashy server logs show `[auth-oidc] token verification failed` or fetch errors for `.well-known/openid-configuration`.<br>
-Solution: `serverUrl` must be reachable from inside the Dashy container, not just from the browser. In Docker, put both services on the same network and use the service name (e.g. `http://keycloak:8080`). Test with `docker exec <dashy-container> wget -qO- "$SERVER_URL/realms/dashy/.well-known/openid-configuration"`.
+Solution: `serverUrl` must be reachable from inside the Dashy container, not just from the browser. The same URL has to work in both, so in Docker use a hostname that resolves from your browser and the container, not the service name. Test with `docker exec <dashy-container> wget -qO- "$SERVER_URL/realms/dashy/.well-known/openid-configuration"`.
 
 #### Logged in but config saves return 403
 Problem: User authenticates fine, but saving the dashboard returns 403.<br>
-Solution: The id_token doesn't carry the admin claim. Confirm the *Add to ID token* toggle on the Step 2 mapper is on. Paste the token (from localStorage, key `ID_TOKEN`) into [jwt.io](https://jwt.io) and look for `realm_access.roles` (or `groups` if you're using `adminGroup`).
+Solution: The id_token doesn't carry the admin claim. Confirm the *Add to ID token* toggle on the Step 2 mapper is on. Paste the token (from localStorage, key `idToken`) into [jwt.io](https://jwt.io) and look for `realm_access.roles` (or `groups` if you're using `adminGroup`).
 
 #### Issuer mismatch behind a reverse proxy
 Problem: Server logs show `unexpected "iss" claim value`. The browser reaches Keycloak over HTTPS but Keycloak advertises an HTTP issuer in its discovery document.<br>
@@ -352,7 +353,7 @@ Solution: Wrap numeric Client IDs in quotes (e.g. `clientId: "12345678901234567"
 
 #### Logout lands on a broken page
 Problem: Clicking Logout in Dashy ends on a Keycloak error or 404 instead of returning to Dashy.<br>
-Solution: Add Dashy's URL to **Valid post logout redirect URIs** on the `dashy` client. Keycloak v18+ requires registered, exact-match post-logout URIs.
+Solution: Add Dashy's URL to **Valid post logout redirect URIs** on the `dashy` client. Keycloak v18+ requires registered post-logout URIs.
 
 #### check-sso hangs in strict browsers
 Problem: First load spins indefinitely. Browser console reports blocked third-party cookies. Common in Safari, Brave, or Firefox with strict tracking protection.<br>
@@ -372,25 +373,25 @@ The same OIDC pipeline backs both Keycloak and generic OIDC providers. The only 
 
 ### Client side
 
-Boot starts in [`src/main.js`](https://github.com/lissy93/dashy/blob/4.1.5/src/main.js). After the initial `/conf.yml` fetch parses the auth block, `isKeycloakEnabled()` decides whether to lazily import `keycloak-js` and call `initKeycloakAuth()`.
+Boot starts in [`src/main.js`](https://github.com/lissy93/dashy/blob/master/src/main.js). After the initial `/conf.yml` fetch parses the auth block, `isKeycloakEnabled()` decides whether to lazily import `keycloak-js` and call `initKeycloakAuth()`.
 
-[`src/utils/auth/KeycloakAuth.js`](https://github.com/lissy93/dashy/blob/4.1.5/src/utils/auth/KeycloakAuth.js) wraps the adapter. On load it calls `keycloakClient.init({ onLoad: 'check-sso', responseMode: 'query' })`. If a Keycloak session already exists the user is silently authenticated; otherwise the SPA redirects to the login page with PKCE. On return, `storeKeycloakInfo()` persists the raw `id_token`, the user's `groups` and `roles`, `preferred_username`, and a derived `isAdmin` flag to localStorage, then hard-redirects to `/` so the SPA boots a second time with the Bearer token in place.
+[`src/utils/auth/KeycloakAuth.js`](https://github.com/lissy93/dashy/blob/master/src/utils/auth/KeycloakAuth.js) wraps the adapter. On load it calls `keycloakClient.init({ onLoad: 'check-sso', responseMode: 'query' })`. If a Keycloak session already exists the user is silently authenticated; otherwise the SPA redirects to the login page with PKCE. On return, `storeKeycloakInfo()` persists the raw `id_token`, the user's `groups` and `roles`, `preferred_username`, and a derived `isAdmin` flag to localStorage, then hard-redirects to `/` so the SPA boots a second time with the Bearer token in place.
 
-[`src/utils/auth/getApiAuthHeader.js`](https://github.com/lissy93/dashy/blob/4.1.5/src/utils/auth/getApiAuthHeader.js) builds the Authorization header for every internal API call. It does a client-side `exp` check and returns `null` for missing or expired tokens, so the next request triggers a fresh login rather than a 401.
+[`src/utils/auth/getApiAuthHeader.js`](https://github.com/lissy93/dashy/blob/master/src/utils/auth/getApiAuthHeader.js) builds the Authorization header for every internal API call. It does a client-side `exp` check and returns `null` for missing or expired tokens, so the request is sent without one. If that gets a 401, Dashy then tries to renew the session.
 
-The localStorage keys (`ID_TOKEN`, `KEYCLOAK_INFO`, `USERNAME`, `ISADMIN`) live in [`src/utils/config/defaults.js`](https://github.com/lissy93/dashy/blob/4.1.5/src/utils/config/defaults.js). [`src/utils/IsVisibleToUser.js`](https://github.com/lissy93/dashy/blob/4.1.5/src/utils/IsVisibleToUser.js) reads `KEYCLOAK_INFO` when evaluating `show`/`hideForGroups` and `show`/`hideForRoles` rules.
+The localStorage keys (`idToken`, `keycloakInfo`, `username`, `isAdmin`) live in [`src/utils/config/defaults.js`](https://github.com/lissy93/dashy/blob/master/src/utils/config/defaults.js). [`src/utils/IsVisibleToUser.js`](https://github.com/lissy93/dashy/blob/master/src/utils/IsVisibleToUser.js) reads `keycloakInfo` when evaluating `show`/`hideForGroups` and `show`/`hideForRoles` rules.
 
 ### Server side
 
-[`services/auth-oidc.js`](https://github.com/lissy93/dashy/blob/4.1.5/services/auth-oidc.js) contains the entire server-side auth surface, in five small pieces:
+[`services/utils/auth-oidc.js`](https://github.com/lissy93/dashy/blob/master/services/utils/auth-oidc.js) contains the entire server-side auth surface, in five small pieces:
 
 - `loadOidcSettings()` reads `auth.keycloak` (or `auth.oidc`) at boot and returns a normalised `{ issuer, clientId, adminGroup, adminRole }`. For Keycloak the issuer is `<serverUrl>/realms/<realm>`.
-- `createOidcMiddleware()` returns a Connect middleware. Permissive on no-token requests so the SPA can bootstrap; otherwise it verifies the Bearer token against the realm's JWKS using [`jose`](https://github.com/panva/jose). Checks cover signature, issuer (against the canonical value from the discovery doc), audience (must equal `clientId`), and expiry, with a 30-second clock-skew tolerance. Sets `req.auth = { user, isAdmin, claims }` on success, `401` on failure.
+- `createOidcMiddleware()` returns a Connect middleware. Permissive on no-token requests so the SPA can bootstrap; otherwise it verifies the Bearer token against the realm's JWKS using [`jose`](https://github.com/panva/jose). Checks cover signature, issuer (against the canonical value from the discovery doc), audience (must equal `clientId`), and expiry, with a 30-second clock-skew tolerance. Sets `req.auth = { user, isAdmin, claims }` on success, `401` on failure (except for YAML files, where it carries on as signed out).
 - `getIssuerContext()` lazily fetches `.well-known/openid-configuration` on first use and wraps `jwks_uri` in `createRemoteJWKSet`, which handles JWKS caching and on-demand key rotation. The result is memoised per-issuer for the life of the process.
 - `deriveIsAdmin()` checks the token's `groups` claim against `adminGroup`, and the union of `realm_access.roles` and `resource_access.<clientId>.roles` against `adminRole`. Either match returns true.
-- `maybeBootstrapConfig()` is the stripped-response helper. When auth is configured, guest access is off, and an unauthenticated request hits the root `/conf.yml`, it returns a minimal copy with only `appConfig.auth`, `appConfig.enableServiceWorker`, and a `pageInfo.title` of `Login | <your title>`. Sections, items, hostnames and any other secrets never leave the server.
+- `maybeBootstrapConfig()` is the stripped-response helper. When auth is configured, guest access is off, and an unauthenticated request hits the root `/conf.yml`, it returns a minimal copy with only `appConfig.auth`, `appConfig.enableServiceWorker`, `appConfig.enableAuthProxyCompat`, a `_bootstrap` marker, and a `pageInfo.title` of `Login | <your title>`. Sections, items, hostnames and any other secrets never leave the server.
 
-[`services/app.js`](https://github.com/lissy93/dashy/blob/4.1.5/services/app.js) wires it all together. The middleware mounts as `protectConfig` in front of every YAML route and config-mutating route. The `/*.yml` handler sets `Cache-Control: private, no-store` and `Vary: Authorization` whenever auth is configured (so intermediate caches can never mix auth states), then calls `maybeBootstrapConfig`; a stripped result is sent as-is, otherwise `res.sendFile` serves the full file. `POST /config-manager/save` is additionally guarded by `requireAdmin`, which returns `401` if `req.auth` is unset and `403` if `req.auth.isAdmin` is false.
+[`services/app.js`](https://github.com/lissy93/dashy/blob/master/services/app.js) wires it all together. The middleware mounts as `protectConfig` in front of every config-mutating route. YAML files are served by [`services/endpoints/serve-config.js`](https://github.com/lissy93/dashy/blob/master/services/endpoints/serve-config.js), which sets `Cache-Control: private, no-store` and `Vary: Authorization` whenever auth is configured (so intermediate caches can never mix auth states), then calls `maybeBootstrapConfig`; a stripped result is sent as-is, otherwise `res.sendFile` serves the full file. `POST /config-manager/save` is additionally guarded by `requireAdmin`, which returns `401` if `req.auth` is unset and `403` if `req.auth.isAdmin` is false.
 
 ### Why the mapper matters
 
@@ -456,7 +457,7 @@ flowchart TD
     Bearer -- No --> NoAuth[req.auth unset<br/>pass through]:::neutral
     Bearer -- Yes --> Verify[/Verify JWT against cached JWKS:<br/>signature · issuer · audience · expiry/]
     Verify --> Valid{Valid?}
-    Valid -- No --> R401Bad[/401 Unauthorized/]:::err
+    Valid -- No --> R401Bad[/401 Unauthorized,<br/>or stripped conf for conf.yml/]:::err
     Valid -- Yes --> SetAuth[req.auth = user + isAdmin<br/>derived from claims]:::ok
 
     NoAuth --> Route{Endpoint}

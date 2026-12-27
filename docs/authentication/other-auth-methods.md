@@ -12,7 +12,7 @@ If OIDC or our built-in auth doesn't suit your needs, there's plenty of other wa
 - [Cloud Hosting Providers](#cloud-hosting-providers) - Built-in auth on hosting platforms
 
 > [!IMPORTANT]
-> Every method on this page except header auth authenticates at the network or proxy edge, not inside Dashy. Dashy's own server stays open to anything that can reach it directly, so don't expose its port publicly: bind it to localhost or an internal network and only let the proxy or tunnel through. If you want app-level auth with per-user roles, use [OIDC](./oidc.md), [built-in auth](./built-in.md), or [header auth](./header-auth.md) instead.
+> Every method on this page except header auth and OIDC authenticates at the network or proxy edge, not inside Dashy. Dashy's own server stays open to anything that can reach it directly, so don't expose its port publicly: bind it to localhost or an internal network and only let the proxy or tunnel through. If you want app-level auth with per-user roles, use [OIDC](./oidc.md), [built-in auth](./built-in.md), or [header auth](./header-auth.md) instead.
 
 ## Reverse proxy auth
 
@@ -101,10 +101,10 @@ location / {
 
 Generate the password file with `htpasswd -c /etc/nginx/conf.d/.htpasswd alicia`.
 
-Caddy ([basicauth directive](https://caddyserver.com/docs/caddyfile/directives/basicauth)):
+Caddy ([basic_auth directive](https://caddyserver.com/docs/caddyfile/directives/basic_auth)):
 ```text
 dashy.example.com {
-    basicauth {
+    basic_auth {
         alicia $2a$14$... # generate with: caddy hash-password
     }
     reverse_proxy dashy:8080

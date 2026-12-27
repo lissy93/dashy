@@ -2,7 +2,7 @@
 
 ## Searching
 
-One of the primary purposes of Dashy is to allow you to quickly find and launch a given app. To make this as quick as possible, there is no need to touch the mouse, or press a certain key to begin searching - just start typing. Results will be filtered in real-time. No need to worry about case, special characters or small typos, these are taken care of, and your results should appear.
+One of the primary purposes of Dashy is to allow you to quickly find and launch a given app. To make this as quick as possible, there is no need to touch the mouse, or press a certain key to begin searching - just start typing. Results will be filtered in real-time. No need to worry about case or special characters, these are taken care of, and your results should appear.
 
 ## Navigating
 
@@ -14,7 +14,7 @@ You can launch a elected app by hitting <kbd>Enter</kbd>. This will open the app
 
 ## Tags
 
-By default, when searching items are filtered by the `title`, (as well as the `url`, `provider`, `description` and `alias`). If you need to find results based on text which isn't included in these attributes, then you can add `tags` to a given item.
+By default, when searching items are filtered by the `title`, (as well as the `url`, `provider`, `description`, `alias`, sub-items and section name). If you need to find results based on text which isn't included in these attributes, then you can add `tags` to a given item.
 
 ```yaml
   items:
@@ -59,11 +59,10 @@ For apps that you use regularly, you can set a custom keybinding. Use the `hotke
 - title: Git Tea
   icon: fab fa-git
   url: https://git.lab.local/
-  target: workspace
   hotkey: 3
 ```
 
-In the above example, pressing <kbd>2</kbd> will launch Bookstack. Or hitting <kbd>3</kbd> will open Git in the workspace view.
+In the above example, pressing <kbd>2</kbd> will launch Bookstack. Or hitting <kbd>3</kbd> will open Git. Hotkeys always open in a new tab.
 
 ## URL Aliases
 
@@ -107,7 +106,7 @@ It's possible to launch a web search directly from Dashy, which might be useful 
 Set your default search engine using the `webSearch.searchEngine` property. This defaults to DuckDuckGo. Search engine must be referenced by their key, the following providers are supported:
 
 - [`duckduckgo`](https://duckduckgo.com), [`google`](https://google.com), [`brave`](https://search.brave.com), [`kagi`](https://kagi.com), [`qwant`](https://www.qwant.com), [`startpage`](https://www.startpage.com)
-- [`perplexity`](https://www.perplexity.ai), [`uruky`](https://uruky.com), [`searx-tiekoetter`](https://searx.tiekoetter.com), [`ecosia`](https://www.ecosia.org), [`metager`](https://metager.org/meta), [`swisscows`](https://swisscows.com), [`mojeek`](https://www.mojeek.com), [`peekier`](https://peekier.com)
+- [`perplexity`](https://www.perplexity.ai), [`uruky`](https://uruky.com), [`searx-tiekoetter`](https://searx.tiekoetter.com), [`ecosia`](https://www.ecosia.org), [`metager`](https://metager.org), [`swisscows`](https://swisscows.com), [`mojeek`](https://www.mojeek.com)
 - [`wikipedia`](https://en.wikipedia.org), [`wolframalpha`](https://www.wolframalpha.com), [`stackoverflow`](https://stackoverflow.com), [`github`](https://github.com), [`reddit`](https://www.reddit.com), [`youtube`](https://youtube.com), [`bbc`](https://www.bbc.co.uk)
 
 ### Using Custom Search Engine
@@ -131,7 +130,7 @@ In a similar way to opening apps, you can specify where you would like search re
 
 An insanely useful feature of DDG is [Bangs](https://duckduckgo.com/bang), where you type a specific character combination as part of your search query, and it will be redirected the that website, such as '!w Docker' will display the Docker wikipedia page. Dashy has a similar feature, enabling you to define your own custom bangs to redirect search results to a specific app, website or search engine. The bang can appear anywhere in the query. As long as the whole token is present, pressing Enter will launch that search bang
 
-This is configured under the `searchBangs` property, with a list of key value pairs. The key is what you will type, and the value is the destination, either as an identifier or a URL with query parameters.
+This is configured under the `searchBangs` property, with a list of key value pairs. The key is what you will type, and the value is the destination, either as an identifier or a URL with query parameters. A few are already built-in: `/b` (BBC), `/d` (DuckDuckGo), `/g` (Google), `/r` (Reddit), `/w` (Wikipedia), `/y` (YouTube), `/gh` (GitHub), `/so` (StackOverflow) and `/wa` (WolframAlpha).
 
 For example:
 

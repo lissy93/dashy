@@ -71,8 +71,7 @@ The following section outlines all data that is stored in the browsers, as cooki
 - `customColors` - Any color modifications made to a given theme
 - `backupId` - If a backup has been made, the ID is stored here
 - `backupHash` - A unique hash of the previous backups meta data
-- `hideSettings` - Lets user hide or show the settings menu
-- `username` - If user logged in, store username. Only used to show welcome message, not used for auth
+- `username` - If user logged in, store username. Used to show welcome message, and with your session token to check who you are
 - `confSections` - Array of sections, only used when user applies changes locally
 - `confPages` - Array of additional pages, only used when user applies changes locally
 - `pageInfo` - Config page info, only used when user applies changes locally
@@ -84,10 +83,13 @@ The following section outlines all data that is stored in the browsers, as cooki
 - `keycloakInfo` - Your groups and roles from your SSO provider, used to determine which sections you can see
 - `idToken` - Your OIDC ID token, used to authenticate your requests to the server (see [Single Sign-On](#single-sign-on))
 - `oidc.user:...` - Your OIDC session, including tokens and basic profile info (see [Single Sign-On](#single-sign-on))
+- `piHoleSession-...` - Session for the Pi-hole widget, so it doesn't need to log in each time
+- `workspaceSidebarExpanded` - Whether the sidebar is expanded in the workspace view
+- `dashy-auth-proxy-compat` - Remembers if `appConfig.enableAuthProxyCompat` is enabled
 
 ### Service Worker Cache
 
-If you've enabled the service worker (with `appConfig.enableServiceWorker`), the app's assets are cached in your browser's cache storage, so Dashy loads faster and can work offline. This is just a copy of the app itself, not your data. It's disabled by default, and you can clear the cache in the same place as your other site data (see below).
+If you've enabled the service worker (with `appConfig.enableServiceWorker`), the app's assets are cached in your browser's cache storage, so Dashy loads faster and can work offline. This is just a copy of the app itself, plus your `.yml` config, which is kept for up to a day. It's disabled by default, and you can clear the cache in the same place as your other site data (see below).
 
 ### Deleting Stored Data
 
@@ -105,7 +107,7 @@ After you log in, your tokens and some basic profile info (username, groups and 
 
 ## External Requests
 
-By default, Dashy will not make any external requests, unless you configure it to. Some features (which are off by default) do require internet access, and this section outlines those features, the services used, and (where applicable) links to their privacy policies.
+By default, Dashy will not make any external requests, unless you configure it to. The exceptions are [update checks](#update-checks), and the images in the starter config. Some features (which are off by default) do require internet access, and this section outlines those features, the services used, and (where applicable) links to their privacy policies.
 
 ### Icons
 
@@ -119,7 +121,7 @@ If either any of your sections, items or themes are mdi icons, then it will be a
 
 #### Favicon Fetching
 
-If an item's icon is set to `favicon`, then it will be auto-fetched from the corresponding URL. Since not all websites have their icon located at `/favicon.ico`, and if they do, it's often very low resolution (like `16 x 16 px`). Therefore, the default behavior is for Dashy to check if the URL is public, and if so will use an API to fetch the favicon. For self-hosted services, the favicon will be fetched from the default path, and no external requests will be made.
+If an item's icon is set to `favicon`, then it will be auto-fetched from the corresponding URL. Since not all websites have their icon located at `/favicon.ico`, and if they do, it's often very low resolution (like `16 x 16 px`). Therefore, the default behavior is for Dashy to check if the URL is public, and if so will use an API to fetch the favicon. For services on localhost or a private IP address, the favicon will be fetched from the default path, and no external requests will be made.
 
 The default favicon API is [allesedv.com](https://favicon.allesedv.com/), but this can be changed by setting `appConfig.faviconApi` to an alternate source (`iconhorse`, `faviconkit`, `besticon`, `duckduckgo`, `yandex`, `google`, `webmasterapi`, `mcapi` and `allesedv` are supported). If you do not want to use any API, then you can set this property to `local`, and the favicon will be fetched from the default path. For hosted services, this will still incur an external request.
 
@@ -127,7 +129,7 @@ The default favicon API is [allesedv.com](https://favicon.allesedv.com/), but th
 
 If an item has the icon set to `generative`, then an external request is made to [DiceBear](https://dicebear.com/) to fetch the uniquely generated icon. The URL of a given service is used as the key for generating the icon, but it is first hashed and encoded for basic privacy. For more info, please reference the [DiceBear Privacy Policy](https://www.dicebear.com/legal/privacy-policy/)
 
-As a fallback, if Dicebear fails, then [Evatar](https://evatar.io/) is used.
+As a fallback, if Dicebear fails, then Evatar (`evatar.io`) is used.
 
 #### Self-Hosted Icons
 
@@ -135,7 +137,7 @@ If an item's icon uses the `sh-` prefix, icons are fetched from the [selfh.st ic
 
 #### Simple Icons
 
-If an item's icon uses the `si-` prefix, brand icons are fetched from [Simple Icons](https://simpleicons.org/), via the unpkg CDN at `https://unpkg.com/simple-icons`. This only applies when you explicitly use the `si-` prefix for an icon.
+If an item's icon uses the `si-` prefix, then the icon comes from [Simple Icons](https://simpleicons.org/), which is bundled with Dashy, so no external requests are made.
 
 #### Dashboard Icons
 
@@ -143,7 +145,7 @@ If an item's icon uses the `hl-` prefix, icons are fetched from [homarr-labs/das
 
 #### Other Icons
 
-Section icons, item icons and app icons are able to accept a URL to a raw image, if the image is hosted online then an external request will be made. To avoid the need to make external requests for icon assets, you can either use a self-hosted CDN, or store your images within `./public/item-icons` (which can be mounted as a volume if you're using Docker).
+Section icons, item icons and app icons are able to accept a URL to a raw image, if the image is hosted online then an external request will be made. To avoid the need to make external requests for icon assets, you can either use a self-hosted CDN, or store your images within `./user-data/item-icons` (which can be mounted as a volume if you're using Docker).
 
 #### Web Assets
 
@@ -151,7 +153,7 @@ By default, all assets required by Dashy come bundled within the source, and so 
 
 ### Themes
 
-Certain themes may use external assets (such as fonts or images). These are only loaded if you actively select the theme. Currently, this applies to: Adventure, Vaporwave, Glass, Glass-2 and Night Sky themes, which load background images from external sources.
+Certain themes may use external assets (such as fonts or images). These are only loaded if you actively select the theme. Currently, this applies to: Adventure, Vaporware, Glass, Glass-2 and Tama themes, which load background images from external sources.
 
 ### Status Checking
 
@@ -161,7 +163,7 @@ Dashy will ping your services directly, and does not rely on any third party. If
 
 ### Update Checks
 
-When the application loads, it checks for updates. The results of which are displayed in the config menu of the UI. This was implemented because using a very outdated version of Dashy may have unfixed issues. Your version is fetched from the source (local request), but the latest version is fetched from GitHub, which is an external request. This can be disabled by setting `appConfig.disableUpdateChecks: true`
+When the application loads, it checks for updates. The results of which are displayed in the config menu of the UI. This was implemented because using a very outdated version of Dashy may have unfixed issues. Your version is fetched from the source (local request), but the latest version is fetched from GitHub, which is an external request. This can be disabled by setting `appConfig.disableUpdateChecks: true`. The server also checks for updates once when it starts (from `raw.githubusercontent.com`), which isn't affected by this option.
 
 ### Cloud Backup
 
@@ -179,13 +181,13 @@ This feature can be disabled under appConfig, with `webSearch: { disableWebSearc
 
 ### Initialization Page
 
-When Dashy is first building (before the compiled app is ready), a static initialization page is displayed. This page loads a Google Font ([Fredoka One](https://fonts.google.com/specimen/Fredoka+One)) from `https://fonts.googleapis.com`. This only occurs during the build process, not during normal app usage. For more info, see [Google's Privacy Policy](https://policies.google.com/privacy).
+If you start Dashy before the app has been built, a static initialization page is displayed. This page loads a Google Font ([Fredoka One](https://fonts.google.com/specimen/Fredoka)) from `https://fonts.googleapis.com`. This doesn't happen during normal app usage. For more info, see [Google's Privacy Policy](https://policies.google.com/privacy).
 
 ### Anonymous Error Reporting
 
 Error reporting is disabled by default, and no data will ever be sent without your explicit consent. In fact, the error tracking code isn't even imported unless you have actively enabled it. [Sentry](https://github.com/getsentry/sentry) is used for this, it's an open source error tracking and performance monitoring tool, used to identify any issues which occur in the production app (if you enable it).
 
-The crash report includes the file or line of code that triggered the error, and a 2-layer deep stack trace. Reoccurring errors will also include the following user information: OS type (Mac, Windows, Linux, Android or iOS) and browser type (Firefox, Chrome, IE, Safari). Data scrubbing is enabled. IP address will not be stored. If any potentially identifiable data ever finds its way into a crash report, it will be automatically and permanently erased. All statistics collected are anonymized and stored securely, and are automatically deleted after 14 days. For more about privacy and security, see the [Sentry Docs](https://sentry.io/security/).
+The crash report includes the file or line of code that triggered the error, and a 2-layer deep stack trace. Performance data and any warnings logged by Dashy are sent too. Reoccurring errors will also include the following user information: OS type (Mac, Windows, Linux, Android or iOS) and browser type (Firefox, Chrome, IE, Safari). Data scrubbing is enabled. IP address will not be stored. If any potentially identifiable data ever finds its way into a crash report, it will be automatically and permanently erased. All statistics collected are anonymized and stored securely, and are automatically deleted after 14 days. For more about privacy and security, see the [Sentry Docs](https://sentry.io/security/).
 
 Enabling anonymous error reporting helps me to discover bugs I was unaware of, and then fix them, in order to make Dashy more reliable long term. Error reporting is activated by setting `appConfig.enableErrorReporting: true`.
 
@@ -205,11 +207,12 @@ Dashy supports [Widgets](/docs/widgets.md) for displaying dynamic content. Below
 | | `https://api.ipquery.io/` | [IPQuery](https://ipquery.io/) |
 | | `http://ip-api.com/json` | [IP-API Privacy Policy](https://ip-api.com/docs/legal) |
 | | `https://api.ipgeolocation.io/ipgeo` | [IPGeoLocation Privacy Policy](https://ipgeolocation.io/privacy.html) |
+| | `https://flagcdn.com` | [Flagpedia](https://flagpedia.net/) |
 | [IP Blacklist](/docs/widgets.md#ip-blacklist) | `https://api.blacklistchecker.com` | [Blacklist Checker Privacy Policy](https://blacklistchecker.com/privacy) |
 | | `https://api.ipify.org` | [ipify](https://www.ipify.org/) |
 | [Domain Monitor](/docs/widgets.md#domain-monitor) | `https://api.whoapi.com` | [WhoAPI Privacy Policy](https://whoapi.com/privacy-policy/) |
 | [Crypto Watch List](/docs/widgets.md#crypto-watch-list) / [Token Price History](/docs/widgets.md#crypto-token-price-history) | `https://api.coingecko.com` | [CoinGecko Privacy Policy](https://www.coingecko.com/en/privacy) |
-| [Wallet Balance](/docs/widgets.md#wallet-balance) | `https://api.blockcypher.com/` | [BlockCypher Privacy Policy](https://www.blockcypher.com/privacy.html) |
+| [Wallet Balance](/docs/widgets.md#wallet-balance) | `https://api.blockcypher.com/` | [BlockCypher](https://www.blockcypher.com/) |
 | | `https://www.bitcoinqrcodemaker.com` | [Bitcoin QR Code Maker](https://www.bitcoinqrcodemaker.com/) |
 | [Code::Stats](/docs/widgets.md#code-stats) | `https://codestats.net` | [Code::Stats Privacy Policy](https://codestats.net/tos#privacy) |
 | [addy.io](/docs/widgets.md#addyio) | `https://app.addy.io` | [addy.io Privacy Policy](https://addy.io/privacy/) |
@@ -218,7 +221,9 @@ Dashy supports [Widgets](/docs/widgets.md) for displaying dynamic content. Below
 | | `https://raw.githubusercontent.com/Lissy93/currency-flags` | [GitHub's Privacy Policy](https://docs.github.com/en/github/site-policy/github-privacy-statement) |
 | [Public Holidays](/docs/widgets.md#public-holidays) | `https://kayaposoft.com` | [jurajmajer/enrico](https://github.com/jurajmajer/enrico) |
 | [Covid-19 Status](/docs/widgets.md#covid-19-status) | `https://disease.sh/v3/covid-19` | [disease-sh/api](https://github.com/disease-sh/api) |
+| | `https://covidapi.yubrajpoudel.com.np` | No Policy Available |
 | [Sports Scores](/docs/widgets.md#sports-scores) | `https://thesportsdb.com` | No Policy Available |
+| [Live Tennis](/docs/widgets.md#live-tennis) | `https://api.livetennisapi.com` | [Live Tennis API Privacy Policy](https://livetennisapi.com/privacy) |
 | [News Headlines](/docs/widgets.md#news-headlines) | `https://api.currentsapi.services` | [CurrentsAPI Privacy Policy](https://currentsapi.services/privacy) |
 | [Mullvad Status](/docs/widgets.md#mullvad-status) | `https://am.i.mullvad.net` | [Mullvad Privacy Policy](https://mullvad.net/en/help/privacy-policy/) |
 | [TFL Status](/docs/widgets.md#tfl-status) | `https://api.tfl.gov.uk` | [TFL Privacy Policy](https://tfl.gov.uk/corporate/privacy-and-cookies/) |
@@ -237,6 +242,7 @@ Dashy supports [Widgets](/docs/widgets.md) for displaying dynamic content. Below
 | | `https://mc-heads.net` | [MC Heads](https://mc-heads.net/) |
 | | `https://mcapi.tr` (only with `provider: mcapi`) | [MCAPI.TR Privacy Policy](https://mcapi.tr/privacy) |
 | [MVG Departure](/docs/widgets.md#mvg-departure) / [MVG Connection](/docs/widgets.md#mvg-connection) | `https://www.mvg.de/api/fib/v2/` | No Policy Available |
+| [Stat Ping](/docs/widgets.md#stat-ping-statuses) charts | `https://quickchart.io` | [QuickChart Privacy Policy](https://quickchart.io/privacy/) |
 | [RescueTime](/docs/widgets.md#rescuetime-overview) | `https://www.rescuetime.com` | [RescueTime Privacy Policy](https://www.rescuetime.com/privacy) |
 
 Note: There are also many widgets that connect to self-hosted services (such as Pi-hole, AdGuard, Glances, Nextcloud, Proxmox, Uptime Kuma, etc.). These only make requests to your own configured server addresses and do not contact any third-party services.

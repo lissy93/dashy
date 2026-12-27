@@ -3,7 +3,7 @@
 ## Build from Source
 
 Dashy can be compiled and run directly on your machine.<br>
-For this, you will need both [git](https://git-scm.com/downloads) and [Node.js](https://nodejs.org/) (v20 or newer) installed.
+For this, you will need both [git](https://git-scm.com/downloads) and [Node.js](https://nodejs.org/) (22.22+, 24.15+ or 26+) installed.
 
 1. Get Code: `git clone https://github.com/Lissy93/dashy.git` and `cd dashy`
 2. Configuration: Fill in your settings in `./user-data/conf.yml`
@@ -52,7 +52,7 @@ Each release includes the pre-compiled app as `dashy-[version].tar.gz` (plus a S
 
 This is useful if you want to run Dashy on bare metal, without the need to compile from source.
 
-You'll need [Node.js](https://nodejs.org/) (v20 or newer), `curl`, `tar`, and `yarn` enabled through Corepack.
+You'll need [Node.js](https://nodejs.org/) (22.22+, 24.15+ or 26+), `curl`, `tar`, and `yarn` (`npm i -g yarn`).
 
 1. Pick a release from [GitHub Releases](https://github.com/Lissy93/dashy/releases)
 2. Download `dashy-[version].tar.gz`
@@ -68,7 +68,6 @@ curl -LO https://github.com/Lissy93/dashy/releases/download/4.3.0/dashy-4.3.0.ta
 mkdir -p dashy
 tar -xzf dashy-4.3.0.tar.gz -C dashy
 cd dashy
-corepack enable
 yarn install --production --frozen-lockfile
 node server
 ```
@@ -218,19 +217,19 @@ if ! command -v node >/dev/null 2>&1; then
 fi
 
 NODE_MAJOR="$(node -p "process.versions.node.split('.')[0]")"
-if [ "$NODE_MAJOR" -lt 20 ]; then
+if [ "$NODE_MAJOR" -lt 22 ]; then
   if command -v apt-get >/dev/null 2>&1; then
     install_node_apt
     NODE_MAJOR="$(node -p "process.versions.node.split('.')[0]")"
   fi
 
-  if [ "$NODE_MAJOR" -lt 20 ]; then
+  if [ "$NODE_MAJOR" -lt 22 ]; then
     echo "Node.js 22.22+, 24.15+ or 26+ is required. Found: $(node -v)"
     exit 1
   fi
 fi
 
-corepack enable
+command -v yarn >/dev/null 2>&1 || npm install -g yarn
 need_cmd yarn
 
 case "$INSTALL_DIR" in
@@ -287,7 +286,7 @@ fi
 
 chown -R "$RUN_USER:$RUN_USER" "$NEW_DIR"
 
-runuser -u "$RUN_USER" -- bash -lc "cd '$NEW_DIR' && yarn install --production --frozen-lockfile"
+runuser -u "$RUN_USER" -- bash -lc "cd '$NEW_DIR' && HOME='$NEW_DIR' yarn install --production --frozen-lockfile"
 
 if [ -d "$INSTALL_DIR" ]; then
   mv "$INSTALL_DIR" "$OLD_DIR"

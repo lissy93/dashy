@@ -122,7 +122,7 @@ First boot runs database migrations and takes a minute or two. Once the `server`
 
 ### Create the groups scope
 
-Authentik doesn't expose group membership in the id_token by default. Dashy needs it for the `adminGroup` check and for the `showForGroups` / `hideForGroups` visibility rules.
+Dashy needs group membership in the id_token for the `adminGroup` check and for the `showForGroups` / `hideForGroups` visibility rules. Authentik's default `profile` scope already includes it, but this adds a dedicated `groups` scope too.
 
 1. Go to **Customization > Property Mappings**
 2. Click **Create > Scope Mapping**
@@ -236,12 +236,12 @@ appConfig:
 ```
 
 Where:
-- `disableConfigurationForNonAdmin` - Prevent read/write config access to non-admin users
+- `disableConfigurationForNonAdmin` - Hide the config editor from non-admins
 - `auth.enableOidc` - Set the auth mode to OIDC
 - `clientId` - The Client ID from the Authentik provider (exact, case-sensitive)
 - `endpoint` - The OpenID Configuration Issuer URL from the provider page. Use the bare issuer, not the discovery URL; Dashy appends `/.well-known/openid-configuration` itself
 - `adminGroup` - Name of the Authentik group that grants admin in Dashy (matches the `dashy-admins` group above). To use roles instead, set `adminRole`, but Authentik has no `roles` claim by default, so groups are the simpler path here
-- `scope` - Space-separated list of scopes to request. Must include `groups` when `adminGroup` is set, otherwise the id_token won't carry the claim
+- `scope` - Space-separated list of scopes to request. Include `groups` when `adminGroup` is set, so the id_token carries the claim
 
 To let visitors view a read-only dashboard without signing in, add `enableGuestAccess: true` under `auth`; they skip the Authentik login, and admins still get edit access after signing in. See [guest access](./oidc.md#guest-access) for the details.
 
@@ -250,7 +250,7 @@ Restart Dashy for these changes to take effect.
 If Authentik runs on a different host or behind a reverse proxy, make sure `endpoint` is reachable from inside the Dashy container, and that the issuer URL the provider advertises matches `endpoint` exactly.
 
 Everything should now be fully configured and working 🎉
-When you load Dashy, you'll be redirected to Authentik's login page. After signing in you will land back on Dashy's homepage with full access, and all of Dashy's client, server and asset endpoints will be locked behind authentication.
+When you load Dashy, you'll be redirected to Authentik's login page. After signing in you will land back on Dashy's homepage with full access, and your config and Dashy's API endpoints will be locked behind authentication.
 
 ---
 

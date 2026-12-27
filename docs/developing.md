@@ -9,6 +9,7 @@ If you're adding new features, you may want to check out the [Development Guides
   - [Running the App](#running-the-project)
   - [Project Commands](#project-commands)
   - [Environmental Variables](#environmental-variables)
+  - [Environment Modes](#environment-modes)
 - [Git Strategy](#git-strategy)
   - [Flow](#git-flow)
   - [Branches](#git-branch-naming)
@@ -19,13 +20,12 @@ If you're adding new features, you may want to check out the [Development Guides
 - [Code Style Guide](#style-guide)
 - [Application Structure](#application-structure)
 - [Development Tools](#development-tools)
-- [Misc / Notes](#notes)
 
 ## Setting up the Dev Environment
 
 ### Prerequisites
 
-You will need either the latest or LTS version of **[Node.js](https://nodejs.org/)** to build and serve the application and **[Git](https://git-scm.com/downloads)** to easily fetch the code, and push any changes. If you plan on running or deploying the container, you'll also need **[Docker](https://docs.docker.com/get-docker/)**. To avoid any unexpected issues, ensure you've got at least **[NPM](https://www.npmjs.com/get-npm)** V 7.5 or **[Yarn](https://classic.yarnpkg.com/en/docs/install/#windows-stable)** 1.22 (you may find [NVM](https://github.com/nvm-sh/nvm) helpful for switching/ managing versions).
+You will need a recent version of **[Node.js](https://nodejs.org/)** (22, 24 or 26+) to build and serve the application and **[Git](https://git-scm.com/downloads)** to easily fetch the code, and push any changes. If you plan on running or deploying the container, you'll also need **[Docker](https://docs.docker.com/get-docker/)**. You'll also need **[Yarn](https://classic.yarnpkg.com/en/docs/install/)** 1.22 (and you may find [NVM](https://github.com/nvm-sh/nvm) helpful for switching/ managing versions).
 
 ### Running the Project
 
@@ -40,19 +40,21 @@ Dashy should now be being served on <http://localhost:8080/>. Hot reload is enab
 
 #### Basics
 
-- **`yarn build`** - Builds the production bundle into `./dist`. The Vite dev/runtime server serves `user-data/conf.yml` on each request, so a rebuild is only needed when source code or assets change, not when config changes
+- **`yarn build`** - Builds the production bundle into `./dist`. Both the dev and production servers read `user-data/conf.yml` on each request, so a rebuild is only needed when source code or assets change, not when config changes
 - **`yarn start`** - Starts the Node server, which serves the built site from `./dist` and the live config from `user-data/`. Run `yarn build` first
 
 #### Development
 
 - **`yarn dev`** - Starts the development server with hot reloading
 - **`yarn lint`** - Lints code to ensure it follows a consistent, neat style
+- **`yarn typecheck`** - Checks types, with `vue-tsc`
 - **`yarn test`** - Runs tests, and outputs results
 
 #### Utils and Checks
 
 - **`yarn validate-config`** - If you have quite a long configuration file, you may wish to check that it's all good to go, before deploying the app. This can be done with `yarn validate-config` or `docker exec -it [container-id] yarn validate-config`. Your config file needs to be in `/user-data/conf.yml` (or within your Docker container at `/app/user-data/conf.yml`). This will first check that your YAML is valid, and then validates it against Dashy's [schema](https://github.com/Lissy93/dashy/blob/master/src/utils/config/ConfigSchema.json).
 - **`yarn health-check`** - Checks that the application is up and running on it's specified port, and outputs current status and response times. Useful for integrating into your monitoring service, if you need to maintain high system availability
+- **`yarn validate-locales`** - Checks that all the translation files are valid, and shows the coverage for each language
 
 #### Alternate Start Commands
 
@@ -62,23 +64,27 @@ Dashy should now be being served on <http://localhost:8080/>. Hot reload is enab
 #### Notes
 
 - If you are using NPM, replace `yarn` with `npm run`
-- If you are using Docker, precede each command with `docker exec -it [container-id]`. Container ID can be found by running `docker ps`
+- If you are using Docker, you can run `validate-config` and `health-check` by preceding them with `docker exec -it [container-id]`. Container ID can be found by running `docker ps`
 
 ### Environmental Variables
 
 All environmental variables are optional. Currently there are not many environmental variables used, as most of the user preferences are stored under `appConfig` in the `conf.yml` file.
 
-You can set variables either in your environment, or using the [`.env`](https://github.com/Lissy93/dashy/blob/master/.env) file.
+Set these in your environment, or under `environment` in your Docker compose file. The [`.env`](https://github.com/Lissy93/dashy/blob/master/.env) file is only read by Vite (in dev and at build), so it only works for the `VITE_APP_` variables.
 
 - `NODE_ENV` - Current environment, can be either development, production or test
 - `PORT` - The port to expose the running application on
 - `HOST` - The address on which the HTTP and HTTPS servers listen. When unset, Node uses `::` if IPv6 is available, or `0.0.0.0` otherwise. On most systems `::` also accepts IPv4 connections (OpenBSD is the exception, so set `HOST=0.0.0.0` there). Set `HOST=0.0.0.0` to listen on IPv4 only, or a specific address to restrict the binding.
 - `VITE_APP_DOMAIN` - The address of Dashy's server, if it's not the same as where the frontend is served from
-- `INTEGRITY` - Should enable SRI for build script and link resources
-- `IS_DOCKER` - Computed automatically on build. Indicates if running in container
+- `VITE_APP_CONFIG_PATH` - Path or URL to your config file, defaults to `/conf.yml`
+- `VITE_APP_ROUTING_MODE` - Either `history` (default) or `hash`
+- `VITE_APP_BASIC_AUTH_USERNAME` / `VITE_APP_BASIC_AUTH_PASSWORD` - If you're using `BASIC_AUTH_USERNAME` and `BASIC_AUTH_PASSWORD`, set these to the same values to skip the browser's login prompt. They're visible in the frontend, so only use on trusted networks
+- `IS_DOCKER` - Set automatically in the Docker image. Indicates if running in container
 - `VITE_APP_VERSION` - Again, set automatically using package.json during build time
 - `BACKUP_DIR` - Directory for conf.yml backups
 - `DISABLE_CONFIG_BACKUPS` - Set to 'true' to skip the pre-save backup step (useful on read-only filesystems or where permissions don't allow it)
+
+For the rest of the server variables (like auth, SSL and the API), see the [Management Docs](/docs/management.md#passing-in-environmental-variables).
 
 ### Environment Modes
 
@@ -90,7 +96,7 @@ You can set the environment using the `NODE_ENV` variable. By default, the corre
 
 ### Git Flow
 
-Like most Git repos, we are following the [Github Flow](https://guides.github.com/introduction/flow) standard.
+Like most Git repos, we are following the [Github Flow](https://docs.github.com/en/get-started/using-github/github-flow) standard.
 
 1. Create a branch (or fork if you don'd have write access)
 2. Code some awesome stuff 🧑‍💻
@@ -167,13 +173,10 @@ New to Web Development? Glad you're here! Dashy is a pretty simple app, so it sh
 - [Definitive guide to SCSS](https://blog.logrocket.com/the-definitive-guide-to-scss/)
 - [Complete beginners guide to Docker](https://docker-curriculum.com/)
 - [Docker Classroom - Interactive Tutorials](https://training.play-with-docker.com/)
-- [Quick start TypeScript guide](https://www.freecodecamp.org/news/learn-typescript-in-5-minutes-13eda868daeb/)
-- [Complete TypeScript tutorial series](https://www.typescripttutorial.net/)
-- [Using TypeScript with Vue.js](https://blog.logrocket.com/vue-typescript-tutorial-examples/)
-- [Git cheat sheet](http://git-cheatsheet.com/)
+- [Git cheat sheet](https://git-scm.com/cheat-sheet)
 - [Basics of using NPM](https://www.freecodecamp.org/news/what-is-npm-a-node-package-manager-tutorial-for-beginners/)
 
-As well as Node, Git and Docker- you'll also need an IDE (e.g. [VS Code](https://code.visualstudio.com/) or [Vim](https://www.vim.org/)) and a terminal (Windows users may find [WSL](https://docs.microsoft.com/en-us/windows/wsl/) more convenient).
+As well as Node, Git and Docker- you'll also need an IDE (e.g. [VS Code](https://code.visualstudio.com/) or [Vim](https://www.vim.org/)) and a terminal (Windows users may find [WSL](https://learn.microsoft.com/en-us/windows/wsl/) more convenient).
 
 ---
 
@@ -181,7 +184,7 @@ As well as Node, Git and Docker- you'll also need an IDE (e.g. [VS Code](https:/
 
 ### Style Guide
 
-Linting is done using [ESLint](https://eslint.org/), and using the [Vue.js Styleguide](https://github.com/vuejs/eslint-config-standard), which is very similar to the [AirBnB Styleguide](https://github.com/airbnb/javascript). You can run `yarn lint` to report and fix issues. While the dev server is running, issues will be reported to the console automatically, and any lint errors will trigger the build to fail. Note that all lint checks must pass before any PR can be merged. Linting is also run as a git pre-commit hook
+Linting is done using [ESLint](https://eslint.org/), with the recommended JavaScript and [Vue](https://eslint.vuejs.org/) rules. You can run `yarn lint` to report issues, or `yarn lint --fix` to also fix them. Note that all lint checks must pass before any PR can be merged.
 
 The most significant things to note are:
 
@@ -212,6 +215,10 @@ Styleguides:
 ├── src/                # Project front-end source code
 ├── server.js           # A Node.js server to serve up the /dist directory
 ├── services/           # All server-side endpoints and utilities
+├── public/             # Static files, copied to /dist as they are
+├── user-data/          # Your config file(s), and any other assets
+├── tests/              # Unit tests, and other checks
+├── index.html          # The page which the app is loaded into
 ├── vite.config.mjs     # Vite (build tool) configuration
 ├── Dockerfile          # The blueprint for building the Docker container
 ├── docker-compose.yml  # A Docker run command
@@ -228,129 +235,43 @@ Styleguides:
 ```text
 ./src
 ├── App.vue                       # Vue.js starting file
+├── main.js                       # Main front-end entry point
+├── router.js                     # Defines all available application routes
+├── store.js                      # Vuex store, manages the config and app state
 ├── assets                        # Static non-compiled assets
 │  ├── fonts                      # .ttf font files
 │  ├── locales                    # All app text, each language in a separate JSON file
 │  ╰── interface-icons            # SVG icons used in the app
 ├── components                    # All front-end Vue web components
 │  ├── Charts                     # Charting components for dynamically displaying widget data
-│  │  ├── Gauge.vue               # A speed-dial style chart for showing 0 - 100 values
-│  │  ╰── PercentageChart.vue     # A horizontal bar for showing percentage breakdowns
 │  ├── Configuration              # Components relating to the user config pop-up
-│  │  ├── AppInfoModal.vue        # A modal showing core app info, like version, language, etc
-│  │  ├── AppVersion.vue          # Shows current version from package.json, compares with GitHub
-│  │  ├── CloudBackupRestore.vue  # Form where the user manages cloud sync options
-│  │  ├── ConfigContainer.vue     # Main container, wrapping all other config components
-│  │  ├── CustomCss.vue           # Form where the user can input custom CSS
-│  │  ╰── JsonEditor.vue          # JSON editor, where the user can modify the main config file
 │  ├── FormElements               # Basic form elements used throughout the app
-│  │  ├── Button.vue              # Standard button component
-│  │  ├── Radio.vue               # Standard radio button input
-│  │  ├── Select.vue              # Standard dropdown input selector
-│  │  ├── Input.vue               # Standard text field input component
-│  │  ╰── Toggle.vue              # Standard on / off toggle switch
 │  ├── InteractiveEditor          # Components for the interactive UI config editor
-│  │  ├── AddNewSectionLauncher   # Button that launches the EditSection form, used for adding new section
-│  │  ├── EditAppConfig.vue       # Form for editing appConfig
-│  │  ├── EditPageInfo.vue        # Form for editing pageInfo
-│  │  ├── EditSection.vue         # Form for adding / editing sections
-│  │  ├── EditItem.vue            # Form for adding or editing items
-│  │  ├── EditModeSaveMenu.vue    # The bar at the bottom of screen in edit mode, containing save buttons
-│  │  ├── EditModeTopBanner.vue   # The bar at the top of screen in edit mode
-│  │  ├── ExportConfigMenu.vue    # Modal for viewing / exporting edited config
-│  │  ├── MoveItemTo.vue          # Form for moving / copying items to other sections
-│  │  ╰── SaveCancelButtons.vue   # Buttons visible in all the edit menus, to save or cancel changes
 │  ├── LinkItems                  # Components for Sections and Link Items
-│  │  ├── Collapsable.vue         # The collapsible functionality of sections
-│  │  ├── IframeModal.vue         # Pop-up iframe modal, for viewing websites within the app
-│  │  ├── Item.vue                # Main link item, which is displayed within an item group
-│  │  ├── ItemGroup.vue           # Item group is a section containing icons
-│  │  ├── ItemIcon.vue            # The icon used by both items and sections
-│  │  ├── ItemOpenMethodIcon.vue  # A small icon, visible on hover, indicating opening method
-│  │  ├── ItemContextMenu.vue     # The right-click menu, for showing Item opening methods and info
-│  │  ├── SectionContextMenu.vue  # The right-click menu, for showing Section edit/ open options
-│  │  ╰── StatusIndicator.vue     # Traffic light dot, showing if app is online or down
-│  ├── Minimal View               # Components used for the startpage / minimal alternative view
-│  │  ├── MinimalHeading.vue      # Title part of minimal view
-│  │  ├── MinimalSearch.vue       # Search bar for minimal view
-│  │  ╰── MinimalSection.vue      # Tabbed-Item section for minimal view
+│  ├── MinimalView                # Components used for the startpage / minimal alternative view
 │  ├── PageStrcture               # Components relating the main structure of the page
-│  │  ├── Footer.vue              # Footer, visible at the bottom of all pages
-│  │  ├── Header.vue              # Header, visible at the top of pages, and includes title and nav
-│  │  ├── LoadingScreen.vue       # Splash screen shown on first load
-│  │  ├── Nav.vue                 # Navigation bar, includes a list of links
-│  │  ╰── PageTitle.vue           # Page title and sub-title, visible within the Header
-│  ├── Workspace                  # Components used for the multi-tasking/ Workspace view
-│  │  ├── SideBar.vue             # The left sidebar for the workspace view
-│  │  ├── SideBarItem.vue         # App item for the sidebar view
-│  │  ├── WebContent.vue          # Workspace iframe view, displays content of current app
-│  │  ╰── WidgetView.vue          # Workspace container for displaying widgets in main content
-│  ├── Widgets                    # Directory contains all custom widget components
-│  │  ╰── ....                    # Too many to list, see widget docs instead
-│  ╰── Settings                   # Components relating to the quick-settings, in the top-right
-│     ├── AuthButtons.vue         # Logout button and other app info
-│     ├── ConfigLauncher.vue      # Icon that when clicked will launch the Configuration component
-│     ├── CustomThemeMaker.vue    # Color pickers for letting user build their own theme
-│     ├── ItemSizeSelector.vue    # Set of buttons used to set and save item size
-│     ├── KeyboardShortcutInfo.vue# Small pop-up displaying the available keyboard shortcuts
-│     ├── LanguageSwitcher.vue    # Dropdown in a modal for changing app language
-│     ├── LayoutSelector.vue      # Set of buttons, letting the user select their desired layout
-│     ├── SearchBar.vue           # The input field in the header, used for searching the app
-│     ├── SettingsContainer.vue   # Container that wraps all the quick-settings components
-│     ╰── ThemeSelector.vue       # Drop-down menu enabling the user to select and change themes
-├── main.js                       # Main front-end entry point
-├── registerServiceWorker.js      # Registers and manages service workers, for PWA apps
-├── router.js                     # Defines all available application routes
+│  ├── Settings                   # Components relating to the quick-settings, in the top-right
+│  ├── Widgets                    # All the widgets, see widget docs for a full list
+│  ╰── Workspace                  # Components used for the multi-tasking/ Workspace view
+├── directives                    # Custom Vue directives, like tooltips and click outside
+├── mixins                        # Reusable component bases, extended by other views / components
+├── plugins                       # Vue plugins, for showing modals
 ├── styles                        # Directory of all globally used common SCSS styles
 │  ├── color-palette.scss         # All color variable names and default values
-│  ├── color-themes.scss          # All variable values for built-in themes
+│  ├── color-themes.scss          # Imports each of the built-in themes
+│  ├── themes                     # Styles for each of the built-in themes
 │  ├── dimensions.scss            # Dimensions and sizes as variables
 │  ├── global-styles.scss         # Basics and style resets used globally
 │  ├── media-queries.scss         # Screen sizes and media queries
 │  ├── style-helpers.scss         # SCSS functions used for modifying values
 │  ├── typography.scss            # Font and text styles used globally
 │  ╰── user-defined-themes.scss   # Empty, put any custom styles or themes here
-├── mixins                        # Reusable component bases, extended by other views / components
-│  ├── ChartingMixin.js           # Functions for rendering charts in widget components
-│  ├── GlancesMixin.js            # Functions for fetching system info from Glances for widgets
-│  ├── HomeMixin.js               # Functions for homepage, used by default, minimal and workspace views
-│  ╰── WidgetMixin.js             # Functions for all widgets, like data fetching, updating and error handling
 ├── utils                         # Directory of re-used helper functions
-│  ├── ArrowKeyNavigation.js      # Functionality for arrow-key navigation
-│  ├── Auth.js                    # Handles all authentication related actions
-│  ├── CheckSectionVisibility.js  # Checks which parts of the page should be visible/ hidden based on config
-│  ├── ClickOutside.js            # A directive for detecting click, used to hide dropdown, modal or context menu
-│  ├── ConfigHelpers.js           # Helper functions for managing configuration
-│  ├── CloudBackup.js             # Functionality for encrypting, processing and network calls
-│  ├── ConfigSchema.json          # The schema, used to validate the users conf.yml file
-│  ├── ConfigAccumulator.js       # Central place for managing and combining config
-│  ├── ConfigValidator.js         # A helper script that validates the config file against schema
-│  ├── CoolConsole.js             # Prints info, warning and error messages to browser console, with a cool style
-│  ├── defaults.js                # Global constants and their default values
-│  ├── emojis.json                # List of emojis with unicode and shortcode, used for emoji icon feature
-│  ├── EmojiUnicodeRegex.js       # Regular expression to validate emoji unicode format, for emoji icons
-│  ├── ErrorHandler.js            # Helper function called when an error is returned
-│  ├── InitServiceWorker.js       # Initializes and manages service worker, if enabled
-│  ├── Search.js                  # Helper functions for searching/ filtering items in all views
-│  ├── JsonToYaml.js              # Function that parses and converts raw JSON into valid YAML
-│  ├── KeycloakAuth.js            # Singleton class to manage Keycloak authentication
-│  ├── OidcAuth.js               # Manages OIDC authentication with external providers
-│  ├── HeaderAuth.js             # Handles header-based authentication via reverse proxy
-│  ├── languages.js               # Handles fetching, switching and validating languages
-│  ╰── ThemeHelper.js             # Function that handles the fetching and setting of user themes
+│  ├── auth                       # Handles all authentication related actions
+│  ├── config                     # The config schema, default values and config helpers
+│  ╰── logging                    # Error handling, and printing messages to the console
 ╰── views                         # Directory of available pages, corresponding to available routes
-   ├── Home.vue                   # The home page container
-   ├── About.vue                  # About page
-   ├── Login.vue                  # Authentication page
-   ├── Minimal.vue                # The minimal view
-   ├── Workspace.vue              # The workspace view with apps in sidebar
-   ├── DownloadConfig.vue         # Config export page
-   ╰── 404.vue                    # Not found page
 ```
-
-#### Visualisation of Source Directory
-
-![File Breakdown](https://raw.githubusercontent.com/Lissy93/dashy/master/docs/assets/repo-visualization.svg)
 
 ---
 
@@ -363,6 +284,3 @@ The easiest method of checking performance is to use Chromium's build in auditin
 ### Dependencies - BundlePhobia
 
 [BundlePhobia](https://bundlephobia.com/) is a really useful app that lets you analyze the cost of adding any particular dependency to an application
-
-
-`WARN asset size limit: The following asset(s) exceed the recommended size limit (244 KiB).` - For the PWA to support Windows 10, a splash screen asset is required, and is quite large. This throws a warning, however PWA assets are not loaded until needed, so shouldn't have any impact on application performance. A similar warning is thrown for the Raleway font, and that is looking to be addressed.

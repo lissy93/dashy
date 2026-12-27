@@ -106,7 +106,7 @@ Same `auth.users` list, but the server enforces it too. Set this env var when st
 ENABLE_HTTP_AUTH=true
 ```
 
-Now every API endpoint, every `.yml` file, and every server-side route requires a valid session token in the `Authorization` header (delivered automatically by the SPA after login). Unauthenticated requests get a 401 with a basic-auth challenge.
+Now every API endpoint and every `.yml` file requires a valid session token in the `Authorization` header (delivered automatically by the SPA after login). Unauthenticated requests get a 401 with a basic-auth challenge.
 
 > [!NOTE]
 > Guest access (`enableGuestAccess`) isn't supported in server-side mode, so everyone will need to log in.
@@ -116,8 +116,8 @@ The login page is still the user-facing entry point. The flow is:
 1. User loads the page, SPA bundle renders the login screen
 2. User submits credentials, frontend hashes the password and validates against `users[]`
 3. On success, a session cookie is set
-4. Every subsequent API/asset request includes the cookie as a bearer token in the `Authorization` header
-5. The server [validates the same token against `users[]`](https://github.com/lissy93/dashy/blob/4.1.5/services/app.js) before letting the request through
+4. Every subsequent API request includes the token, as the password in a basic `Authorization` header
+5. The server [validates the same token against `users[]`](https://github.com/lissy93/dashy/blob/master/services/app.js) before letting the request through
 
 This is the recommended setup if you're using built-in auth.
 
@@ -130,27 +130,27 @@ BASIC_AUTH_USERNAME=alicia
 BASIC_AUTH_PASSWORD=supersecret
 ```
 
-Now the server challenges every request, the browser handles credential entry, and once the user enters their creds the browser caches them for the session. No `users[]` block needed in `conf.yml`.
+Now the server challenges every API and config request, the browser handles credential entry, and once the user enters their creds the browser caches them for the session. No `users[]` block needed in `conf.yml`.
 
-Suitable for: single-user setups, machine-to-machine setups (e.g. monitoring or CI hitting `/healthz`), anywhere a basic-auth header is more convenient than a login page.
+Suitable for: single-user setups, machine-to-machine setups (e.g. scripts or CI hitting the API), anywhere a basic-auth header is more convenient than a login page.
 
 Not suitable for: multi-user setups where you want admin/normal role separation. Static credentials are one shared identity.
 
 If your SPA needs to make API calls from JavaScript (most widgets do), you may also want to bake the credentials into the frontend bundle so the SPA can authenticate without bothering the user every page load. See [Auto-Authenticating the Frontend](#auto-authenticating-the-frontend) for that.
 
 > [!WARNING]
-> **Do not combine `BASIC_AUTH_*` with conf.yml users.** If both are set, Dashy prints a warning at startup. The server will reject the SPA's bearer-token requests (because it's expecting the static basic-auth password, not the user's session token), and you'll see auth failures all over the place. Pick one approach. To get conf.yml users with server-side enforcement, use `ENABLE_HTTP_AUTH=true`, not the static env vars.
+> **Do not combine `BASIC_AUTH_*` with conf.yml users.** If both are set, Dashy prints a warning at startup. The server will reject the SPA's requests (because it's expecting the static basic-auth password, not the user's session token), and you'll see auth failures all over the place. Pick one approach. To get conf.yml users with server-side enforcement, use `ENABLE_HTTP_AUTH=true`, not the static env vars.
 
 ## Sessions, Guest Access & Logout
 
 The session cookie's lifetime is picked at login time, not in config. The login form has a dropdown:
 
-- **Don't remember me** - session cookie, dies when the browser tab closes
-- **Remember me for** - choose either: 1 hour, 1 day, 1 week or forever
+- **Never** - session cookie, dies when the browser closes
+- **4 Hours**, **1 Day**, **1 Week** or **A long time** - stay logged in for that long
 
 The cookie's `expires` attribute is set accordingly. There's no admin-level "force users to re-auth every N hours" knob in `conf.yml`; if you want shorter sessions, that's up to the user picking from the dropdown.
 
-To log out, open the **Config Menu** in the top-right and click **Logout**. The cookie is cleared and the user is bounced back to the login screen.
+To log out, open the **Options** menu in the top-right and click **Sign Out**. The cookie is cleared and the user is bounced back to the login screen.
 
 ### Guest access
 
@@ -166,7 +166,7 @@ appConfig:
         type: admin
 ```
 
-Guests see whatever items aren't explicitly hidden from them (see next section). They can't enter edit mode, save config, or trigger admin-only actions. The login page gets a **Continue as Guest** button.
+Guests see whatever items aren't explicitly hidden from them (see next section). They can't enter edit mode, save config, or trigger admin-only actions. The login page gets a **Proceed as Guest** button.
 
 Guest mode requires `auth.users` to also be set. With no users defined, auth is off entirely and the dashboard is open to everyone.
 
@@ -177,9 +177,9 @@ Two `type` values exist: `admin` and `normal`. Plus there's the implicit "guest"
 | Capability | Admin | Normal user | Guest |
 |---|---|---|---|
 | Load the dashboard | ✅ yes | ✅ yes | ✅ yes (if guest access on) |
-| Edit config in the UI | ✅ yes | ✅ yes (in memory only) | ❌ no |
+| Edit config in the UI | ✅ yes | ✅ yes (saved in their browser only) | ❌ no |
 | Save config to disk | ✅ yes | ❌ no | ❌ no |
-| See the **Logout** button | ✅ yes | ✅ yes | n/a (shows **Login**) |
+| See the **Sign Out** button | ✅ yes | ✅ yes | n/a (shows **Log In**) |
 
 A few `appConfig` flags control who can change config, and how:
 
@@ -212,6 +212,8 @@ The full set:
 - `hideForGuests` - Hide from anyone in guest mode
 - `hideForUsers` - List of usernames who should not see this
 - `showForUsers` - List of usernames who *exclusively* see this (everyone else is hidden)
+- `hideForGroups` / `showForGroups` - Same again, but for SSO groups
+- `hideForRoles` / `showForRoles` - Same again, but for SSO roles
 
 These work on sections and items, and on whole pages via a page's `displayData`:
 
@@ -227,7 +229,7 @@ pages:
       hideForGuests: true
 ```
 
-> Visibility rules are UI-only. Hiding an item from a user doesn't strip the destination URL from the served `conf.yml` if `ENABLE_HTTP_AUTH` is off and they fetch it directly. Don't use `displayData` as a substitute for actually-private resources.
+> Visibility rules are UI-only. Hiding an item from a user doesn't strip the destination URL from the served `conf.yml`, so any signed-in user can still fetch it directly (or anyone at all, if `ENABLE_HTTP_AUTH` is off). Don't use `displayData` as a substitute for actually-private resources.
 
 ## Auto-Authenticating the Frontend
 
@@ -244,7 +246,7 @@ The official `lissy93/dashy` Docker image is pre-built, so this requires self-bu
 
 ## Troubleshooting common built-in auth issues
 
-#### Restart and "Invalid user object" appears in the server logs
+#### Restart and "Invalid user object" appears in the browser console
 Problem: Dashy logs `Invalid user object. Must have user and either a hash or password param`.<br>
 Solution: YAML parsed your `hash:` value as a number rather than a string, usually because every character in the hash happens to be a digit (`0000...`). Quote it: `hash: "0000..."`.
 
@@ -270,7 +272,7 @@ Solution: Confirm `type: admin` (lowercase) is set on the user in `conf.yml`. De
 
 #### Guest can still see hidden items via `/conf.yml`
 Problem: Hidden a section with `displayData.hideForGuests` but a guest can read it via `curl https://dashy/conf.yml`.<br>
-Solution: `displayData` is a UI control, not server-side filtering. To gate `conf.yml` itself, you need server enforcement (`ENABLE_HTTP_AUTH=true`), which will require auth before serving the raw YAML. With auth enforced, an unauthenticated request gets a stripped version of the config (or 401, depending on guest mode setting).
+Solution: `displayData` is a UI control, not server-side filtering. To gate `conf.yml` itself, you need server enforcement (`ENABLE_HTTP_AUTH=true`), which will require auth before serving the raw YAML. With auth enforced, an unauthenticated request gets a 401.
 
 #### Want to keep passwords out of conf.yml entirely
 Problem: You don't want password hashes (even hashed) sitting in your config file.<br>
@@ -278,7 +280,7 @@ Solution: Use the `password: VITE_APP_FOO` form to reference an env var. Just no
 
 #### Auth works locally but not behind a reverse proxy
 Problem: Login works when hitting Dashy directly, but breaks behind nginx/Caddy/etc.<br>
-Solution: Reverse proxies sometimes strip the `Authorization` header or mishandle `Set-Cookie`. Make sure your proxy is configured to pass `Authorization` through, and that `Set-Cookie` from Dashy reaches the browser unmodified. For nginx, `proxy_pass_request_headers on;` is the default, but custom `proxy_set_header` blocks can override it.
+Solution: Reverse proxies sometimes strip the `Authorization` header. Make sure your proxy is configured to pass it through. For nginx, `proxy_pass_request_headers on;` is the default, but custom `proxy_set_header` blocks can override it.
 
 ---
 
@@ -319,13 +321,13 @@ sequenceDiagram
     Browser->>Browser: Route guard re-checks, lets user into dashboard
 ```
 
-The token is `SHA-256(uppercase(username) + uppercase(password_hash))`, stored as a cookie. On every page load, the SPA reads the cookie back, recomputes the token from each configured user, and looks for a match. If found, the user is "logged in" client-side. See [`src/utils/auth/Auth.js`](https://github.com/lissy93/dashy/blob/4.1.5/src/utils/auth/Auth.js).
+The token is `SHA-256(uppercase(username) + uppercase(password_hash))`, stored as a cookie. On every page load, the SPA reads the cookie back, recomputes the token from each configured user, and looks for a match. If found, the user is "logged in" client-side. See [`src/utils/auth/Auth.js`](https://github.com/lissy93/dashy/blob/master/src/utils/auth/Auth.js).
 
 ### Server-enforced mode
 
 ```mermaid
 flowchart LR
-    Req([Request reaches Dashy]) --> Mw{Has Authorization<br/>Bearer header?}
+    Req([Request reaches Dashy]) --> Mw{Has Authorization<br/>Basic header?}
     Mw -- No --> R401a[/401 WWW-Authenticate<br/>basic-auth challenge/]:::err
     Mw -- Yes --> Tok{Token matches a<br/>configured user?}
     Tok -- No --> R401b[/401 Unauthorized<br/>Incorrect token/]:::err
@@ -335,9 +337,9 @@ flowchart LR
     classDef err fill:#fecaca,stroke:#dc2626,color:#7f1d1d
 ```
 
-With `ENABLE_HTTP_AUTH=true`, [`services/app.js`](https://github.com/lissy93/dashy/blob/4.1.5/services/app.js) installs an `express-basic-auth` middleware in front of every API endpoint and every `.yml` file. The middleware's custom authorizer takes the bearer token, walks the `users[]` list, computes the expected token for each user (`SHA-256(user.user.toUpperCase() + user.hash.toUpperCase())`), and returns true if any match.
+With `ENABLE_HTTP_AUTH=true`, [`services/app.js`](https://github.com/lissy93/dashy/blob/master/services/app.js) installs an `express-basic-auth` middleware in front of every API endpoint and every `.yml` file. The middleware's custom authorizer takes the token from the password field, walks the `users[]` list, computes the expected token for each user (`SHA-256(user.user.toUpperCase() + user.hash.toUpperCase())`), and returns true if any match.
 
-The bearer token the SPA sends *is* the same SHA-256-of-user-plus-hash that's stored client-side as a cookie. There's no signature, no JWT, no expiry on the server side; the server just verifies the cookie-derived token reproduces under one of the configured user entries.
+The token the SPA sends *is* the same SHA-256-of-user-plus-hash that's stored client-side as a cookie. There's no signature, no JWT, no expiry on the server side; the server just verifies the cookie-derived token reproduces under one of the configured user entries.
 
 For `BASIC_AUTH_*` mode, the same middleware is installed but with `{ users: { [username]: password } }` rather than a custom authorizer. The browser handles the credential prompt natively via `WWW-Authenticate: Basic`.
 
@@ -366,12 +368,12 @@ sequenceDiagram
     User->>Browser: Submit credentials
     Browser->>Browser: SHA-256(password), compare to configured user hash
     Browser->>Browser: Compute session token,<br/>store as cookie
-    Browser->>Dashy: GET /conf.yml<br/>Authorization Bearer header set from cookie
+    Browser->>Dashy: GET /conf.yml<br/>Authorization Basic header set from cookie
     Dashy->>Dashy: customAuthorizer checks token matches any user
     Dashy-->>Browser: 200 + conf.yml
 
-    Note over Browser,Dashy: From now on, every API + .yml fetch carries the bearer
-    Browser->>Dashy: GET /system-info<br/>Authorization Bearer header set from cookie
+    Note over Browser,Dashy: From now on, every API + .yml fetch carries the token
+    Browser->>Dashy: GET /system-info<br/>Authorization Basic header set from cookie
     Dashy-->>Browser: 200 + system info
 ```
 

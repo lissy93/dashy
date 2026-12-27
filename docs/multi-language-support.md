@@ -4,6 +4,7 @@ Internationalization is the process of making an application available in other 
 
 - [Setting your Language](#setting-language)
 - [Adding a new Language](#adding-a-new-language)
+- [Checking Translation Coverage](#checking-translation-coverage)
 - [Adding New Text to a Component](#adding-new-text-to-a-component)
 
 ---
@@ -14,7 +15,7 @@ By default, Dashy will attempt to use the language of your browser or system. If
 
 ### In the UI
 
-You can manually select your language in the UI. Under the Config Menu, click the Language button, and select your language from the dropdown menu. Your preference will be saved in local storage.
+You can manually select your language in the UI. Under the Config Menu, click "Change App Language", and select your language from the dropdown menu. Your preference will be saved in local storage.
 
 ### Config File
 
@@ -27,7 +28,7 @@ appConfig:
 
 ### Available Languages
 
-At the time of writing the following languages are supported: `en`, `en-GB`, `ar`, `be`, `bg`, `bn`, `cs`, `da`, `de`, `el`, `es`, `fr`, `gl`, `hi`, `hu`, `it`, `ja`, `ko`, `nb`, `nl`, `pl`, `pt`, `ro`, `ru`, `sk`, `sl`, `sv`, `sw`, `tr`, `uk`, `zh-CN`, `zh-TW`, but an up-to-date list of all implemented translations can be found in [`./src/utils/languages.js`](https://github.com/Lissy93/dashy/blob/master/src/utils/languages.js).  Languages are specified by their 2-digit [ISO-639 code](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes), or sometimes a 4-digit code if it's a regional dialect.
+At the time of writing the following languages are supported: `en`, `en-GB`, `ar`, `az`, `be`, `bg`, `bn`, `cs`, `da`, `de`, `el`, `es`, `eu`, `fa`, `fr`, `gl`, `hi`, `hu`, `id`, `it`, `ja`, `ko`, `ky`, `nb`, `nl`, `pl`, `pt`, `ro`, `ru`, `sk`, `sl`, `sv`, `sw`, `tr`, `uk`, `zh-CN`, `zh-TW`, but an up-to-date list of all implemented translations can be found in [`./src/utils/languages.js`](https://github.com/Lissy93/dashy/blob/master/src/utils/languages.js).  Languages are specified by their 2-digit [ISO-639 code](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes), or sometimes a 4-digit code if it's a regional dialect.
 
 ---
 
@@ -58,7 +59,7 @@ Using [`en.json`](https://github.com/Lissy93/dashy/tree/master/src/assets/locale
     "cancel-button": "Abbrechen",
     "saved-toast": "{theme} Erfolgreich aktualisiert",
     "reset-toast": "Benutzerdefinierte Farben für {theme} entfernt"
-  },
+  }
 }
 ```
 

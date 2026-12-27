@@ -20,12 +20,12 @@ Adding a new theme is really easy. There're two things you need to do: Pass the 
 
 ### 1. Add Theme Name
 
-Choose a snappy name for your theme, and add it to the `builtInThemes` array inside [`defaults.js`](https://github.com/Lissy93/dashy/blob/master/src/utils/config/defaults.js#L27).
+Choose a snappy name for your theme, and add it to the `builtInThemes` array inside [`defaults.js`](https://github.com/Lissy93/dashy/blob/master/src/utils/config/defaults.js).
 
 ### 2. Write some Styles
 
-Put your theme styles inside [`color-themes.scss`](https://github.com/Lissy93/dashy/blob/master/src/styles/color-themes.scss).
-Create a new block, and make sure that `data-theme` matches the theme name you chose above. For example:
+Create a file for your theme inside [`src/styles/themes`](https://github.com/Lissy93/dashy/tree/master/src/styles/themes), like `_tiger.scss`, and then import it in [`color-themes.scss`](https://github.com/Lissy93/dashy/blob/master/src/styles/color-themes.scss), with `@import './themes/tiger';`.
+Make sure that `data-theme` matches the theme name you chose above. For example:
 
 ```css
 html[data-theme='tiger'] {
@@ -66,33 +66,18 @@ Using [`en.json`](https://github.com/Lissy93/dashy/tree/master/src/assets/locale
     "cancel-button": "Abbrechen",
     "saved-toast": "{theme} Erfolgreich aktualisiert",
     "reset-toast": "Benutzerdefinierte Farben für {theme} entfernt"
-  },
+  }
 }
 ```
 
 ### 3. Add your file to the app
 
-In [`./src/utils/languages.js`](https://github.com/Lissy93/dashy/tree/master/src/utils/languages.js), you need to do 2 small things:
-
-First import your new translation file, do this at the top of the page.
-E.g. `import de from '@/assets/locales/de.json';`
-
-Second, add it to the array of languages, e.g:
+In [`./src/utils/languages.js`](https://github.com/Lissy93/dashy/tree/master/src/utils/languages.js), add your language to the `languages` array, e.g:
 
 ```javascript
 export const languages = [
-  {
-    name: 'English',
-    code: 'en',
-    locale: en,
-    flag: '🇬🇧',
-  },
-  {
-    name: 'German', // The name of your language
-    code: 'de', // The ISO code of your language
-    locale: de, // The name of the file you imported (no quotes)
-    flag: '🇩🇪', // An optional flag emoji
-  },
+  { name: 'English', code: 'en', flag: '🇬🇧' },
+  { name: 'German', code: 'de', flag: '🇩🇪' }, // The name, ISO code, and flag emoji for your language
 ];
 ```
 
@@ -134,6 +119,7 @@ For example:
 
 ```json
 "fontAwesomeKey": {
+  "title": "Font-Awesome API Key",
   "type": "string",
   "pattern": "^[a-z0-9]{10}$",
   "description": "API key for font-awesome",
@@ -145,6 +131,7 @@ or
 
 ```json
 "iconSize": {
+  "title": "Icon Size",
   "enum": [ "small", "medium", "large" ],
   "default": "medium",
   "description": "The size of each link item / icon"
@@ -190,15 +177,15 @@ exports.handler = async () => ({
 });
 ```
 
-### 3. Redirect the Node endpoint to the function
+### 3. Point the Node endpoint to the function
 
-In the [`netlify.toml`](https://github.com/Lissy93/dashy/blob/FEATURE/serverless-functions/netlify.toml) file, add a 301 redirect, with the path to the original Node.js endpoint, and the name of your cloud function
+In the [`netlify.toml`](https://github.com/Lissy93/dashy/blob/master/netlify.toml) file, add a rewrite, with the path to the original Node.js endpoint, and the name of your cloud function
 
 ```toml
 [[redirects]]
   from = "/status-check"
   to = "/.netlify/functions/cloud-status-check"
-  status = 301
+  status = 200
   force = true
 ```
 
@@ -248,7 +235,7 @@ Finally, in the markup of your component, just add a `v-if` statement, referenci
 
 All environmental variables are optional. Currently there are not many environmental variables used, as most of the user preferences are stored under `appConfig` in the `conf.yml` file.
 
-You can set variables either in your environment, or using the [`.env`](https://github.com/Lissy93/dashy/blob/master/.env) file.
+Variables used by the server need to be set in your environment. Variables used by the frontend can be set either in your environment, or using the [`.env`](https://github.com/Lissy93/dashy/blob/master/.env) file.
 
 Any environmental variables used by the frontend are preceded with `VITE_APP_`. Vite will merge the contents of your `.env` file into the app in a similar way to the ['dotenv'](https://github.com/motdotla/dotenv) package, where any variables that you set on your system will always take preference over the contents of any `.env` file.
 
@@ -264,7 +251,7 @@ If this is your first time working on Dashy, then the [Developing Docs](https://
 
 To build a widget, you'll also need some basic knowledge of Vue.js. The [official Vue docs](https://vuejs.org/guide/) provides a good starting point, as does [this guide](https://www.taniarascia.com/getting-started-with-vue/) by Tania Rascia
 
-If you just want to jump straight in, then [here](https://github.com/Lissy93/dashy/commit/3da76ce2999f57f76a97454c0276301e39957b8e) is a complete implementation of a new example widget, or take a look at the [`XkcdComic.vue`](https://github.com/Lissy93/dashy/blob/master/src/components/Widgets/XkcdComic.vue) widget, which is pretty simple.
+If you just want to jump straight in, then take a look at the [`XkcdComic.vue`](https://github.com/Lissy93/dashy/blob/master/src/components/Widgets/XkcdComic.vue) widget, which is pretty simple.
 
 ### Step 1 - Create Widget
 
@@ -340,12 +327,12 @@ computed: {
 
 #### **Adding an API Endpoint**
 
-If your widget makes a data request, then add the URL for the API endpoint to the `widgetApiEndpoints` array in [`defaults.js`](https://github.com/Lissy93/dashy/blob/master/src/utils/config/defaults.js#L207)
+If your widget makes a data request, then add the URL for the API endpoint to the `widgetApiEndpoints` array in [`defaults.js`](https://github.com/Lissy93/dashy/blob/master/src/utils/config/defaults.js)
 
 ```javascript
 widgetApiEndpoints: {
   ...
-  exampleEndpoint: 'https://hub.dummyapis.com/ImagesList',
+  exampleEndpoint: 'https://api.example.com/images',
 },
 ```
 
@@ -396,7 +383,7 @@ data() {
 And then, inside your `processData()` method, you can set the value of this, with:
 
 ```javascript
-`this.myResults = 'whatever'`
+this.myResults = 'whatever';
 ```
 
 #### **Rendering Response**
@@ -421,7 +408,7 @@ p.results {
 </style>
 ```
 
-For examples of finished widget components, see the [Widgets](https://github.com/Lissy93/dashy/tree/master/src/components/Widgets) directory. Specifically, the [`XkcdComic.vue`](https://github.com/Lissy93/dashy/blob/master/src/components/Widgets/XkcdComic.vue) widget is quite minimal, so would make a good example, as will [this example implementation](https://github.com/Lissy93/dashy/commit/3da76ce2999f57f76a97454c0276301e39957b8e).
+For examples of finished widget components, see the [Widgets](https://github.com/Lissy93/dashy/tree/master/src/components/Widgets) directory. Specifically, the [`XkcdComic.vue`](https://github.com/Lissy93/dashy/blob/master/src/components/Widgets/XkcdComic.vue) widget is quite minimal, so would make a good example.
 
 ### Step 3 - Register
 
@@ -439,8 +426,6 @@ Here, the `example-widget` property name will be used to identify the widget whe
 ### Step 4 - Docs
 
 Finally, add some documentation for your widget in the [Widget Docs](https://github.com/Lissy93/dashy/blob/master/docs/widgets.md), so that others know how to use it. Include the following information: Title, short description, screenshot, config options and some example YAML.
-
-**Summary**: For a complete example of everything discussed here, see: [`3da76ce`](https://github.com/Lissy93/dashy/commit/3da76ce2999f57f76a97454c0276301e39957b8e)
 
 ---
 
