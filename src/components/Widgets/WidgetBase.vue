@@ -141,6 +141,7 @@ const COMPAT = {
   trmm: 'TacticalRMM',
   'uptime-kuma': 'UptimeKuma',
   'uptime-kuma-status-page': 'UptimeKumaStatusPage',
+  vestigo: 'Vestigo',
   'wallet-balance': 'WalletBalance',
   weather: 'Weather',
   'weather-forecast': 'WeatherForecast',

@@ -78,6 +78,7 @@ Dashy has support for displaying dynamic content in the form of widgets. There a
   - [Uptime Kuma Status Page](#uptime-kuma-status-page)
   - [Uptime Kuma](#uptime-kuma)
   - [Tactical RMM](#tactical-rmm)
+  - [Vestigo](#vestigo)
 - **[System Resource Monitoring](#system-resource-monitoring)**
   - [Glances](#glances)
   - [CPU Usage Current](#current-cpu-usage)
@@ -2993,6 +2994,42 @@ Each monitor shows its status, response time and 24-hour uptime. Hover a monitor
 - **Host**: Self-Hosted (see [Tactical RMM](https://github.com/amidaware/tacticalrmm) )
 - **Privacy**: _See [Tactical RMM](https://github.com/amidaware/tacticalrmm)_
 
+
+---
+
+### Vestigo
+
+Shows your play time and the games you played lately, from [Vestigo](https://github.com/cmgfender/playtracker), a self-hosted game tracker for Steam, Xbox, PlayStation, Nintendo and more.
+
+<p align="center"><img width="380" src="https://raw.githubusercontent.com/cmgfender/dashy/pr-images/vestigo/widget.png" /></p>
+
+#### Options
+
+**Field** | **Type** | **Required** | **Description**
+--- | --- | --- | ---
+**`host`** | `string` |  Required | The URL of your Vestigo server. E.g. `http://192.168.1.10:7720`
+**`apiKey`** | `string` | _Optional_ | An API token, only needed when your Vestigo server has a password. Create one in Vestigo under Settings → TV, calendar & API tokens, a read-only token is enough
+**`limit`** | `number` | _Optional_ | How many recent games to list, between `0` and `12`. Defaults to `5`
+**`hideCovers`** | `boolean` | _Optional_ | If set to `true`, the game covers will not be shown. Defaults to `false`
+
+#### Example
+
+```yaml
+- type: vestigo
+  useProxy: true
+  updateInterval: 300
+  options:
+    host: http://192.168.1.10:7720
+    apiKey: vg_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+```
+
+#### Info
+
+- **CORS**: 🟠 Proxied, or set `VESTIGO_CORS_ORIGIN` on your Vestigo server to the URL of your dashboard
+- **Auth**: 🟠 Optional
+- **Price**: 🟢 Free
+- **Host**: Self-Hosted (see [Vestigo](https://github.com/cmgfender/playtracker))
+- **Privacy**: _See [Vestigo](https://github.com/cmgfender/playtracker/blob/main/docs/PRIVACY.md)_
 
 ---
 

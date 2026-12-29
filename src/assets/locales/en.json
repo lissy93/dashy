@@ -597,6 +597,13 @@
       "using": "using",
       "version": "version",
       "wasted": "wasted"
+    },
+    "vestigo": {
+      "all-time": "All time",
+      "day-streak": "Day streak",
+      "last-7-days": "Last 7 days",
+      "playing-now": "Playing now",
+      "today": "Today"
     }
   }
 }
