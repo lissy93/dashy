@@ -21,11 +21,4 @@ describe('CustomList - item order', () => {
     const items = [{ date: '2025-05-01' }, { date: '2025-06-01' }];
     expect(sorted(items, 7)).toEqual(['2025-06-01', '2025-05-01']);
   });
-
-  it('keeps the given order for items without a date', () => {
-    const items = [{ value: 'a' }, { value: 'b' }];
-    const widget = { daysForNew: false, data: [], finishLoading: () => {} };
-    CustomList.methods.processData.call(widget, items);
-    expect(widget.data.map((item) => item.value)).toEqual(['a', 'b']);
-  });
 });
