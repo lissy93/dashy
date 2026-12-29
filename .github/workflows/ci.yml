@@ -138,7 +138,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Spellcheck en.json
-        uses: crate-ci/typos@v1.52.2
+        uses: crate-ci/typos@v1.53.0
         with:
           files: src/assets/locales/en.json
 
@@ -213,7 +213,7 @@ jobs:
           fetch-depth: 0
 
       - name: Scan PR Diff for Secrets
-        uses: trufflesecurity/trufflehog@v3.100.1
+        uses: trufflesecurity/trufflehog@v3.101.0
         with:
           base: ${{ github.event.pull_request.base.sha }}
           head: ${{ github.event.pull_request.head.sha }}
