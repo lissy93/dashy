@@ -6,8 +6,16 @@
     <atom:link href="https://dashy.to/rss.xml" rel="self" type="application/rss+xml" />
     <description>New releases and version tags for Dashy, the self-hosted dashboard for your homelab.</description>
     <language>en</language>
-    <lastBuildDate>Tue, 29 Dec 2026 17:28:08 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 19:02:33 GMT</lastBuildDate>
     <generator>dashy-docs github-data plugin</generator>
+    <item>
+      <title>4.10.15</title>
+      <link>https://github.com/lissy93/dashy/releases/tag/4.10.15</link>
+      <guid isPermaLink="true">https://github.com/lissy93/dashy/releases/tag/4.10.15</guid>
+      <pubDate>Tue, 29 Dec 2026 18:58:21 GMT</pubDate>
+      <category>Tag</category>
+      <description>Tag 4.10.15</description>
+    </item>
     <item>
       <title>4.10.14</title>
       <link>https://github.com/lissy93/dashy/releases/tag/4.10.14</link>
