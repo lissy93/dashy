@@ -164,3 +164,12 @@ describe('Keyboard navigation skips hidden items', () => {
     expect(document.activeElement).toBe(shown);
   });
 });
+
+describe('HomeMixin - checkIfResults', () => {
+  it('does not count widget sections while searching', () => {
+    const check = HomeMixin.methods.checkIfResults;
+    const section = { widgets: [{}], filteredItems: [] };
+    expect(check.call({ searchValue: '' }, [section])).toBe(false);
+    expect(check.call({ searchValue: 'missing' }, [section])).toBe(true);
+  });
+});
