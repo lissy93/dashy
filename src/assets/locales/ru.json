@@ -291,6 +291,16 @@
     "system-info": {
       "uptime": "Время работы"
     },
+    "weather": {
+      "min-temp": "Мин. темп.",
+      "max-temp": "Макс. темп.",
+      "feels-like": "Ощущается как",
+      "pressure": "Давление",
+      "humidity": "Влажность",
+      "visibility": "Видимость",
+      "wind": "Ветер",
+      "clouds": "Облачность"
+    },
     "flight-data": {
       "arrivals": "Прибытия",
       "departures": "Отправления"

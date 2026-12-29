@@ -502,6 +502,16 @@
     "system-info": {
       "uptime": "Uptime"
     },
+    "weather": {
+      "min-temp": "Min Temp",
+      "max-temp": "Max Temp",
+      "feels-like": "Feels Like",
+      "pressure": "Pressure",
+      "humidity": "Humidity",
+      "visibility": "Visibility",
+      "wind": "Wind",
+      "clouds": "Clouds"
+    },
     "flight-data": {
       "arrivals": "Arrivals",
       "departures": "Departures"
