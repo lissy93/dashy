@@ -49,7 +49,7 @@ Typical contents:
 
 ## File Ownership and Permissions
 
-Inside the container, Dashy runs as a non-root user with uid/gid 1000 (the built-in `node` user from the Node base image). This is fine for the vast majority of installs, since the first user on a default Linux or macOS box is also uid 1000, so a bind-mounted `user-data` directory is read/writable straight away.
+Inside the container, Dashy runs as a non-root user with uid/gid 1000 (the built-in `node` user from the Node base image). This is fine for the vast majority of installs, since the first user on a default Linux box is also uid 1000, so a bind-mounted `user-data` directory is read/writable straight away.
 
 It only gets fiddly if your host uid happens to be something else (NAS systems and multi-user servers being the usual culprits). In that case, config saves from the UI will fail with a permission error, because the container's uid 1000 doesn't own your directory.
 
@@ -87,7 +87,7 @@ Note that if you run the container as root (e.g. `--user 0:0`), Dashy will still
 
 If you're running an app in Docker, then commands will need to be passed to the container to be executed. This can be done by preceding each command with `docker exec -it [container-id]`, where container ID can be found by running `docker ps`. For example `docker exec -it 26c156c467b4 yarn validate-config`. You can also enter the container, with `docker exec -it [container-id] /bin/ash`, and navigate around it with normal Linux commands.
 
-Dashy has several commands that can be used for various tasks, you can find a list of these either in the [Developing Docs](/docs/developing.md#project-commands), or by looking at the [`package.json`](https://github.com/Lissy93/dashy/blob/master/package.json#L5). These can be used by running `yarn [command-name]`.
+Dashy has several commands that can be used for various tasks, you can find a list of these either in the [Developing Docs](/docs/developing.md#project-commands), or by looking at the [`package.json`](https://github.com/Lissy93/dashy/blob/master/package.json#L7). These can be used by running `yarn [command-name]`.
 
 **[⬆️ Back to Top](#app-management)**
 
@@ -310,12 +310,13 @@ Once you've generated your SSL cert, you'll need to pass it to Dashy. This can b
 ```bash
 docker run -d \
   -p 8080:8080 \
+  -p 443:443 \
   -v ~/my-private-key.key:/etc/ssl/certs/dashy-priv.key:ro \
   -v ~/my-public-key.pem:/etc/ssl/certs/dashy-pub.pem:ro \
   lissy93/dashy:latest
 ```
 
-Dashy runs as uid 1000 inside the container, so both files need to be readable by that user (Certbot's private keys are root-only by default). If the key can't be read, Dashy will still start on HTTP but HTTPS silently won't, with an `EACCES` error in the logs.
+Dashy runs as uid 1000 inside the container, so both files need to be readable by that user (Certbot's private keys are root-only by default). If the key can't be read, Dashy will still start on HTTP but HTTPS silently won't, with an `EACCES` error in the logs. HTTP will still redirect to HTTPS though, unless you set `REDIRECT_HTTPS=false`.
 
 By default the SSL port is `443` within a Docker container, or `4001` if running on bare metal, but you can override this with the `SSL_PORT` environmental variable.
 
@@ -339,7 +340,7 @@ Dashy is designed to run on your local network, behind your firewall. If you onl
 
 If you do need to expose Dashy to the internet, you should put it behind a reverse proxy with its own authentication layer (e.g. Authelia, Authentik, Cloudflare Access, or your proxy's built-in auth). Don't rely solely on Dashy's built-in auth for internet-facing instances - it's a convenience feature for private networks, not a hardened perimeter control. See the [Authentication Docs](/docs/authentication.md) for setup options.
 
-When Dashy runs in server mode (the default Docker setup), it exposes several API endpoints for things like status checks, ping checks, config saving, system info, and a CORS proxy used by widgets. When authentication is enabled (via `ENABLE_HTTP_AUTH=true` or `BASIC_AUTH_USERNAME`/`BASIC_AUTH_PASSWORD` env vars), all of these endpoints require valid credentials. Without auth configured, they are open. That's fine for private networks, but not appropriate for public access.
+When Dashy runs in server mode (the default Docker setup), it exposes several API endpoints for things like status checks, ping checks, config saving, system info, and a CORS proxy used by widgets. When authentication is enabled (via OIDC, Keycloak, header auth, or the `ENABLE_HTTP_AUTH=true` or `BASIC_AUTH_USERNAME`/`BASIC_AUTH_PASSWORD` env vars), all of these endpoints require valid credentials. Without auth configured, they are open. That's fine for private networks, but not appropriate for public access.
 
 The CORS proxy (`/cors-proxy`) is worth calling out specifically: it forwards requests from the Dashy server to external URLs, so widgets can reach APIs that don't set CORS headers. On a private network this is harmless, but on an internet-exposed instance without auth, it could be abused as an open proxy. Always enable authentication if your instance is reachable from untrusted networks.
 
@@ -398,7 +399,7 @@ With Docker, you can define environmental variables under the `environment` sect
 | `SSL_PORT` | HTTPS port. Defaults to `443` in Docker |
 | `REDIRECT_HTTPS` | Set to `false` to stop HTTP redirecting to HTTPS when SSL is enabled |
 
-Anything starting with `VITE_` is a build-time variable, baked in when the app is compiled, so it has no effect on the published image. If you need one of those (e.g. `VITE_APP_ROUTING_MODE=hash`), you'll need to [build your own container](#building-your-own-container). The full list is in the [developing docs](/docs/developing.md#environmental-variables).
+Anything starting with `VITE_` is a build-time variable, baked in when the app is compiled, so it has no effect on the published image. If you need one of those (e.g. `VITE_APP_ROUTING_MODE=hash`), you'll need to [build your own container](#building-your-own-container). The full list is in the [developing docs](/docs/developing.md#environmental-variables). The exception is `VITE_APP_*` (or `DASHY_*`) placeholders used in proxied widget requests and status check headers, which the server fills in at runtime.
 
 **[⬆️ Back to Top](#app-management)**
 
@@ -408,7 +409,7 @@ Anything starting with `VITE_` is a build-time variable, baked in when the app i
 
 Any external requests made to a different origin (app/ service under a different domain) will be blocked if the correct headers are not specified. This is known as [Cross-Origin Resource Sharing](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS) (CORS) and is a security feature built into modern browsers.
 
-Note that widgets fetch data through Dashy's own server-side proxy (`useProxy: true`), which avoids CORS entirely. And embedding a service in an iframe (workspace view or modals) is controlled by that service's `X-Frame-Options` / `Content-Security-Policy: frame-ancestors` headers, not CORS.
+Note that widgets can fetch data through Dashy's own server-side proxy (with `useProxy: true`, or `appConfig.widgetsAlwaysUseProxy`), which avoids CORS entirely. And embedding a service in an iframe (workspace view or modals) is controlled by that service's `X-Frame-Options` / `Content-Security-Policy: frame-ancestors` headers, not CORS.
 
 If you see a CORS error in your console, this can be easily fixed by setting the correct headers. This is not a bug with Dashy, so please don't raise it as a bug!
 
@@ -433,9 +434,7 @@ These examples are using:
 > See [Caddy `header` docs](https://caddyserver.com/docs/caddyfile/directives/header) for more info.
 
 ```text
-headers / {
-  Access-Control-Allow-Origin *
-}
+header Access-Control-Allow-Origin *
 ```
 
 #### NGINX
@@ -481,7 +480,7 @@ Header always set Access-Control-Allow-Origin "*"
 
 #### Squid
 
-> See [Squid `request_header_access` docs](http://www2.gr.squid-cache.org/Doc/config/request_header_access/) for more info.
+> See [Squid `request_header_access` docs](http://www.squid-cache.org/Doc/config/request_header_access/) for more info.
 
 ```text
 request_header_access Authorization allow all
@@ -605,11 +604,11 @@ If you're running Dashy on your local network, behind a firewall, but need to te
 
 To get started, [Download](https://ngrok.com/download) and install Ngrok for your system, then just run `ngrok http [port]` (replace the port with the http port where Dashy is running, e.g. 8080). When [using https](https://ngrok.com/docs#http-local-https), specify the full local url/ ip including the protocol.
 
-Some Ngrok features require you to be authenticated, you can [create a free account](https://dashboard.ngrok.com/signup) and generate a token in [your dashboard](https://dashboard.ngrok.com/auth/your-authtoken), then run `ngrok authtoken [token]`.
+Some Ngrok features require you to be authenticated, you can [create a free account](https://dashboard.ngrok.com/signup) and generate a token in [your dashboard](https://dashboard.ngrok.com/get-started/your-authtoken), then run `ngrok config add-authtoken [token]`.
 
-It's recommended to use authentication for any publicly accessible service. Dashy has an [Auth](/docs/authentication.md) feature built in, but an even easier method it to use the [`-auth`](https://ngrok.com/docs#http-auth) switch. E.g. `ngrok http -auth="username:password123" 8080`
+It's recommended to use authentication for any publicly accessible service. Dashy has an [Auth](/docs/authentication.md) feature built in.
 
-By default, your web app is assigned a randomly generated ngrok domain, but you can also use your own custom domain. Under the [Domains Tab](https://dashboard.ngrok.com/endpoints/domains) of your Ngrok dashboard, add your domain, and follow the CNAME instructions. You can now use your domain, with the [`-hostname`](https://ngrok.com/docs#http-custom-domains) switch, e.g. `ngrok http -region=us -hostname=dashy.example.com 8080`. If you don't have your own domain name, you can instead use a custom sub-domain (e.g. `alicia-dashy.ngrok.io`), using the [`-subdomain`](https://ngrok.com/docs#custom-subdomain-names) switch.
+By default, your web app is assigned a randomly generated ngrok domain, but you can also use your own custom domain. Under the [Domains Tab](https://dashboard.ngrok.com/domains) of your Ngrok dashboard, add your domain, and follow the CNAME instructions. You can now use your domain, with the `--url` switch, e.g. `ngrok http 8080 --url https://dashy.example.com`. If you don't have your own domain name, you can instead use a custom sub-domain (e.g. `alicia-dashy.ngrok.app`), using the same switch.
 
 To integrate this into your docker-compose, take a look at the [gtriggiano/ngrok-tunnel](https://github.com/gtriggiano/ngrok-tunnel) container.
 
@@ -700,7 +699,13 @@ gh attestation verify dashy-<version>.tar.gz --repo lissy93/dashy
 
 If verification passes, the artifact was built by our GitHub Actions workflow, from the Dashy repo, and hasn't been tampered with since.
 
-To pull the SBOM and see exactly what's inside an image, use [cosign](https://github.com/sigstore/cosign): `cosign download sbom ghcr.io/lissy93/dashy:latest`
+To pull the SBOM and see exactly what's inside an image, run:
+
+```bash
+gh attestation verify oci://ghcr.io/lissy93/dashy:latest --repo lissy93/dashy \
+  --predicate-type https://spdx.dev/Document/v2.3 --format json \
+  --jq '.[0].verificationResult.statement.predicate'
+```
 
 **[⬆️ Back to Top](#app-management)**
 
@@ -740,7 +745,7 @@ For example, to run Dashy with max of 1GB ram, and max of 50% of 1 CP core:
 
 Running Docker commands with `sudo` gives the container more host-level access than it needs. You should run Docker as a non-root host user instead.
 
-If you're facing permission issues on Debian-based systems when running Docker commands without `sudo`, you may need to add your user to the Docker group. First create the group: `sudo groupadd docker`,  then add your (non-root) user: `sudo usermod −aG docker [my-username]`, finally `newgrp docker` to refresh.
+If you're facing permission issues on Debian-based systems when running Docker commands without `sudo`, you may need to add your user to the Docker group. First create the group: `sudo groupadd docker`,  then add your (non-root) user: `sudo usermod -aG docker [my-username]`, finally `newgrp docker` to refresh.
 
 ### Specify a User
 
@@ -760,7 +765,7 @@ services:
     ports: [ 4000:8080 ]
 ```
 
-And then to set the variable, and start the container, run: `CURRENT_UID=$(id -u):$(id -g) docker-compose up`
+And then to set the variable, and start the container, run: `CURRENT_UID=$(id -u):$(id -g) docker compose up`
 
 Whichever user the container runs as, it needs to own your mounted `user-data` directory for config saves from the UI to work. See [File Ownership and Permissions](#file-ownership-and-permissions) for details.
 
@@ -903,9 +908,9 @@ Note that if you choose not to use `server.js` to serve up the app, you will los
 
 Example Configs
 
-- [NGINX](#nginx)
-- [Apache](#apache)
-- [Caddy](#caddy)
+- [NGINX](#nginx-1)
+- [Apache](#apache-1)
+- [Caddy](#caddy-1)
 - [Firebase](#firebase-hosting)
 - [cPanel](#cpanel)
 
@@ -924,12 +929,12 @@ server {
 	server_name your-domain.com www.your-domain.com;
 
 	location / {
-		try_files $uri $uri/ =404;
+		try_files $uri $uri/ /index.html;
 	}
 }
 ```
 
-To use HTML5 history mode (the default - controlled via the `VITE_APP_ROUTING_MODE` build-time env var), replace the inside of the location block with: `try_files $uri $uri/ /index.html;`.
+The `/index.html` fallback is needed for HTML5 history mode (the default - controlled via the `VITE_APP_ROUTING_MODE` build-time env var).
 
 Then upload the build contents of Dashy's dist directory to that location.
 For example: `scp -r ./dist/* [username]@[server_ip]:/var/www/dashy/html`
@@ -1037,7 +1042,7 @@ Then, either use Dashy's default [`Dockerfile`](https://github.com/Lissy93/dashy
 
 To build and deploy locally, first build the app with: `docker build -t dashy .`, and then start the app with `docker run -p 8080:8080 --name my-dashboard dashy`.  Or modify the `docker-compose.yml` file, replacing `image: lissy93/dashy` with `build: .` and run `docker compose up`.
 
-Your container should now be running, and will appear in the list when you run `docker container ls –a`. If you'd like to enter the container, run `docker exec -it [container-id] /bin/ash`.
+Your container should now be running, and will appear in the list when you run `docker container ls -a`. If you'd like to enter the container, run `docker exec -it [container-id] /bin/ash`.
 
 You may wish to upload your image to a container registry for easier access. Note that if you choose to do this on a public registry, please name your container something other than just 'dashy', to avoid confusion with the official image.
 You can push your build image, by running: `docker push ghcr.io/OWNER/IMAGE_NAME:latest`. You will first need to authenticate, this can be done by running `echo $CR_PAT | docker login ghcr.io -u USERNAME --password-stdin`, where `CR_PAT` is an environmental variable containing a token generated from your GitHub account. For more info, see the [Container Registry Docs](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry).

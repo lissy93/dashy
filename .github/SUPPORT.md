@@ -2,7 +2,7 @@
 
 To report a potential vulnerability, follow the steps in **[Security](https://github.com/Lissy93/dashy/blob/master/.github/SECURITY.md#reporting-a-security-issue)**.
 
-For setup and usage guides, see **[dashy.to/docs](https://dashy.to/)** or the **[GitHub](https://github.com/Lissy93/dashy)** repo.
+For setup and usage guides, see **[dashy.to/docs](https://dashy.to/docs)** or the **[GitHub](https://github.com/Lissy93/dashy)** repo.
 
 To raise a bug, for something that's not working, **[Open a new Issue](https://github.com/Lissy93/dashy/issues/new/choose)**.
 

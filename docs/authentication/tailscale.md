@@ -2,7 +2,7 @@
 
 [Tailscale](https://tailscale.com/) is a popular way to put Dashy on a private network you can reach from your phone, laptop, or any other device you've added to your tailnet, without exposing it to the public internet. With Tailscale Serve in front, requests reaching Dashy already carry the user's identity in HTTP headers, which plugs straight into Dashy's header auth for auto-login.
 
-[Headscale](https://github.com/juanfont/headscale) is a self-hosted control plane that speaks the same protocol. Everything in this guide works with both. There's a short section near the end on what changes when you swap Tailscale's coordination server for your own Headscale instance.
+[Headscale](https://github.com/juanfont/headscale) is a self-hosted control plane that speaks the same protocol. Most of this guide works with both. There's a short section near the end on what changes when you swap Tailscale's coordination server for your own Headscale instance.
 
 ### Contents
 
@@ -39,10 +39,10 @@ The pieces:
 
 You need:
 
-- A Tailscale account (free plan covers 100 devices and 3 users)
+- A Tailscale account (free plan covers 6 users and unlimited devices)
 - An auth key, generated in the admin console
 - Docker
-- MagicDNS and HTTPS certificates both enabled in your tailnet settings (both on by default)
+- MagicDNS and HTTPS certificates both enabled in your tailnet settings (MagicDNS is on by default)
 
 ## Prepare Tailscale
 
@@ -84,7 +84,7 @@ services:
       - sys_module
 
   dashy:
-    image: lissy93/dashy:4.1.5
+    image: lissy93/dashy:latest
     restart: unless-stopped
     network_mode: service:tailscale
     environment:
@@ -203,7 +203,7 @@ You also need to enable Funnel under **Settings > Funnel** in the admin console 
 
 For a publicly-exposed Dashy via Funnel, you have two options:
 
-- Use Dashy's [built-in HTTP auth](https://github.com/lissy93/dashy/blob/4.1.5/docs/authentication.md#http-auth) (`ENABLE_HTTP_AUTH=true` with users in `conf.yml`) so the browser prompts for credentials
+- Use Dashy's [built-in HTTP auth](./built-in.md#server-enforced-via-confyml-users) (`ENABLE_HTTP_AUTH=true` with users in `conf.yml`) so visitors have to log in
 - Front Funnel with another auth layer, or just don't expose via Funnel and stick to Serve plus the Tailscale apps on the user's devices
 
 For a "Funnel only allows my tailnet users in, but they show up as authenticated" effect, use Serve, not Funnel. Funnel is for "I want anyone on the internet to reach this".
@@ -212,7 +212,7 @@ For a "Funnel only allows my tailnet users in, but they show up as authenticated
 
 [Headscale](https://github.com/juanfont/headscale) is a self-hosted reimplementation of Tailscale's coordination server, compatible with the official Tailscale clients. Run your own and you don't depend on Tailscale's cloud for control-plane traffic.
 
-For Dashy, everything in this guide applies unchanged. The only differences are:
+For Dashy, most of this guide applies unchanged. The differences are:
 
 - Point the `tailscaled` daemon at your Headscale server via the `TS_EXTRA_ARGS` env var:
   ```yaml
@@ -220,7 +220,7 @@ For Dashy, everything in this guide applies unchanged. The only differences are:
   ```
 - Generate auth keys on the Headscale server (`headscale preauthkeys create --user <user>`) instead of the Tailscale admin console
 - ACLs are defined in Headscale's policy file rather than the Tailscale admin UI
-- MagicDNS HTTPS certificates require Headscale ≥0.23. Older versions don't auto-provision certs, so you'd need to terminate TLS yourself with a reverse proxy. Funnel is also Headscale ≥0.23
+- MagicDNS HTTPS certificates aren't in Headscale yet (they're planned for 0.30), so you'd need to terminate TLS yourself with a reverse proxy. Funnel isn't supported either
 
 The `serve.json` shape, the Dashy header-auth config, and the identity headers (`Tailscale-User-Login` etc.) are identical. Headscale uses the same protocol, so the client behaves the same way.
 
@@ -261,7 +261,7 @@ Solution: The email in `Tailscale-User-Login` doesn't exactly match a `users[].u
 
 #### Funnel users see 401
 Problem: You enabled `AllowFunnel`, but visitors from outside the tailnet get 401.<br>
-Solution: Expected. Funnel traffic doesn't carry tailnet identity, so header auth has nothing to match. Either drop header auth and use built-in HTTP auth for Funnel-exposed Dashy, or only use Funnel for fully-public read access (no auth, guest mode).
+Solution: Expected. Funnel traffic doesn't carry tailnet identity, so header auth has nothing to match. Either drop header auth and use built-in HTTP auth for Funnel-exposed Dashy, or only use Funnel for fully-public read access (no auth). If you go fully public, set `preventWriteToDisk: true` so visitors can't save changes to your config.
 
 #### Tailscale container exits with "cannot allocate memory" or DEVICE_RESET
 Problem: Crash loop on a low-memory host.<br>
@@ -273,7 +273,7 @@ Solution: Confirm MagicDNS is on globally (admin console **DNS**) and on the cli
 
 #### Headscale setup, certs not issued automatically
 Problem: Using Headscale, the tailnet hostname works but HTTPS isn't auto-provisioned.<br>
-Solution: Headscale's auto-cert support requires version 0.23 or newer. Either upgrade Headscale, or run your own reverse proxy with HTTPS (Caddy, Traefik) in front of the Tailscale daemon and route to it as you would any other internal service.
+Solution: Headscale's auto-cert support is planned for version 0.30, which isn't out yet. Until then, run your own reverse proxy with HTTPS (Caddy, Traefik) in front of the Tailscale daemon and route to it as you would any other internal service.
 
 #### Config change to auth.headerAuth not picked up
 Problem: Updated `userHeader`, `proxyWhitelist`, or `users` in `conf.yml`, but Dashy still uses the old values.<br>
@@ -291,7 +291,7 @@ Solution: The server reads the auth config only at boot. Restart the Dashy conta
 - `Tailscale-User-Name` - the display name
 - `Tailscale-User-Profile-Pic` - a URL to their avatar
 
-Dashy's [header auth middleware](https://github.com/lissy93/dashy/blob/4.1.5/services/app.js) checks `req.socket.remoteAddress` against `proxyWhitelist` (which is `127.0.0.1` because of the shared namespace), reads `Tailscale-User-Login`, and sets `req.auth = { user: <email> }` if that email is in `users[]`. The SPA's `HeaderAuth.js` then fetches `/get-user`, matches the email to `users[]`, and sets the session cookie. Same code path as the Cloudflare Tunnel guide, just a different proxy and a different header name.
+Dashy's [header auth middleware](https://github.com/lissy93/dashy/blob/master/services/app.js) checks `req.socket.remoteAddress` against `proxyWhitelist` (which is `127.0.0.1` because of the shared namespace), reads `Tailscale-User-Login`, and sets `req.auth = { user: <email> }` if that email is in `users[]`. The SPA's `HeaderAuth.js` then fetches `/get-user`, matches the email to `users[]`, and sets the session cookie. Same code path as the Cloudflare Tunnel guide, just a different proxy and a different header name.
 
 Identity flows from the user's tailnet membership all the way to Dashy's role-based UI without the user ever entering a password.
 

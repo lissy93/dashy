@@ -2,10 +2,10 @@
 
 Dashy supports using [Zitadel](https://zitadel.com/) as its OIDC provider.
 
-[Zitadel](https://zitadel.com/) is an [open source](https://github.com/zitadel/zitadel) identity and access platform written in Go and backed by Postgres or CockroachDB. It speaks OIDC, OAuth 2.0, and SAML, supports MFA, social login, and per-project role management. The free self-hosted edition is fully featured; there's also a managed cloud option.
+[Zitadel](https://zitadel.com/) is an [open source](https://github.com/zitadel/zitadel) identity and access platform written in Go and backed by Postgres. It speaks OIDC, OAuth 2.0, and SAML, supports MFA, social login, and per-project role management. The free self-hosted edition is fully featured; there's also a managed cloud option.
 
 > [!IMPORTANT]
-> This guide targets Zitadel **v3.4.x**. Zitadel v4 removed the embedded-JS Actions API used to translate Zitadel's role claim format into a `groups` claim Dashy understands. The same flow on v4 needs a sidecar webhook target; see the v4 note in the Action step.
+> This guide targets Zitadel **v3.4.x**. It uses the embedded-JS Actions API to translate Zitadel's role claim format into a `groups` claim Dashy understands. That still works on v4, but Actions v2 is replacing it; see the v4 note in the Action step.
 
 ### Contents
 
@@ -28,7 +28,7 @@ Dashy supports using [Zitadel](https://zitadel.com/) as its OIDC provider.
 
 ## 1. Deploy Zitadel
 
-Zitadel needs a Postgres backend. The compose below brings up both, with the admin user pre-created via env, and a machine user PAT written to disk for programmatic setup.
+Zitadel needs a Postgres backend. The compose below brings up both, with the admin user pre-created via env.
 
 <details>
     <summary>Example <code>docker-compose.yml</code></summary>
@@ -104,7 +104,7 @@ Bring it up:
 docker compose up -d
 ```
 
-First boot runs the database migrations and creates the org, admin user, and a machine user. Once Zitadel is healthy (`curl -sf http://localhost:8080/debug/ready`), open `http://zitadel.lvh.me:8080/ui/console` and sign in as `zitadel-admin` with the bootstrap password.
+First boot runs the database migrations and creates the org and admin user. Once Zitadel is healthy (`curl -sf http://localhost:8080/debug/ready`), open `http://zitadel.lvh.me:8080/ui/console` and sign in as `zitadel-admin` with the bootstrap password.
 
 ---
 
@@ -197,7 +197,7 @@ Now bind it to the token flow:
 4. Click **Save**
 
 > [!NOTE]
-> On Zitadel v4 the embedded-JS Actions feature is gone. The same translation needs an Actions v2 target (a small HTTP webhook your Zitadel instance can call). The shape of the script is roughly the same; only the deployment changes. See the [Zitadel v4 Actions docs](https://zitadel.com/docs/concepts/features/actions_v2) for the webhook flow.
+> On Zitadel v4 the embedded-JS Actions still work, but they're being replaced by Actions v2. There, the same translation needs a target (a small HTTP webhook your Zitadel instance can call). The shape of the script is roughly the same; only the deployment changes. See the [Zitadel v4 Actions docs](https://zitadel.com/docs/concepts/features/actions_v2) for the webhook flow.
 
 ### Create test users
 
@@ -232,7 +232,7 @@ appConfig:
 ```
 
 Where:
-- `disableConfigurationForNonAdmin` - Prevent read/write config access to non-admin users
+- `disableConfigurationForNonAdmin` - Hide the config editor from non-admins
 - `auth.enableOidc` - Set the auth mode to OIDC
 - `clientId` - The Client ID from Zitadel. **Wrap it in quotes**: Zitadel client IDs are 19-digit numeric strings, which YAML parses as a JS number and loses precision on
 - `endpoint` - The Zitadel base URL, which is also its issuer. Dashy appends `/.well-known/openid-configuration` itself
@@ -244,7 +244,7 @@ Restart Dashy for these changes to take effect.
 If Zitadel runs on a different host or behind a reverse proxy, make sure `endpoint` is reachable from inside the Dashy container, and that the issuer Zitadel advertises matches `endpoint` exactly.
 
 Everything should now be fully configured and working 🎉
-When you load Dashy, you'll be redirected to Zitadel's login page. After signing in, you'll land back on Dashy's homepage with full access, and all of Dashy's client, server and asset endpoints will be locked behind authentication.
+When you load Dashy, you'll be redirected to Zitadel's login page. After signing in, you'll land back on Dashy's homepage with full access, and your config and Dashy's API endpoints will be locked behind authentication.
 
 ---
 
@@ -301,7 +301,7 @@ Solution: Zitadel Client IDs are long numeric strings. Without quotes around the
 
 #### Logged in but config saves return 403
 Problem: User authenticates fine, but saving the dashboard returns 403.<br>
-Solution: The `groups` claim isn't in the id_token. Paste the token (from localStorage, key `ID_TOKEN`) into [jwt.io](https://jwt.io). If `groups` is missing, the Action either isn't bound to the right triggers, or the user has no project role grants. Check **Actions > Flows > Complement Token** has `addGroupsClaim` on both Pre Userinfo Creation and Pre Access Token Creation, and that the user has been granted the `admins` role under their **Authorizations** tab.
+Solution: The `groups` claim isn't in the id_token. Paste the token (from localStorage, key `idToken`) into [jwt.io](https://jwt.io). If `groups` is missing, the Action either isn't bound to the right triggers, or the user has no project role grants. Check **Actions > Flows > Complement Token** has `addGroupsClaim` on both Pre Userinfo Creation and Pre Access Token Creation, and that the user has been granted the `admins` role under their **Authorizations** tab.
 
 #### Development Mode disabled with http redirect URIs
 Problem: Zitadel returns `invalid_redirect_uri` for `http://localhost:4000` on the authorize step.<br>
@@ -318,10 +318,6 @@ Solution: This usually means **Development Mode** is off on the OIDC application
 #### Action script never fires
 Problem: The Action exists but no `groups` claim appears in the token.<br>
 Solution: The Action needs to be bound to a flow. Open **Actions > Flows > Complement Token** and confirm `addGroupsClaim` is in both **Pre Userinfo Creation** and **Pre Access Token Creation**. Also check the Action is in **State: Active** (not deactivated).
-
-#### Action exists but tokens have no groups, on Zitadel v4
-Problem: v1 Actions were deprecated in Zitadel v4 and no longer fire.<br>
-Solution: Either pin to Zitadel v3.4.x (last release line with v1 Actions), or migrate to [Actions v2](https://zitadel.com/docs/concepts/features/actions_v2) which uses HTTP webhook targets. Actions v2 needs an extra service to host the script, so it's a heavier setup.
 
 #### Zitadel UI loads but login fails with "instance not found"
 Problem: Visiting Zitadel via an unconfigured hostname returns "Instance not found" or similar.<br>
@@ -345,7 +341,7 @@ Solution: The server reads the auth config only at boot. Restart the Dashy conta
 
 #### Postgres fails to start
 Problem: Zitadel never reaches ready, Postgres container exits or healthcheck fails.<br>
-Solution: Often a stale `data/postgres` directory left over from a previous version. Either run `docker compose down -v` to drop the volume, or `rm -rf data/postgres` and start over. Also confirm the host port 5432 isn't already taken by another Postgres.
+Solution: Often a stale `data/postgres` directory left over from a previous version. Run `docker compose down`, then `rm -rf data/postgres` and start over. Also confirm the host port 5432 isn't already taken by another Postgres.
 
 ---
 
@@ -357,27 +353,27 @@ The same OIDC pipeline backs Zitadel, Authelia, Authentik, Keycloak, and any oth
 
 ### Client side
 
-Boot starts in [`src/main.js`](https://github.com/lissy93/dashy/blob/4.1.5/src/main.js). After the initial `/conf.yml` fetch parses the auth block, `isOidcEnabled()` decides whether to lazily import [`oidc-client-ts`](https://github.com/authts/oidc-client-ts) and call `initOidcAuth()`.
+Boot starts in [`src/main.js`](https://github.com/lissy93/dashy/blob/master/src/main.js). After the initial `/conf.yml` fetch parses the auth block, `isOidcEnabled()` decides whether to lazily import [`oidc-client-ts`](https://github.com/authts/oidc-client-ts) and call `initOidcAuth()`.
 
-[`src/utils/auth/OidcAuth.js`](https://github.com/lissy93/dashy/blob/4.1.5/src/utils/auth/OidcAuth.js) wraps `oidc-client-ts`. On load it inspects the URL: if it sees a `?code=` callback it runs `userManager.signinCallback()` to exchange the code (and PKCE verifier) for tokens, persists the user info, and hard-redirects to `/`. Otherwise it calls `userManager.getUser()`; if there's no usable session it falls through to `userManager.signinRedirect()` to send the browser to Zitadel. A short-lived `sessionStorage` guard prevents the redirect loop that would otherwise occur if the IdP returns without a usable user.
+[`src/utils/auth/OidcAuth.js`](https://github.com/lissy93/dashy/blob/master/src/utils/auth/OidcAuth.js) wraps `oidc-client-ts`. On load it inspects the URL: if it sees a `?code=` callback it runs `userManager.signinCallback()` to exchange the code (and PKCE verifier) for tokens, persists the user info, and hard-redirects back to the page you opened. Otherwise it calls `userManager.getUser()`; if there's no usable session it falls through to `userManager.signinRedirect()` to send the browser to Zitadel. A short-lived `sessionStorage` guard prevents the redirect loop that would otherwise occur if the IdP returns without a usable user.
 
-`persistUserInfo()` writes the raw `id_token`, the user's `groups` and `roles`, a derived `isAdmin` flag, and a username (falling back through `preferred_username`, `email`, and `sub`) to localStorage. The keys (`ID_TOKEN`, `KEYCLOAK_INFO`, `USERNAME`, `ISADMIN`) live in [`src/utils/config/defaults.js`](https://github.com/lissy93/dashy/blob/4.1.5/src/utils/config/defaults.js); the `KEYCLOAK_INFO` name is historical and reused for all OIDC providers, including Zitadel.
+`persistUserInfo()` writes the raw `id_token`, the user's `groups` and `roles`, a derived `isAdmin` flag, and a username (falling back through `preferred_username`, `email`, and `sub`) to localStorage. The keys (`idToken`, `keycloakInfo`, `username`, `isAdmin`) live in [`src/utils/config/defaults.js`](https://github.com/lissy93/dashy/blob/master/src/utils/config/defaults.js); the `keycloakInfo` name is historical and reused for all OIDC providers, including Zitadel.
 
-[`src/utils/auth/getApiAuthHeader.js`](https://github.com/lissy93/dashy/blob/4.1.5/src/utils/auth/getApiAuthHeader.js) builds the Authorization header for every internal API call. It does a client-side `exp` check and returns `null` for missing or expired tokens, so the next request triggers a fresh login rather than a 401.
+[`src/utils/auth/getApiAuthHeader.js`](https://github.com/lissy93/dashy/blob/master/src/utils/auth/getApiAuthHeader.js) builds the Authorization header for every internal API call. It does a client-side `exp` check and returns `null` for missing or expired tokens, so the request is sent without one. If that gets a 401, Dashy then tries to renew the session.
 
-[`src/utils/IsVisibleToUser.js`](https://github.com/lissy93/dashy/blob/4.1.5/src/utils/IsVisibleToUser.js) reads `KEYCLOAK_INFO` when evaluating `show`/`hideForGroups` and `show`/`hideForRoles` rules.
+[`src/utils/IsVisibleToUser.js`](https://github.com/lissy93/dashy/blob/master/src/utils/IsVisibleToUser.js) reads `keycloakInfo` when evaluating `show`/`hideForGroups` and `show`/`hideForRoles` rules.
 
 ### Server side
 
-[`services/auth-oidc.js`](https://github.com/lissy93/dashy/blob/4.1.5/services/auth-oidc.js) contains the entire server-side auth surface, in five small pieces:
+[`services/utils/auth-oidc.js`](https://github.com/lissy93/dashy/blob/master/services/utils/auth-oidc.js) contains the entire server-side auth surface, in five small pieces:
 
 - `loadOidcSettings()` reads `auth.oidc` (or `auth.keycloak`) at boot and returns a normalised `{ issuer, clientId, adminGroup, adminRole }`. For generic OIDC providers the `issuer` is whatever you set as `endpoint` in `conf.yml`, verbatim
-- `createOidcMiddleware()` returns a Connect middleware. Permissive on no-token requests so the SPA can bootstrap; otherwise it verifies the Bearer token against the issuer's JWKS using [`jose`](https://github.com/panva/jose). Checks cover signature, issuer (against the canonical value from the discovery doc), audience (must equal `clientId`), and expiry, with a 30-second clock-skew tolerance. Sets `req.auth = { user, isAdmin, claims }` on success, `401` on failure
+- `createOidcMiddleware()` returns a Connect middleware. Permissive on no-token requests so the SPA can bootstrap; otherwise it verifies the Bearer token against the issuer's JWKS using [`jose`](https://github.com/panva/jose). Checks cover signature, issuer (against the canonical value from the discovery doc), audience (must equal `clientId`), and expiry, with a 30-second clock-skew tolerance. Sets `req.auth = { user, isAdmin, claims }` on success, `401` on failure (except for YAML files, where it carries on as signed out)
 - `getIssuerContext()` lazily fetches `.well-known/openid-configuration` on first use and wraps `jwks_uri` in `createRemoteJWKSet`, which handles JWKS caching and on-demand key rotation. The result is memoised per-issuer for the life of the process
 - `deriveIsAdmin()` checks the token's `groups` claim against `adminGroup`, and the top-level `roles` claim against `adminRole` (for Keycloak it also folds in the nested `realm_access.roles` / `resource_access.<clientId>.roles` arrays). Zitadel emits roles in a different format, which is why the Action maps them into a flat `groups` array for Dashy
-- `maybeBootstrapConfig()` is the stripped-response helper. When auth is configured, guest access is off, and an unauthenticated request hits the root `/conf.yml`, it returns a minimal copy with only `appConfig.auth`, `appConfig.enableServiceWorker`, and a `pageInfo.title` of `Login | <your title>`. Sections, items, hostnames and any other secrets never leave the server
+- `maybeBootstrapConfig()` is the stripped-response helper. When auth is configured, guest access is off, and an unauthenticated request hits the root `/conf.yml`, it returns a minimal copy with only `appConfig.auth`, `appConfig.enableServiceWorker`, `appConfig.enableAuthProxyCompat`, a `_bootstrap` marker, and a `pageInfo.title` of `Login | <your title>`. Sections, items, hostnames and any other secrets never leave the server
 
-[`services/app.js`](https://github.com/lissy93/dashy/blob/4.1.5/services/app.js) wires it all together. The middleware mounts as `protectConfig` in front of every YAML route and config-mutating route. The `/*.yml` handler sets `Cache-Control: private, no-store` and `Vary: Authorization` whenever auth is configured (so intermediate caches can never mix auth states), then calls `maybeBootstrapConfig`; a stripped result is sent as-is, otherwise `res.sendFile` serves the full file. `POST /config-manager/save` is additionally guarded by `requireAdmin`, which returns `401` if `req.auth` is unset and `403` if `req.auth.isAdmin` is false.
+[`services/app.js`](https://github.com/lissy93/dashy/blob/master/services/app.js) wires it all together. The middleware mounts as `protectConfig` in front of every config-mutating route. YAML files are served by [`services/endpoints/serve-config.js`](https://github.com/lissy93/dashy/blob/master/services/endpoints/serve-config.js), which sets `Cache-Control: private, no-store` and `Vary: Authorization` whenever auth is configured (so intermediate caches can never mix auth states), then calls `maybeBootstrapConfig`; a stripped result is sent as-is, otherwise `res.sendFile` serves the full file. `POST /config-manager/save` is additionally guarded by `requireAdmin`, which returns `401` if `req.auth` is unset and `403` if `req.auth.isAdmin` is false.
 
 ### Visual Overview
 
@@ -440,7 +436,7 @@ flowchart TD
     Bearer -- No --> NoAuth[req.auth unset<br/>pass through]:::neutral
     Bearer -- Yes --> Verify[/Verify JWT against cached JWKS:<br/>signature · issuer · audience · expiry/]
     Verify --> Valid{Valid?}
-    Valid -- No --> R401Bad[/401 Unauthorized/]:::err
+    Valid -- No --> R401Bad[/401 Unauthorized,<br/>or stripped conf for conf.yml/]:::err
     Valid -- Yes --> SetAuth[req.auth = user + isAdmin<br/>derived from claims]:::ok
 
     NoAuth --> Route{Endpoint}

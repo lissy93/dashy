@@ -42,7 +42,7 @@ On DSM 7.2 and later, Docker is provided by the **Container Manager** package:
 3. In Container Manager, open **Registry**, search for `lissy93/dashy`, and download the `latest` tag.
 4. Under **Container** > **Create**, pick the image, enable auto-restart, map a host port (e.g. `4000`) to container port `8080`, and mount your `docker/dashy` folder to `/app/user-data`.
 
-Alternatively, use Container Manager's **Project** feature with the [docker-compose.yml](https://github.com/Lissy93/dashy/blob/master/docker-compose.yml) above, or run it over SSH:
+Alternatively, use Container Manager's **Project** feature with our [docker-compose.yml](https://github.com/Lissy93/dashy/blob/master/docker-compose.yml) (uncomment `volumes` to mount your folder), or run it over SSH:
 
 ```bash
 docker run -d \

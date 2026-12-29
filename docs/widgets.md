@@ -41,6 +41,7 @@ Dashy has support for displaying dynamic content in the form of widgets. There a
   - [Hackernews Trending](#hackernews-trending)
   - [Mvg Departure](#mvg-departure)
   - [Mvg Connection](#mvg-connection)
+  - [Custom List](#custom-list)
   - [Custom search](#custom-search)
   - [Rescuetime overview](#rescuetime-overview)
   - [Minecraft Server](#minecraft-server)
@@ -78,15 +79,19 @@ Dashy has support for displaying dynamic content in the form of widgets. There a
   - [Uptime Kuma](#uptime-kuma)
   - [Tactical RMM](#tactical-rmm)
 - **[System Resource Monitoring](#system-resource-monitoring)**
+  - [Glances](#glances)
   - [CPU Usage Current](#current-cpu-usage)
+  - [CPU Speedometer](#current-cpu-usage-speedometer)
   - [CPU Usage Per Core](#cpu-usage-per-core)
   - [CPU Usage History](#cpu-usage-history)
   - [Memory Usage Current](#current-memory-usage)
+  - [Memory Speedometer](#current-memory-usage-speedometer)
   - [Memory Usage History](#memory-usage-history)
   - [Disk Space](#disk-space)
   - [Disk IO](#disk-io)
   - [System Load](#system-load)
   - [System Load History](#system-load-history)
+  - [Uptime](#uptime)
   - [Network Interfaces](#network-interfaces)
   - [Network Traffic](#network-traffic)
   - [Resource Usage Alerts](#resource-usage-alerts)
@@ -116,6 +121,7 @@ Dashy has support for displaying dynamic content in the form of widgets. There a
   - [Building a Widget](#build-your-own-widget)
   - [Requesting a Widget](#requesting-a-widget)
   - [Troubleshooting](#troubleshooting-widget-errors)
+  - [Raising an Issue](#raising-an-issue)
 
 ## General Widgets
 
@@ -130,7 +136,7 @@ A simple, live-updating time and date widget with time-zone support. All fields 
 **Field** | **Type** | **Required** | **Description**
 --- | --- | --- | ---
 **`timeZone`** | `string` |  _Optional_ | The time zone to display date and time in.<br> Specified as Region/City, for example: `Australia/Melbourne`. See the [Time Zone DB](https://timezonedb.com/time-zones) for a full list of supported TZs. Defaults to the browser / device's local time
-**`format`** | `string` | _Optional_ | A country code for displaying the date and time in local format.<br>Specified as `[ISO-3166]-[ISO-639]`, for example: `en-AU`. See [here](https://www.fincher.org/Utilities/CountryLanguageList.shtml) for a full list of locales. Defaults to the browser / device's region
+**`format`** | `string` | _Optional_ | A country code for displaying the date and time in local format.<br>Specified as `[ISO-639]-[ISO-3166]`, for example: `en-AU`. See [here](https://www.fincher.org/Utilities/CountryLanguageList.shtml) for a full list of locales. Defaults to the browser / device's region
 **`customCityName`** | `string` |  _Optional_ | By default the city from the time-zone is shown, but setting this value will override that text
 **`hideDate`** | `boolean` |  _Optional_ | If set to `true`, the date and city will not be shown. Defaults to `false`
 **`hideSeconds`** | `boolean` |  _Optional_ | If set to `true`, seconds will not be shown. Defaults to `false`
@@ -163,7 +169,7 @@ A simple, live-updating local weather component, showing temperature, conditions
 **Field** | **Type** | **Required** | **Description**
 --- | --- | --- | ---
 **`apiKey`** | `string` |  Required | Your OpenWeatherMap API key. You can get one for free at [openweathermap.org](https://openweathermap.org/)
-**`city`** | `string` | Required | A city name to use for fetching weather. This can also be a state code or country code, following the ISO-3166 format
+**`city`** | `string` | _Optional_ | A city name to use for fetching weather. Required unless `cityId` or `lat` + `lon` are set. This can also be a state code or country code, following the ISO-3166 format
 **`cityId`** | `number` |  _Optional_ | An OpenWeatherMap numeric city ID, used to disambiguate cities that share a name. You can find the ID in the URL of the city's page on [openweathermap.org](https://openweathermap.org/) (e.g. `2643743` for London, GB). If provided, this will override the `city` option
 **`units`** | `string` |  _Optional_ | The units to use for displaying data, can be either `metric` or `imperial`. Defaults to `metric`
 **`hideDetails`** | `boolean` |  _Optional_ | If set to `true`, the additional details (wind, humidity, pressure, etc) will not be shown. Defaults to `false`
@@ -201,13 +207,12 @@ Displays the weather (temperature and conditions) for the next few days for a gi
 **Field** | **Type** | **Required** | **Description**
 --- | --- | --- | ---
 **`apiKey`** | `string` |  Required | Your OpenWeatherMap API key. You can get one for free at [openweathermap.org](https://openweathermap.org/)
-**`city`** | `string` | Required | A city name to use for fetching weather. This can also be a state code or country code, following the ISO-3166 format
+**`city`** | `string` | _Optional_ | A city name to use for fetching weather. Required unless `cityId` or `lat` + `lon` are set. This can also be a state code or country code, following the ISO-3166 format
 **`cityId`** | `number` |  _Optional_ | An OpenWeatherMap numeric city ID, used to disambiguate cities that share a name. You can find the ID in the URL of the city's page on [openweathermap.org](https://openweathermap.org/) (e.g. `2643743` for London, GB). If provided, this will override the `city` option
 **`lat`** | `number` |  _Optional_ | Latitude for a specific location. If provided alongside `lon`, this will override the `city` and `cityId` options
 **`lon`** | `number` |  _Optional_ | Longitude for a specific location. If provided alongside `lat`, this will override the `city` and `cityId` options
 **`numDays`** | `number` |  _Optional_ | The number of days to display of forecast info to display. Defaults to `6`, and the free API covers about 5 days ahead
 **`units`** | `string` |  _Optional_ | The units to use for displaying data, can be either `metric` or `imperial`. Defaults to `metric`
-**`hideDetails`** | `boolean` |  _Optional_ | If set to `true`, the additional details (wind, humidity, pressure, etc) will not be shown. Defaults to `false`
 
 #### Example
 
@@ -242,7 +247,7 @@ Display news and updates from any RSS-enabled service.
 **`rssUrl`** | `string` |  Required | The URL location of your RSS feed
 **`apiKey`** | `string` |  _Optional_ | An API key for [rss2json](https://rss2json.com/). It's free, and will allow you to make 10,000 requests per day, you can sign up [here](https://rss2json.com/sign-up)
 **`limit`** | `number` |  _Optional_ | The number of posts to return. If you haven't specified an API key, this will be limited to 10
-**`orderBy`** | `string` |  _Optional_ | How results should be sorted. Can be either `pubDate`, `author` or `title`. Defaults to `pubDate`
+**`orderBy`** | `string` |  _Optional_ | How results should be sorted. Can be either `pubDate`, `author` or `title`. Defaults to `pubDate`. Requires an `apiKey`
 **`orderDirection`** | `string` |  _Optional_ | Order direction of feed items to return. Can be either `asc` or `desc`. Defaults to `desc`
 **`parseLocally`** | `boolean`     |  _Optional_ | If true parse the rss feed locally instead of using the rss2json API.
 
@@ -306,7 +311,7 @@ Combining calendars, and colour-coding them:
         color: '#5cabca'
       - url: webcal://p12-calendars.icloud.com/published/2/xxxx
         name: Family
-        color: '#e8j54a'
+        color: '#e8554a'
 ```
 
 #### Getting your feed URL
@@ -345,7 +350,7 @@ The proxy substitutes the real value server-side, so the URL stays out of your c
 
 Displays an image.
 
-This may be useful if you have a service (such as Grafana - [see example](https://mattionline.de/grafana-api-export-graph-as-png/)), which periodically exports charts or other data as an image.
+This may be useful if you have a service (such as Grafana), which periodically exports charts or other data as an image.
 
 You can also store images within Dashy's public directory (using a Docker volume), and reference them directly. E.g. `-v ./path/to/my-homelab-logo.png:/app/public/logo.png`, then in the widget `imagePath: /logo.png`.
 
@@ -353,7 +358,7 @@ Similarly, any web service that serves up widgets as image can be used. E.g. you
 
 If you'd like to embed a live screenshot, of all or just part of a website, then this can be done using [API Flash](https://apiflash.com/).
 
-Or what about showing a photo of the day? Try `https://source.unsplash.com/random/400x300` or `https://picsum.photos/400/300`
+Or what about showing a photo of the day? Try `https://picsum.photos/400/300`
 
 <p align="center"><img width="300" src="https://pixelflare.cc/alicia/dashy/image" /></p>
 
@@ -523,10 +528,10 @@ Keep track of price changes of your favorite crypto assets. Data is fetched from
 
 **Field** | **Type** | **Required** | **Description**
 --- | --- | --- | ---
-**`assets`** | `string` |  _Optional_ | An array of cryptocurrencies, coins and tokens. See [list of supported assets](https://api.coingecko.com/api/v3/asset_platforms). If none are specified, then the top coins by `sortBy` (defaults to market cap) will be returned
+**`assets`** | `array` |  _Optional_ | An array of cryptocurrencies, coins and tokens. See [list of supported assets](https://api.coingecko.com/api/v3/coins/list). If none are specified, then the top coins by `sortBy` (defaults to market cap) will be returned
 **`currency`** | `string` | _Optional_ | The fiat currency to display price in, expressed as an ISO-4217 alpha code (see [list of currencies](https://www.iban.com/currency-codes)). Defaults to `USD`
 **`sortBy`** | `string` |  _Optional_ | The method of sorting results. Can be `marketCap`, `volume` or `alphabetical`. Defaults to `marketCap`.
-**`limit`** | `number` |  _Optional_ | Number of results to return, useful when no assets are specified. Defaults to either `all` or `100`
+**`limit`** | `number` |  _Optional_ | Number of results to return, useful when no assets are specified. Defaults to `100`
 
 #### Example
 
@@ -571,7 +576,7 @@ Shows recent price history for a given crypto asset, using price data fetched fr
 
 **Field** | **Type** | **Required** | **Description**
 --- | --- | --- | ---
-**`asset`** | `string` |  Required | Name of a crypto asset, coin or token to fetch price data for, see [list of supported assets](https://api.coingecko.com/api/v3/asset_platforms)
+**`asset`** | `string` |  Required | Name of a crypto asset, coin or token to fetch price data for, see [list of supported assets](https://api.coingecko.com/api/v3/coins/list)
 **`currency`** | `string` | _Optional_ | The fiat currency to display results in, expressed as an ISO-4217 alpha code (see [list of currencies](https://www.iban.com/currency-codes)). Defaults to `USD`
 **`numDays`** | `number` |  _Optional_ | The number of days of price history to render. Defaults to `7`, min: `1`, max: `30` days
 **`chartColor`** | `string` | _Optional_ | Color of the chart value. Defaults to `--widget-text-color` which inherits dashboard primary color
@@ -625,7 +630,7 @@ Keep track of your crypto balances and see recent transactions. Data is fetched 
 - **CORS**: 🟢 Enabled
 - **Auth**: 🟢 Not Required
 - **Price**: 🟢 Free
-- **Privacy**: _See [BlockCypher Privacy Policy](https://www.blockcypher.com/privacy.html)_
+- **Privacy**: _See [BlockCypher](https://www.blockcypher.com/)_
 
 ---
 
@@ -641,7 +646,7 @@ Display your coding summary. [Code::Stats](https://codestats.net/) is a free and
 --- | --- | --- | ---
 **`username`** | `string` |  Required | Your CodeStats username
 **`hostname`** | `string` |  _Optional_ | If your self-hosting CodeStats, then supply the host name. By default it will use the public hosted instance
-**`monthsToShow`** | `number` |  _Optional_ | Specify the number of months to render in the historical data chart. Defaults to `6`
+**`monthsToShow`** | `number` |  _Optional_ | Specify the number of months to render in the historical data chart. Defaults to `5`
 **`hideMeta`** | `boolean` |  _Optional_ | Optionally hide the meta section (username, level, all-time and recent XP)
 **`hideHistory`** | `boolean` |  _Optional_ | Optionally hide the historical calendar heat map
 **`hideLanguages`** | `boolean` |  _Optional_ | Optionally hide the programming languages pie chart
@@ -738,7 +743,7 @@ This widget display email addresses / aliases from addy.io. Click an email addre
 
 ### Vulnerability Feed
 
-Keep track of recent security advisories and vulnerabilities, with optional filtering by score, exploits, vendor and product. Using data from [NIST Vulnerability API](https://nvd.nist.gov/developers/vulnerabilities). All fields are optional.
+Keep track of recent security advisories and vulnerabilities, with optional filtering by severity, tag and keyword. Using data from [NIST Vulnerability API](https://nvd.nist.gov/developers/vulnerabilities). All fields are optional.
 
 <p align="center"><img width="400" src="https://pixelflare.cc/alicia/dashy/cve" /></p>
 
@@ -748,10 +753,11 @@ Keep track of recent security advisories and vulnerabilities, with optional filt
 --- | --- | --- | ---
 **`cveTag`** | `string` |  _Optional_ | This parameter returns only the CVE records that include the provided cveTag. Options are **disputed**, **unsupported-when-assigned** or **exclusively-hosted-service**
 **`limit`** | `number` |  _Optional_ | The number of results to fetch. Can be between `5` and `30`, defaults to `5`
-**`cvssV2Severity`** | `string` |  _Optional_ | This parameter returns only the CVEs that match the provided CVSSv2 qualitative severity rating. Options are **LOW**, **MEDIUM**, **HIGH** or **CRITICAL**
+**`cvssV2Severity`** | `string` |  _Optional_ | This parameter returns only the CVEs that match the provided CVSSv2 qualitative severity rating. Options are **LOW**, **MEDIUM** or **HIGH**
 **`cvssV3Severity`** | `string` |  _Optional_ | This parameter returns only the CVEs that match the provided CVSSv3 qualitative severity rating. Options are **LOW**, **MEDIUM**, **HIGH** or **CRITICAL**
 **`cvssV4Severity`** | `string` |  _Optional_ | This parameter returns only the CVEs that match the provided CVSSv4 qualitative severity rating. Options are **LOW**, **MEDIUM**, **HIGH** or **CRITICAL**
 **`keywordSearch`** | `string` |  _Optional_ | This parameter returns only the CVEs where a word or phrase is found in the current description
+**`sourceIdentifier`** | `string` |  _Optional_ | This parameter returns only the CVEs from a given source, e.g. `cve@mitre.org`
 **`apiKey`** | `string` |  _Optional_ | Without a key you're limited to 5 requests every 30 seconds. You can get a free API key from [here](https://nvd.nist.gov/developers/request-an-api-key)
 
 #### Example
@@ -766,7 +772,7 @@ or
 - type: cve-vulnerabilities
   options:
     cveTag: disputed
-    cvssV2Severity: CRITICAL
+    cvssV2Severity: HIGH
     limit: 30
 ```
 
@@ -776,7 +782,7 @@ or
 - **Auth**: 🟢 Not Required (free apiKey recommended for multiple widgets)
 - **Price**: 🟢 Free
 - **Host**: Managed
-- **Privacy**: _See [CVE Details Privacy Policy](https://www.cvedetails.com/privacy.php)_
+- **Privacy**: _See [NIST Privacy Policy](https://www.nist.gov/privacy-policy)_
 
 ---
 
@@ -790,7 +796,7 @@ Display current FX rates in your native currency. Hover over a row to view more 
 
 **Field** | **Type** | **Required** | **Description**
 --- | --- | --- | ---
-**`inputCurrency`** | `string` | Required | The base currency to show results in. Specified as a 3-letter ISO-4217 code, see [here](https://www.exchangerate-api.com/docs/supported-currencies) for the full list of supported currencies, and their symbols
+**`inputCurrency`** | `string` | _Optional_ | The base currency to show results in, defaults to `USD`. Specified as a 3-letter ISO-4217 code, see [here](https://www.exchangerate-api.com/docs/supported-currencies) for the full list of supported currencies, and their symbols
 **`outputCurrencies`** | `array` |  Required | List or currencies to show results for. Specified as a 3-letter ISO-4217 code, see [here](https://www.exchangerate-api.com/docs/supported-currencies) for the full list of supported currencies, and their symbols
 **`apiKey`** | `string` |  Required | API key for [exchangerate-api.com](https://www.exchangerate-api.com/), usually a 24-digit alpha-numeric string. You can sign up for a free account [here](https://app.exchangerate-api.com/sign-up)
 
@@ -812,7 +818,7 @@ Display current FX rates in your native currency. Hover over a row to view more 
 
 - **CORS**: 🟢 Enabled
 - **Auth**: 🔴 Required
-- **Price**: 🟠 Free plan (up to 100,000 requests/ month)
+- **Price**: 🟠 Free plan (up to 1,500 requests/ month)
 - **Host**: Managed Instance Only
 - **Privacy**: _See [ExchangeRateAPI Privacy Policy](https://www.exchangerate-api.com/terms)_
 
@@ -830,7 +836,7 @@ Note, config for this widget is case-sensitive (see [#1268](https://github.com/L
 
 **Field** | **Type** | **Required** | **Description**
 --- | --- | --- | ---
-**`country`** | `string` |  Required | The country to fetch holiday data for, specified as a country code, e.g. `GB` or `US`
+**`country`** | `string` |  **Optional** | The country to fetch holiday data for, specified as a country code, e.g. `GB` or `US`. Defaults to your browser's region
 **`state`** | `string` |  **Optional** | restrict a country to a specific state defined by [ISO_3166-2](https://en.wikipedia.org/wiki/ISO_3166-2), e.g. `LND`.
 **`holidayType`** | `string` |  **Optional** | The type of holidays to fetch. Can be: `all`, `public_holiday`, `observance`, `school_holiday`, `other_day` or `extra_working_day`. Defaults to `public_holiday`
 **`monthsToShow`** | `number` |  **Optional** | The number of months in advance to show. Min: `1`, max: `24`. Defaults to `12`
@@ -870,9 +876,9 @@ Keep track of the current COVID-19 status. Optionally also show cases by country
 --- | --- | --- | ---
 **`showChart`** | `boolean` | _Optional_ | Also display a time-series chart showing number of recent cases
 **`showCountries`** | `boolean` |  _Optional_ | Also display a list of cases per country
-**`numDays`** | `number` | _Optional_ | Specify number of days worth of history to render on the chart
+**`numDays`** | `number` | _Optional_ | Specify number of days worth of history to render on the chart. Defaults to `120`
 **`countries`** | `string[]` | _Optional_ | An array of countries to display, specified by their [ISO-3 codes](https://www.iso.org/obp/ui). Leave blank to show all, sorted by most cases. `showCountries` must be set to `true`
-**`limit`** | `number` | _Optional_ | If showing all countries, set a limit for number of results to return. Defaults to `10`, no maximum
+**`limit`** | `number` | _Optional_ | If showing all countries, set a limit for number of results to return. Defaults to `15`, no maximum
 
 #### Example
 
@@ -915,11 +921,11 @@ Show recent scores and upcoming matches from your favorite sports team. Data is 
 
 **Field** | **Type** | **Required** | **Description**
 --- | --- | --- | ---
-**`teamId`** | `string` |  **Optional** | The ID of a team to fetch scores from. You can search for your team on the [Teams Page](https://www.thesportsdb.com/teams_main.php)
+**`teamId`** | `string` |  **Optional** | The ID of a team to fetch scores from. You can search for your team on [TheSportsDB.com](https://www.thesportsdb.com/)
 **`leagueId`** | `string` |  **Optional** | Alternatively, provide a league ID to fetch all games from. You can find the ID on the [Leagues Page](https://www.thesportsdb.com/Sport/Leagues)
 **`pastOrFuture`** | `string` |  **Optional** | Set to `past` to show scores for recent games, or `future` to show upcoming games. Defaults to `past`. You can change this within the UI
 **`apiKey`** | `string` | **Optional** | Optionally specify your API key, which you can sign up for at [TheSportsDB.com](https://www.thesportsdb.com/)
-**`limit`** | `number` | **Optional** | To limit output to a certain number of matches, defaults to `15`
+**`limit`** | `number` | **Optional** | To limit output to a certain number of matches, defaults to `20`
 **`hideImage`** | `boolean` | **Optional** | Set to `true` to not render the team / match banner image, defaults to `false`
 
 #### Example
@@ -1001,7 +1007,7 @@ Displays the latest news, click to read full article. Date is fetched from vario
 **`country`** | `string` | _Optional_ | Fetch news only from a certain country or region. Specified as a country code, e.g. `GB` or `US`. See [here](https://api.currentsapi.services/v1/available/regions) for a list of supported regions
 **`category`** | `string` | _Optional_ | Only return news from within a given category, e.g. `sports`, `programming`, `world`, `science`. The [following categories](https://api.currentsapi.services/v1/available/categories) are supported
 **`lang`** | `string` |  _Optional_ | Specify the language for returned articles as a 2-digit ISO code (limited article support). The [following languages](https://api.currentsapi.services/v1/available/languages) are supported, defaults to `en`
-**`count`** | `number` |  _Optional_ | Limit the number of results. Can be between `1` and `200`, defaults to `10`
+**`count`** | `number` |  _Optional_ | Limit the number of results. Can be between `1` and `300`, defaults to `30`
 **`keywords`** | `string` |  _Optional_ | Only return articles that contain an exact match within their title or description
 **`hideImages`** | `boolean` |  _Optional_ | If set to `true`, then article image thumbnails will not be displayed
 
@@ -1009,16 +1015,16 @@ Displays the latest news, click to read full article. Date is fetched from vario
 
 ```yaml
 - type: news-headlines
-    options:
-      apiKey: xxxxxxx
-      category: world
+  options:
+    apiKey: xxxxxxx
+    category: world
 ```
 
 #### Info
 
 - **CORS**: 🟢 Enabled
 - **Auth**: 🔴 Required
-- **Price**: 🟠 Free plan (up to 600 requests / day)
+- **Price**: 🟠 Free plan (up to 250 requests / day)
 - **Host**: Managed Instance Only
 - **Privacy**: _See [CurrentsAPI Privacy Policy](https://currentsapi.services/privacy)_
 
@@ -1103,13 +1109,15 @@ Shows recent daily price history for a given publicly-traded stock or share
 
 ### ETH Gas Prices
 
-Renders the current Gas cost of transactions on the Ethereum network (in both GWEI and USD), along with recent historical prices. Useful for spotting a good time to transact. Uses data from [ethgas.watch](https://ethgas.watch/)
+Renders the current Gas cost of transactions on the Ethereum network (in both GWEI and USD), along with recent historical prices. Useful for spotting a good time to transact. Uses data from [ethgastracker.com](https://www.ethgastracker.com/)
 
 <p align="center"><img width="400" src="https://pixelflare.cc/alicia/dashy/eth-gas" /></p>
 
 #### Options
 
-_No config options._
+**Field** | **Type** | **Required** | **Description**
+--- | --- | --- | ---
+**`numHours`** | `number` | _Optional_ | The number of hours of history to show in the chart. Defaults to `24`
 
 #### Example
 
@@ -1119,10 +1127,10 @@ _No config options._
 
 #### Info
 
-- **CORS**: 🟢 Enabled
+- **CORS**: 🟠 Proxied
 - **Auth**: 🟢 Not Required
 - **Price**: 🟢 Free
-- **Host**: Managed Instance or Self-Hosted (see [wslyvh/ethgaswatch](https://github.com/wslyvh/ethgaswatch))
+- **Host**: Managed Instance Only
 - **Privacy**: ⚫ No Policy Available
 
 ---
@@ -1139,7 +1147,7 @@ Renders a programming or generic joke. Data is fetched from the [JokesAPI](https
 --- | --- | --- | ---
 **`category`** | `string` |  _Optional_ | Set the category of jokes to return. Use a string to specify a single category, or an array to pass in multiple options. Available options are: `all`, `programming`, `pun`, `dark`, `spooky`, `christmas` and `misc`. An up-to-date list of supported categories can be found [here](https://v2.jokeapi.dev/categories). Defaults to `all`
 **`safeMode`** | `boolean` | _Optional_ | Set to `true`, to prevent the fetching of any NSFW jokes. Defaults to `false`
-**`language`** | `string` |  _Optional_ | Specify the language for returned jokes. The following languages are supported: `en`, `cs`, `de`, `es`, `fr` and `pt`, and an up-to-date list of supported languages can be found [here](https://v2.jokeapi.dev/languages). By default, your system language will be used, if it's supported, otherwise English
+**`language`** | `string` |  _Optional_ | Specify the language for returned jokes. The following languages are supported: `en`, `cs`, `de`, `es`, `fr` and `pt`, and an up-to-date list of supported languages can be found [here](https://v2.jokeapi.dev/languages). By default, the language you've set in Dashy will be used, if it's supported, otherwise English
 
 #### Example
 
@@ -1164,8 +1172,6 @@ Renders a programming or generic joke. Data is fetched from the [JokesAPI](https
 ### Chuck Norris quotes
 
 Renders a Chuck Norris quote. Data is fetched from the [ChuckNorrisAPI](https://api.chucknorris.io/) by @matchilling. All fields are optional.
-
-<p align="center"><img width="400" src="https://tbd" /></p>
 
 #### Options
 
@@ -1232,7 +1238,7 @@ Displays airport departure and arrival flights, using data from [AeroDataBox](ht
 --- | --- | --- | ---
 **`airport`** | `string` |  Required | The airport to show flight data from. Should be specified as a 4-character ICAO-code, a full list of which can be found [here](https://en.wikipedia.org/wiki/ICAO_airport_code) (example: `KBJC` or `EGKK`)
 **`apiKey`** | `string` | Required | A valid [RapidAPI](https://rapidapi.com/) Key, with [AeroDataBox](https://rapidapi.com/aerodatabox/api/aerodatabox/) enabled (check in your [Subscription Dashboard](https://rapidapi.com/developer/billing/subscriptions-and-usage)). This API is free to sign up for and use
-**`limit`** | `number` | _Optional_ | For busy airports, you may wish to limit the number of results visible
+**`limit`** | `number` | _Optional_ | For busy airports, you may wish to limit the number of results visible. Defaults to `8`
 **`direction`** | `string` | _Optional_ | By default, both departure and arrival flights will be fetched, if you would like to only show flights in one direction, set this to wither `departure` or `arrival`
 
 #### Example
@@ -1243,7 +1249,7 @@ Displays airport departure and arrival flights, using data from [AeroDataBox](ht
     airport: EGLC
     apiKey: XXXXX
     limit: 12
-    direction: all
+    direction: both
 ```
 
 #### Info
@@ -1427,7 +1433,7 @@ Display new and trending Posts from Hackernews
 **Field** | **Type** | **Required** | **Description**
 --- | --- | --- | ---
 **`stories`** | `string` |  _Optional_ | HN Stories to display defaults to `topstories`. Options are: `beststories`, `topstories` or `newstories`
-**`limit`** | `int` |  _Optional_ | The size of the list of Posts to show.
+**`limit`** | `int` |  _Optional_ | The size of the list of Posts to show. Defaults to `10`
 
 ##### Example
 
@@ -1456,8 +1462,6 @@ In other words: Private, noncomercial, moderate use of the API is tolerated. The
 --- | --- | --- | ---
 **`location`** | `string` |  Required | The name of the location (exact) or the location id, startin with `de:09162:`
 **`limit`** | `integer` |  _Optional_ | Limit number of entries, defaults to 10.
-**`title`** | `string` |  _Optional_ | A custom title to be displayed.
-**`header`** | `bool` |  _Optional_ | Shall the title be shown?
 **`filters`** | `object` |  _Optional_ | Filter results
 **`filters.line`** | `string/array` |  _Optional_ | Filter results for given line(s).
 **`filters.product`** | `string/array` |  _Optional_ | Filter results for specific product (TRAM, UBAHN, SBAHN, BUS).
@@ -1494,25 +1498,16 @@ In other words: Private, noncomercial, moderate use of the API is tolerated. The
 
 **Field** | **Type** | **Required** | **Description**
 --- | --- | --- | ---
-**`origin`** | `string` |  Required | Origin of the connection.
-**`destination`** | `string` |  Required | Destination of the connection.
-**`title`** | `string` |  _Optional_ | A custom title to be displayed.
-**`header`** | `bool` |  _Optional_ | Shall the title be shown?
-**`filters`** | `object` |  _Optional_ | Filter results
-**`filters.line`** | `string/array` |  _Optional_ | Filter results for given line(s).
-**`filters.product`** | `string/array` |  _Optional_ | Filter results for specific product (TRAM, UBAHN, SBAHN, BUS).
-**`filters.destination`** | `string/object` |  _Optional_ | Filter results for specific destination(s)
+**`origin`** | `string` |  _Optional_ | Origin of the connection. Defaults to `Marienplatz`
+**`destination`** | `string` |  _Optional_ | Destination of the connection. Defaults to `Giesing`
+**`transportations`** | `array` |  _Optional_ | Types of transport to use (UBAHN, TRAM, BUS, SBAHN). Defaults to all
 
 ```yaml
 - type: mvg-connection
   options:
-    from: Marienplatz
-    from: Dachauer Straße 123
-    header: true
-    filters:
-      product: [UBAHN]
-      line: [U1,U2,U4,U5]
-
+    origin: Marienplatz
+    destination: Dachauer Straße 123
+    transportations: [UBAHN]
 ```
 
 #### Info
@@ -1748,7 +1743,7 @@ Show an overview of how you have spent your time for the current day.
 ```
 #### Info
 
-- **CORS**: 🟢 Required
+- **CORS**: 🟠 Proxied
 - **Auth**: 🔴 Required
 - **Price**: 🟠 Depends on user subscription 
 - **Host**: [RescueTime](https://www.rescuetime.com)
@@ -1802,7 +1797,7 @@ Show minecraft server status
 ## Self-Hosted Services Widgets
 
 ### System Info
-_See [MVG Datenschutz](https://www.mvg.de/datenschutz-mvg.html)_
+
 Displays info about the server which Dashy is hosted on. Includes user + host, operating system, uptime and basic memory & load data.
 
 <p align="center"><img width="400" src="https://pixelflare.cc/alicia/dashy/system-info" /></p>
@@ -1821,7 +1816,7 @@ _No config options._
 
 No external data requests made
 
-Note that this widget is not available if you are running Dashy in a container or VM. Instead you can use the [System Monitoring](#system-resource-monitoring) widgets to display stats from the host system instead.
+Note that if you are running Dashy in a container or VM, this will show info about that, rather than the host. Instead you can use the [System Monitoring](#system-resource-monitoring) widgets to display stats from the host system.
 
 ---
 
@@ -1844,7 +1839,7 @@ Pull recent CPU usage history from NetData.
 ```yaml
 - type: nd-cpu-history
   options:
-  host: http://192.168.1.1:19999
+    host: http://192.168.1.1:19999
 ```
 
 #### Info
@@ -1908,7 +1903,7 @@ Pull recent load usage in 1, 5 and 15 minute intervals, from NetData.
 ```yaml
 - type: nd-load-history
   options:
-  host: http://192.168.1.1:19999
+    host: http://192.168.1.1:19999
 ```
 
 #### Info
@@ -1923,7 +1918,7 @@ Pull recent load usage in 1, 5 and 15 minute intervals, from NetData.
 
 ### Pi-Hole Stats
 
-Displays the number of queries blocked by [Pi-Hole](https://pi-hole.net/).
+Displays the number of queries blocked by [Pi-Hole](https://pi-hole.net/). For Pi-Hole v5 and below.
 
 <p align="center"><img width="400" src="https://pixelflare.cc/alicia/dashy/pi-hole" /></p>
 
@@ -1995,7 +1990,7 @@ Displays the number of queries blocked by [Pi-Hole](https://pi-hole.net/). Use t
 
 ### Pi-Hole Queries
 
-Shows top queries that were blocked and allowed by [Pi-Hole](https://pi-hole.net/).
+Shows top queries that were blocked and allowed by [Pi-Hole](https://pi-hole.net/). For Pi-Hole v5 and below.
 
 <p align="center"><img width="400" src="https://pixelflare.cc/alicia/dashy/pi-hole-queries" /></p>
 
@@ -2061,7 +2056,7 @@ Shows top queries that were blocked and allowed by [Pi-Hole](https://pi-hole.net
 
 ### Pi-Hole Recent Traffic
 
-Shows number of recent traffic, using allowed and blocked queries from [Pi-Hole](https://pi-hole.net/)
+Shows number of recent traffic, using allowed and blocked queries from [Pi-Hole](https://pi-hole.net/). For Pi-Hole v5 and below.
 
 <p align="center"><img width="500" src="https://pixelflare.cc/alicia/dashy/pi-hole-trafic" /></p>
 
@@ -2137,6 +2132,7 @@ Displays the current and recent uptime of your running services, via a self-host
 **`groupId`** | `number` | Optional | If provided, only Services in the given group are displayed. Defaults to `0` in which case all services are displayed.
 **`showChart`** | `boolean`| Optional | If provided and `false` then charts are not displayed. Defaults to `true`.
 **`showInfo`** | `boolean`| Optional | If provided and `false` then information summaries are not displayed. Defaults to `true`.
+**`limit`** | `number`| Optional | The number of services to show. Defaults to all.
 
 #### Example
 
@@ -2167,7 +2163,7 @@ Note, the Group Id is not directly visible in StatPing UI, you can inspect the g
 - **Auth**: 🟢 Not Required
 - **Price**: 🟢 Free
 - **Host**: Self-Hosted (see [GitHub - StatPing](https://github.com/statping/statping))
-- **Privacy**: _See [StatPing Docs](https://docs.statping.com/)_
+- **Privacy**: _See [StatPing Docs](https://statping-ng.github.io/)_. Charts are rendered by [QuickChart](https://quickchart.io/privacy/), unless `showChart` is `false`
 
 ---
 
@@ -2411,7 +2407,7 @@ Show user statuses for selected users.
 **`username`** | `string` |  Required | Nextcloud username
 **`password`** | `string` |  Required | Nextcloud app-password (create one in Settings -> Security)
 **`users`** | `array` |  Required | Nextcloud User IDs to show statuses for, list size between `1` and `100`
-**`showEmpty`** | `boolean` |  _Optional_ | Show statuses without a message, defaults to `true`
+**`showEmpty`** | `boolean` |  _Optional_ | Show statuses without a message, defaults to `false`
 
 #### Example
 
@@ -2589,6 +2585,7 @@ Subscribes to topics on a **private** [ntfy](https://docs.ntfy.sh/) server, and 
 **`topic`** | `string` |  Required | A topic, or a comma separated list of topics
 **`auth`** | `string` |  optional | An [auth string](https://docs.ntfy.sh/subscribe/api/#authentication). ⚠️ This is sent as query parameter.
 **`title`** | `string` |  optional | A title for the widget.
+**`limit`** | `number` |  optional | The number of messages to show. Defaults to `50`
 
 #### Example
 
@@ -2627,7 +2624,7 @@ Shows lists of nodes, containers, and VMs in a Proxmox virtual environment clust
 **`title`** | `string` |  optional | A widget title.
 **`title_as_link`** | `boolean` |  optional | When this is set to anything other than 0 or false, the title will be linked to the value entered in the `cluster_url` option.
 **`footer`** | `string` |  optional | A widget footer.
-**`footer_as_link`** | `boolean` |  optional | When this is set to anything other than 0 or false, the title will be linked to the value entered in the `cluster_url` option.
+**`footer_as_link`** | `boolean` |  optional | When this is set to anything other than 0 or false, the footer will be linked to the value entered in the `cluster_url` option.
 **`hide_templates`** | `boolean` |  optional | When this is set to anything other than 0 or false, templates will be filtered out of the result list.
 
 #### Example
@@ -2706,7 +2703,7 @@ Shows queue information regarding your self hosted Sabnzbd server.
 
 #### Info
 
-- **CORS**: 🟠 Proxied
+- **CORS**: 🟢 Enabled
 - **Auth**: 🟢 Required
 - **Price**: 🟢 Free
 - **Host**: Self-Hosted (see [Sabnzbd](https://sabnzbd.org/))
@@ -2724,8 +2721,8 @@ Display info from the Gluetun VPN container public IP API. This can show the IP 
 
 **Field** | **Type** | **Required** | **Description**
 --- | --- | --- | ---
-**`visibleFields`** | `string` |  Required | A comma separated list of the fields you want visible in the widget. You can have any number of the following : `public_ip`, `region`, `country`, `city`, `location`, `organisation`, `postal_code`, `timezone`. Defaults to just `public_ip`
-**`host`** | `string` |  Required | The url to the gluetun HTTP control server. E.g. `http://gluetun:8000`
+**`visibleFields`** | `string` |  _Optional_ | A comma separated list of the fields you want visible in the widget. You can have any number of the following : `public_ip`, `region`, `country`, `city`, `location`, `organization`, `postal_code`, `timezone`, `forwarded_port`. Defaults to just `public_ip`
+**`hostname`** | `string` |  Required | The url to the gluetun HTTP control server. E.g. `http://gluetun:8000`
 
 #### Example
 
@@ -2734,13 +2731,13 @@ Display info from the Gluetun VPN container public IP API. This can show the IP 
   useProxy: true
   options:
     hostname: http://server-or-conatiner-hostname:8000
-    visibleFields: public_ip,region,country,city,location,organisation,postal_code,timezone
+    visibleFields: public_ip,region,country,city,location,organization,postal_code,timezone
 ```
 
 #### Info
 
 - **CORS**: 🟠 Proxied
-- **Auth**: 🟢 Required
+- **Auth**: 🟠 Not Supported by the widget
 - **Price**: 🟢 Free
 - **Host**: Self-Hosted (see [Gluetun](https://github.com/qdm12/gluetun))
 - **Privacy**: _See [Gluetun Wiki](https://github.com/qdm12/gluetun/wiki)_
@@ -2749,7 +2746,7 @@ Display info from the Gluetun VPN container public IP API. This can show the IP 
 
 ### Drone CI Builds
 
-Display the last builds from a [Drone CI](https://www.drone.ci) instance. A self-hosted CI system that uses docker.
+Display the last builds from a [Drone CI](https://www.drone.io) instance. A self-hosted CI system that uses docker.
 
 <p align="center"><img width="380" src="https://pixelflare.cc/alicia/dashy/drone-ci" /></p>
 
@@ -2862,7 +2859,7 @@ Linkding is a self-hosted bookmarking service, which has a clean interface and i
 
 **Field** | **Type** | **Required** | **Description**
 --- | --- | --- | ---
-**`host`** | `string` |  Required | The hostname of the Drone CI instance.
+**`host`** | `string` |  Required | The hostname of the Linkding instance.
 **`apiKey`** | `string` |  Required | The API key (https://your-linkding-instance/settings/integrations).
 **`tags`** | `list of string` | _Optional_ | Filter the links by tag.
 
@@ -2934,7 +2931,7 @@ This widget displays the status of your Uptime Kuma monitors from a given status
 
 | **Field**    | **Type** | **Required** | **Description**                                                          |
 | ------------ | -------- | ------------ | ------------------------------------------------------------------------ |
-| **`url`**    | `string` | Required     | The URL of the Uptime Kuma instance                                      |
+| **`url`**    | `string` | Required     | The URL of the Uptime Kuma metrics page, e.g. `https://uptime.local/metrics` |
 | **`apiKey`** | `string` | Required     | The API key (see https://github.com/louislam/uptime-kuma/wiki/API-Keys). |
 | **`hideStatus`** | `boolean` | _Optional_ | Optionally hide the up/ down status pill |
 | **`hideResponseTime`** | `boolean` | _Optional_ | Optionally hide the response time |
@@ -3004,7 +3001,7 @@ Each monitor shows its status, response time and 24-hour uptime. Hover a monitor
 ### Glances
 The easiest method for displaying system info and resource usage in Dashy is with [Glances](https://nicolargo.github.io/glances/).
 
-Glances is a cross-platform monitoring tool developed by [@nicolargo](https://github.com/nicolargo). It's similar to top/htop but with a [Rest API](https://glances.readthedocs.io/en/latest/api.html) and many [data exporters](https://glances.readthedocs.io/en/latest/gw/index.html) available. Under the hood, it uses [psutil](https://github.com/giampaolo/psutil) for retrieving system info.
+Glances is a cross-platform monitoring tool developed by [@nicolargo](https://github.com/nicolargo). It's similar to top/htop but with a [Rest API](https://glances.readthedocs.io/en/latest/api/restful.html) and many [data exporters](https://glances.readthedocs.io/en/latest/gw/index.html) available. Under the hood, it uses [psutil](https://github.com/giampaolo/psutil) for retrieving system info.
 
 If you don't already have it installed, either follow the [Installation Guide](https://github.com/nicolargo/glances/blob/master/README.rst) for your system, or setup [with Docker](https://glances.readthedocs.io/en/latest/docker.html), or use the one-line install script: `curl -L https://bit.ly/glances | /bin/bash`.
 
@@ -3042,7 +3039,7 @@ All Glance's based widgets require a `hostname`. All other parameters are option
 **Field** | **Type** | **Required** | **Description**
 --- | --- | --- | ---
 **`hostname`** | `string` |  Required | The URL or IP + port to your Glances instance (without a trailing slash)
-**`username`** | `string` |  _Optional_ | If you have setup basic auth on Glances, specify username here (defaults to `glances`)
+**`username`** | `string` |  _Optional_ | If you have setup basic auth on Glances, specify username here
 **`password`** | `string` |  _Optional_ | If you have setup basic auth on Glances, specify password here. **Note**: since this password is in plaintext, it is important not to reuse it anywhere else
 **`apiVersion`** | `number` |  _Optional_ | Glances API version (e.g. `4` or `5`)
 **`limit`** | `number` |  _Optional_ | For widgets that show a time-series chart, optionally limit the number of data points returned. A higher number will show more historical results, but will take longer to load. A value between 300 - 800 is usually optimal
@@ -3221,7 +3218,7 @@ Shows real-time read and write speeds and operations per sec for each disk
 
 ### System Load
 
-Shows the number of processes waiting in the run-queue, averaged across all cores. Displays for past 5, 10 and 15 minutes
+Shows the number of processes waiting in the run-queue, averaged across all cores. Displays for past 1, 5 and 15 minutes
 
 <p align="center"><img width="400" src="https://pixelflare.cc/alicia/dashy/system-load-glances" /></p>
 
@@ -3472,10 +3469,10 @@ Or
 
 ```yaml
 - type: embed
-    options:
-      css: '.coinmarketcap-currency-widget { color: var(--widget-text-color); }'
-      html: '<div class="coinmarketcap-currency-widget" data-currencyid="1" data-base="USD" data-secondary="" data-ticker="true" data-rank="true" data-marketcap="true" data-volume="true" data-statsticker="true" data-stats="USD"></div>'
-      scriptSrc: 'https://files.coinmarketcap.com/static/widget/currency.js'
+  options:
+    css: '.coinmarketcap-currency-widget { color: var(--widget-text-color); }'
+    html: '<div class="coinmarketcap-currency-widget" data-currencyid="1" data-base="USD" data-secondary="" data-ticker="true" data-rank="true" data-marketcap="true" data-volume="true" data-statsticker="true" data-stats="USD"></div>'
+    scriptSrc: 'https://files.coinmarketcap.com/static/widget/currency.js'
 ```
 
 Or fetch the markup from a file, so it's styled like the rest of your dashboard:
@@ -3640,9 +3637,9 @@ sections:
 
 ### Continuous Updates
 
-By default, a widget which displays dynamic data from an external source, will only fetch results on page load. If you would like to keep data updated at all times, you can enable **Continuous Updates**. This is done by setting a time value in the `updateInterval` field.
+By default, most widgets which display dynamic data from an external source, will only fetch results on page load. If you would like to keep data updated at all times, you can enable **Continuous Updates**. This is done by setting a time value in the `updateInterval` field.
 
-The value of `updateInterval` is optional, and is specified and seconds. It must be more than `10` and less than `7200`.
+The value of `updateInterval` is optional, and is specified and seconds. It must be between `2` and `7200`.
 
 For example, the following widget displaying stats from Pi-Hole will update ever 20 seconds.
 
@@ -3677,7 +3674,7 @@ widgets:
 Alternatively, and more securely, you can set the auth headers on your service to accept requests from Dashy. For example:
 
 ```text
-Access-Control-Allow-Origin: https://location-of-dashy/
+Access-Control-Allow-Origin: https://location-of-dashy
 Vary: Origin
 ```
 
@@ -3712,7 +3709,7 @@ Some widgets require you to pass potentially sensitive info such as API keys. Th
 
 In your widget options, set the value to the name of an environment variable starting with `DASHY_` (or `VITE_APP_` / `VUE_APP_` for backwards compatibility). The Dashy server will substitute it with the matching `process.env` value when proxying the request.
 
-The widget must be set to route through the Dashy server with `useProxy: true`. Without this, the placeholder is sent directly to the upstream API and will fail. Substitution covers the request URL, headers and body, so any auth pattern (Bearer, Basic, query param, POST body) works.
+The widget must be set to route through the Dashy server with `useProxy: true`. Without this, the placeholder is sent directly to the upstream API and will fail. Substitution covers the request URL, headers and body, so any auth pattern (Bearer, Basic, query param, POST body) works. The exceptions are Exchange Rates, Flight Data, News Headlines, ntfy, Sports Scores and Stock Price History, which don't use the proxy, and the Nextcloud widgets, which need the real password.
 
 For more information about setting and managing your environment variables, see [Management Docs --> Environmental Variables](/docs/management.md#passing-in-environmental-variables).
 
@@ -3739,7 +3736,7 @@ Then set `DASHY_WEATHER_TOKEN='xxx'` in your container or local environment, and
 
 ### Setting Timeout
 
-If the endpoint you are requesting data from is slow to respond, you may see a timeout error in the console. This can easily be fixed by specifying the `timeout` property on the offending widget. This should be an integer value, in milliseconds. By default timeout is `50000` ms (50 seconds).
+If the endpoint you are requesting data from is slow to respond, you may see a timeout error in the console. This can easily be fixed by specifying the `timeout` property on the offending widget. This should be an integer value, in milliseconds. By default timeout is `50000` ms (50 seconds). Proxied requests also have their own 30 second timeout.
 
 For example:
 
@@ -3841,7 +3838,7 @@ You can reload the data of any widget, by clicking the Refresh Data icon (also i
 
 All [config options](/docs/configuring.md#section) that can be applied to sections, can also be applied to widget sections. For example, to make a widget section double the width, set `displayData.cols: 2` within the parent section. You can collapse a widget (by clicking the section title), and collapse state will be saved locally.
 
-Widgets cannot currently be edited through the UI. This feature is in development, and will be released soon.  In the meantime, you can either use the JSON config editor, or use [VS Code Server](https://github.com/coder/code-server), or just SSH into your box and edit the conf.yml file directly.
+Widgets can be edited through the UI, in Edit Mode. Or, you can either use the JSON config editor, or use [VS Code Server](https://github.com/coder/code-server), or just SSH into your box and edit the conf.yml file directly.
 
 ---
 
@@ -3849,7 +3846,7 @@ Widgets cannot currently be edited through the UI. This feature is in developmen
 
 Widgets are built in a modular fashion, making it easy for anyone to create their own custom components.
 
-For a full tutorial on creating your own widget, you can follow [this guide](/docs/development-guides.md/#building-a-widget), or take a look at [here](https://github.com/Lissy93/dashy/commit/3da76ce2999f57f76a97454c0276301e39957b8e) for a code example.
+For a full tutorial on creating your own widget, you can follow [this guide](/docs/development-guides.md#building-a-widget), or take a look at [here](https://github.com/Lissy93/dashy/tree/master/src/components/Widgets) for a code example.
 
 Alternatively, for displaying simple data, you could also just use the either the [iframe](#iframe-widget), [embed](#html-embedded-widget), [data feed](#data-feed) or [API response](#api-response) widgets.
 
@@ -3869,7 +3866,7 @@ Please only request widgets for services that:
 
 You can suggest a widget [here](https://git.io/Jygo3), please star the repo before submitting a ticket. If you are a monthly GitHub sponsor, I will happily build out a custom widget for any service that meets the above criteria, usually within 2 weeks of initial request.
 
-For services that are not officially supported, it is likely still possible to display data using either the [iframe](#iframe-widget), [embed](#html-embedded-widget) or [API response](#api-response) widgets. For more advanced features, like charts and action buttons, you could also build your own widget, using [this tutorial](/docs/development-guides.md/#building-a-widget), it's fairly straight forward, and you can use an [existing widget](https://github.com/Lissy93/dashy/tree/master/src/components/Widgets) (or [this example](https://git.io/JygKI)) as a template.
+For services that are not officially supported, it is likely still possible to display data using either the [iframe](#iframe-widget), [embed](#html-embedded-widget) or [API response](#api-response) widgets. For more advanced features, like charts and action buttons, you could also build your own widget, using [this tutorial](/docs/development-guides.md#building-a-widget), it's fairly straight forward, and you can use an [existing widget](https://github.com/Lissy93/dashy/tree/master/src/components/Widgets) as a template.
 
 ---
 

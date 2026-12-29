@@ -85,7 +85,7 @@
 
 ## Demo ⚡
 
-**Live Instances**: ~~[Demo](https://demo.dashy.to) (Live Demo)~~ ┆ [Dev Preview](https://dev.dashy.to) (Dev Preview)
+**Live Instances**: [Demo](https://demo.dashy.to) (Live Demo) ┆ [Dev Preview](https://dev.dashy.to) (Dev Preview)
 
 **Screenshots**: Checkout the [Showcase](./docs/showcase.md), to see example dashboards from the community
 
@@ -146,7 +146,7 @@ You'll need up-to-date Node LTS installed, as well as git and `yarn` enabled.
 - Build: `yarn build`
 - Run: `yarn start`
 
-> See docs: [Full list of Dashy's commands](./docs/management.md#running-commands)
+> See docs: [Full list of Dashy's commands](./docs/developing.md#project-commands)
 
 ### Deploy to the Cloud ☁️
 
@@ -289,7 +289,7 @@ As well as the default homepage, there is also:
 - A minimal view, valid for use as a browser start page
 - A workspace view, useful for visiting many apps simultaneously
 	
-You can change the view from the UI, using the switch icon in the top-right corner, or select a default view in the config under `appConfig.startingView` attribute.
+You can change the view from the UI, from the Options menu in the top-right corner, or select a default view in the config under `appConfig.startingView` attribute.
 
 <p align="center">
   <b>Example of Workspace View</b><br>
@@ -298,7 +298,7 @@ You can change the view from the UI, using the switch icon in the top-right corn
 
 <p align="center">
   <b>Example of Minimal View</b><br>
-  <img alt="Workspace view demo" src="https://raw.githubusercontent.com/Lissy93/dashy/master/docs/assets/minimal-view-demo.gif" width="600" />
+  <img alt="Minimal view demo" src="https://raw.githubusercontent.com/Lissy93/dashy/master/docs/assets/minimal-view-demo.gif" width="600" />
 </p>
 
 **[⬆️ Back to Top](#dashy)**
@@ -371,7 +371,7 @@ Hit `Esc` at any time to close any open apps, clear the search field, or hide an
 
 As well as passing in a YAML config file, you can also configure the app directly through the UI and preview changes live.
 
-To edit any section or item, right-click on it, and select "Edit", or enter the Edit Mode (using the Pen icon in the top-right), then click any part of the page to edit. Changes will be visible immediately but will not be saved until clicking "Save to Disk" or "Save Locally".
+To edit any section or item, right-click on it, and select "Edit", or enter the Edit Mode (using the Pen icon in the Options menu), then click any part of the page to edit. Changes will be visible immediately but will not be saved until clicking "Save to Disk" or "Save Locally".
 
 Under the config menu, you can export, view, backup, or reset app config and edit the raw config file in a text editor with built-in schema validation. It's recommended to keep a backup of your config.
 
@@ -403,13 +403,14 @@ All data is fully E2E encrypted before being sent to the backend (done in [`Clou
 ## Language Switching 🌎
 > For full internationalization documentation, see: [**Multi-Language Support**](./docs/multi-language-support.md)
 
-Dashy supports multiple languages and locales. When available, your language should be automatically detected and applied on load. But you can also select a language through the UI (under config --> Switch Language) or set `appConfig.language` to your language (specified as a 2-digit [ISO 639-1 code](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes)), as seen below, e.g. `language: de`.
+Dashy supports multiple languages and locales. When available, your language should be automatically detected and applied on load. But you can also select a language through the UI (under Config --> Change App Language) or set `appConfig.language` to your language (specified as a 2-digit [ISO 639-1 code](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes)), as seen below, e.g. `language: de`.
 
 #### Supported Languages
 - 🇬🇧 **English**: `en` - _Default_
 - 🇬🇧 **English (British)**: `en-GB`
 - 🇦🇪 **Arabic**: `ar` - Contributed by **[@kayedspace](https://github.com/kayedspace)** and **[@Mohamed-Almarag](https://github.com/Mohamed-Almarag)**
 - 🇦🇿 **Azerbaijani**: `az` - Contributed by **[@jamalkamaladdin](https://github.com/jamalkamaladdin)**
+- 🌐 **Basque**: `eu` - Contributed by **[@jokinzengotita](https://github.com/jokinzengotita)**
 - 🇧🇾 **Belarusian**: `be`
 - 🇧🇩 **Bengali**: `bn` - Contributed by **[@soaibsafi](https://github.com/soaibsafi)**
 - 🇧🇬 **Bulgarian**: `bg` - Contributed by **[@asenov](https://github.com/asenov)**
@@ -442,7 +443,8 @@ Dashy supports multiple languages and locales. When available, your language sho
 - 🇹🇼 **Traditional Chinese**: `zh-TW` - Contributed by **[@stanly0726](https://github.com/stanly0726)**
 - 🇹🇷 **Turkish**: `tr` - Contributed by **[@imsakg](https://github.com/imsakg)**
 - 🇺🇦 **Ukrainian**: `uk` - Contributed by **[@allozavrr](https://github.com/allozavrr)**
-- 🏴‍☠️ **Pirate**: `pirate` - Contributed by **[@Lissy93](https://github.com/lissy93)**
+- 🇻🇳 **Vietnamese**: `vi` - Contributed by **[@tathankochi](https://github.com/tathankochi)**
+- 🏴‍☠️ **Pirate**: `zz-pirate` - Contributed by **[@Lissy93](https://github.com/lissy93)**
 
 #### Add your Language
 I would love Dashy to be available to everyone without language being a barrier to entry. If you've got a few minutes to spare, consider adding translations for your language. It's a quick task, and all text is in [a single JSON file](https://github.com/Lissy93/dashy/tree/master/src/assets/locales). Since any missing text will fall back to English, you don't need to translate it all.
@@ -485,7 +487,7 @@ If running on bare metal, Dashy requires [Node](https://nodejs.org/en/) LTS (22.
 
 If running in Docker, the image supports `amd64` and `arm64` (32-bit ARM is not supported).
 
-The hardware requirements vary depending on where and how you are running Dashy. Generally speaking, on a bare-metal system or Docker container, 256MB of memory should be more than enough, and around 250MB of disk space, plus whatever your own assets need.
+The hardware requirements vary depending on where and how you are running Dashy. Generally speaking, on a bare-metal system or Docker container, 256MB of memory should be more than enough, and around 400MB of disk space, plus whatever your own assets need.
 
 If you are using one of the 1-click cloud deployment methods, serving the app through a CDN or using a static hosting provider, then there are no specific requirements, as the built app is just a series of static JS files, and so is very light-weight.
 
@@ -587,6 +589,8 @@ If you're new to web development, I've put together a short [list of resources](
 - 💾 [Backup & Restore](/docs/backup-restore.md) - Guide to backing up config with Dashy's cloud sync feature
 - 🧸 [Icons](/docs/icons.md) - Outline of all available icon types for sections and items, with examples
 - 🌐 [Multi-Language Support](/docs/multi-language-support.md) - Switching languages, and adding a new locales
+- 📃 [Pages and Sections](/docs/pages-and-sections.md) - Multi-page support, sections, items and sub-items
+- 🔌 [REST API](/docs/api.md) - Programmatically read and update your config over HTTP
 - 🚦 [Status Indicators](/docs/status-indicators.md) - Using Dashy to monitor uptime and status of your apps, services and hosts
 - 🔍 [Searching  & Shortcuts](/docs/searching.md) - Searching, launching methods + keyboard shortcuts
 - 🎨 [Theming](/docs/theming.md) - Complete guide to applying, writing and modifying themes + styles

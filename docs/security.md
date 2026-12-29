@@ -7,7 +7,6 @@
 - [Security Features](#security-features)
   - [Verifiable Releases](#verifiable-transparent-releases)
   - [Supply Chain](#supply-chain)
-  - [Subresource Integrity](#subresource-integrity)
   - [SSL](#ssl)
   - [Authentication](#authentication)
   - [Configuration Lockdown](#configuration-lockdown)
@@ -31,7 +30,7 @@
 
 Like most web projects, Dashy builds on a number of open source [dependencies](/docs/credits.md#dependencies). We keep a close eye on them, to ensure the distributed app is always safe from known issues.
 
-Every package is pinned in a lockfile and installed with integrity checks, so builds are reproducible and nothing gets silently swapped out. Dependabot raises update PRs weekly (covering packages, GitHub Actions, Docker and dev containers). We also have a CI gate for whenever the lockfile changes, to block the merging of any dep with any known issue. Builds are also scanned with Trivy, commits are checked for leaked secrets with TruffleHog, and the CI workflows themselves are linted and zizmor audited.
+Every package is pinned in a lockfile and installed with integrity checks, so builds are reproducible and nothing gets silently swapped out. Dependabot raises update PRs weekly for packages, and monthly for GitHub Actions, Docker and dev containers. We also have a CI gate for whenever the lockfile changes, to block the merging of any dep with a known issue of moderate severity or above. Builds are also scanned with Trivy, commits are checked for leaked secrets with TruffleHog, and the CI workflows themselves are linted and zizmor audited.
 
 Releases and Docker images are published with signed build provenance and an SBOM, so you can verify that what you're running really did come from us. The `:latest` docker image is updated at a minimum weekly, so dependencies are up-to-date.
 
@@ -64,12 +63,6 @@ You can browse every attestation on the [attestations page](https://github.com/l
 
 Each build also publishes a Software Bill of Materials (SBOM), a full manifest of every package that went into the app. Together with the provenance above, that gives you an auditable record of exactly what is inside. Images are scanned for known vulnerabilities with Trivy before they go out, and our dependencies are monitored continuously (see [Dependencies](#dependencies)).
 
-### Subresource Integrity
-
-[Subresource Integrity](https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity) or SRI is a security feature that enables browsers to verify that resources they fetch are delivered without unexpected manipulation. It works by allowing you to provide a cryptographic hash that a fetched resource must match. This prevents the app from loading any resources that have been manipulated, by verifying the files hashes. It safeguards against the risk of an attacker injecting arbitrary malicious content into any files served up via a CDN.
-
-Dashy supports SRI, and it is recommended to enable this if you are hosting your dashboard via a public CDN. To enable SRI, set the `INTEGRITY` environmental variable to `true`.
-
 ### SSL
 
 Native SSL support is enabled, for setup instructions, see the [Management Docs](/docs/management.md#ssl-certificates)
@@ -93,11 +86,12 @@ These can be combined with the `admin` and `normal` user roles to give fine-grai
 
 You may wish to disable features that you don't want to use, if they involve storing data in the browser or making network requests.
 - To disable smart-sort (uses local storage), set `appConfig.disableSmartSort: true`
-- To disable update checks (makes external request to GH), set `appConfig.disableUpdateChecks: true`
+- To disable update checks in the browser (makes external request to GH), set `appConfig.disableUpdateChecks: true`
 - To disable web search (redirect to external / internal content), set `appConfig.webSearch.disableWebSearch: true`
 - To keep status checks disabled (external / internal requests), set `appConfig.statusCheck: false`
 - To keep ping checks disabled (external / internal requests), set `appConfig.pingCheckEnabled: false`
 - To keep font-awesome icons disabled (external requests), set `appConfig.enableFontAwesome: false`
+- To keep material design icons disabled (external requests), set `appConfig.enableMaterialDesignIcons: false`
 - To keep error reporting disabled (external requests and data collection), set `appConfig.enableErrorReporting: false`
 - To keep the service worker disabled (stores cache of app in browser data), set `appConfig.enableServiceWorker: false`
 
@@ -140,7 +134,7 @@ If exposed to the internet, Dashy **must** be placed behind a reverse proxy with
 | Dashboard configuration | Service URLs, section layout, app settings | `conf.yml` on server, optionally cached in browser localStorage |
 | User credentials | SHA-256 password hashes, Keycloak/OIDC client IDs | `conf.yml` on server |
 | API keys | Keys for widget services (weather, stocks, etc.) | `conf.yml` on server or environment variables |
-| Auth tokens | Session token derived from credentials | Browser cookie (`dashyAuthToken`) |
+| Auth tokens | Session token derived from credentials, or your OIDC / Keycloak tokens | Browser cookie (`dashyAuthToken`), or localStorage for OIDC / Keycloak |
 | User preferences | Theme, layout, language, collapsed sections | Browser localStorage |
 
 ### When Dashy is NOT the Right Choice
@@ -164,7 +158,7 @@ We follow Semantic Versioning for all releases. Security fixes are shipped as pa
 |---|---|
 | "Client-side auth can be bypassed via browser dev tools" | Correct (only if neither `ENABLE_HTTP_AUTH` is set, nor any other auth mode). Client-side auth is a convenience for private networks, not a security boundary. Use server-side auth for untrusted environments. |
 | "CORS proxy can make requests to internal services" | Correct. It is built to reach services on your network, and is behind auth when enabled. To turn it off entirely, set `DISABLE_PROXY_ENDPOINTS=true`. |
-| "Status checks can be used for SSRF" | Target URLs are set by the admin in `conf.yml`, not end users, and the endpoint needs auth when enabled. Set `DISABLE_PROXY_ENDPOINTS=true` to disable it. |
+| "Status checks can be used for SSRF" | Correct. Like the CORS proxy, it will check any URL it's given, and is behind auth when enabled. Set `DISABLE_PROXY_ENDPOINTS=true` to disable it. |
 | "Password hashes are stored in plaintext in conf.yml" | They are SHA-256 hashes, not plaintext passwords. The config file should be readable only by the server admin, and protected by HTTP auth when served. |
 | "localStorage/cookies are not encrypted" | Browser storage is scoped to the origin and inaccessible to other domains. On a shared device, use your browser's profile isolation. |
 | "No CSRF protection" | Dashy's state-changing operations (config save) are protected by auth middleware. CSRF is a low risk on a private network dashboard. |
@@ -197,12 +191,12 @@ These are reported regularly, usually by automated scanners. Each has been check
 | Ping and status checks allow command injection | The host goes to pingman, which runs `spawn('ping', ...)` with no shell, so `;`, `|`, `$()` and backticks are inert. It is one trailing argument, so no extra flags either. |
 | `enableInsecure` disables TLS certificate verification | Opt-in per status check, for internal services with self-signed certs, and it only affects that one request. Leave `statusCheckAllowInsecure` unset to keep verification on. The equivalent for widgets is `allowInsecure`, which is also opt-in and per-widget. |
 | OIDC does not pin the JWT algorithm (alg confusion or `none`) | Verification uses a remote JWKS, so jose rejects none and symmetric algorithms. The issuer and group claims come from a signature-verified token, so a user cannot forge them. |
-| `yaml.load()` allows code execution on parse | In js-yaml 4.x (we use `^4.2.0`) `load` is the safe loader. It does not instantiate custom types, so parsing a config file cannot execute code. |
+| `yaml.load()` allows code execution on parse | In js-yaml 4 and above (we use `^5.6.0`) `load` is the safe loader. It does not instantiate custom types, so parsing a config file cannot execute code. |
 | Prototype pollution via the config API's Object.assign | `Object.assign` is a shallow set, so a `__proto__` key reparents only that object and is dropped on dump. `Object.prototype` is untouched, and the API is admin-gated behind `ENABLE_API`. |
-| Path traversal via the config filename | The save and API write paths run `filename` through `path.basename()` and a `.yml`-only regex, so separators, `..` and null bytes are rejected and writes stay inside the data dir. |
+| Path traversal via the config filename | The save and API write paths run `filename` through `path.basename()` and a `.yml` / `.yaml` only regex, so separators, `..` and null bytes are rejected and writes stay inside the data dir. |
 | A committed .env file leaks secrets | `.env` is a fully commented template with no real values. Real secrets go in `.env.local` (gitignored), and the Docker build copies an explicit allowlist, so `.env` never ships. |
 | system-info and healthz disclose host details | `system-info` is behind the same auth as every endpoint (open only in zero-auth mode). `healthz` is intentionally open for orchestrators, and version plus uptime is standard there. |
-| The http to https redirect uses the `Host` header (open redirect) | A forged Host only redirects the attacker's own request back to itself, so there is no cross-user effect. It is only active when you mount certs and enable the redirect. |
+| The http to https redirect uses the `Host` header (open redirect) | A forged Host only redirects the attacker's own request back to itself, so there is no cross-user effect. It is only active when you mount certs, and you can turn it off with `REDIRECT_HTTPS=false`. |
 
 ### Out-of-Scope
 
@@ -232,3 +226,8 @@ Only `DASHY_`, `VITE_APP_` and `VUE_APP_` vars are substituted, so your other en
 Widgets execute user-controlled code. The code for these widgets live in your YAML config, which can be updated by admins with the config-manager save endpoint. It's the expected functionality that admins can update the config, and add widgets here.
 
 ✅ **Solution**: Enable auth, and set `appConfig.disableConfigurationForNonAdmin: true`. Or, disable config saving entirely with `appConfig.preventWriteToDisk: true`
+
+#### Remote configs can run code and make requests
+Just like your own `conf.yml`, a config loaded from a URL can run scripts and call Dashy's API as the current user. That's expected, so Dashy asks you to confirm before applying one from a `?config=` link. Remote sub-pages don't ask, as the admin chose the URL.
+
+✅ **Solution**: Only load configs you trust. To limit what they can do, set `appConfig.preventWriteToDisk: true` and `DISABLE_PROXY_ENDPOINTS=true`

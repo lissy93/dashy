@@ -127,7 +127,7 @@ If the page reads "Welcome to your new dashboard!" with a Getting Started sectio
 Since v3.0.0 the config lives at `/app/user-data/conf.yml` (NOT `/app/public/conf.yml`)
 
 ```bash
-docker run -d -p 8080:8080 -v ~/dashy/user-data:/app/user-data lissy93/dashy:latest
+docker run -d -p 8080:8080 -v ~/dashy/user-data:/app/user-data --name dashy lissy93/dashy:latest
 ```
 
 To see what the container is actually reading: `docker exec -it dashy head /app/user-data/conf.yml`
@@ -383,7 +383,7 @@ If clicking an item takes you to something like `dashy.example.com/home/www.exam
 
 ### `Blocked request. This host is not allowed` in dev mode
 
-This comes from Vite's dev server (`yarn dev`) when you open it through another hostname, e.g. with ngrok or a reverse proxy. Add the hostname to [`server.allowedHosts`](https://vite.dev/config/server-options#server-allowedhosts) in `vite.config.mjs`, or with ngrok, use `ngrok http 5173 --host-header=rewrite`. The production server (Docker or `node server.js`) doesn't check the hostname.
+This comes from Vite's dev server (`yarn dev`) when you open it through another hostname, e.g. with ngrok or a reverse proxy. Add the hostname to [`server.allowedHosts`](https://vite.dev/config/server-options#server-allowedhosts) in `vite.config.mjs`, or with ngrok, use `ngrok http 8080 --host-header=rewrite`. The production server (Docker or `node server.js`) doesn't check the hostname.
 
 ### `Refused to Connect` in Modal or Workspace View
 
@@ -517,17 +517,14 @@ For more info, see [Issue #1](https://github.com/Lissy93/dashy/issues/1)
 
 First of all, check that you've got yarn installed correctly - see the [yarn installation docs](https://classic.yarnpkg.com/en/docs/install) for more info.
 
-If you're getting an error about scenarios, then you've likely installed the wrong yarn... (you're [not](https://github.com/yarnpkg/yarn/issues/2821) the only one!). You can fix it by uninstalling, adding the correct repo, and reinstalling, for example, in Debian:
+If you're getting an error about scenarios, then you've likely installed the wrong yarn... (you're [not](https://github.com/yarnpkg/yarn/issues/2821) the only one!). You can fix it by uninstalling, then installing the correct one from NPM, for example, in Debian:
 
 - `sudo apt remove yarn`
-- `curl -sS https://dl.yarnpkg.com/debian/pubkey.gpg | sudo apt-key add -`
-- `echo "deb https://dl.yarnpkg.com/debian/ stable main" | sudo tee /etc/apt/sources.list.d/yarn.list`
-- `sudo apt update && sudo apt install yarn`
+- `npm install --global yarn@1`
 
-Alternatively, as a workaround, you have several options:
+Alternatively, as a workaround:
 
-- Try using [NPM](https://www.npmjs.com/get-npm) instead: So clone, cd, then run `npm install`, `npm run build` and `npm start`
-- Try using [Docker](https://www.docker.com/get-started) instead, and all of the system setup and dependencies will already be taken care of. So from within the directory, just run `docker build -t lissy93/dashy .` to build, and then use docker start to run the project, e.g: `docker run -it -p 8080:8080 lissy93/dashy` (see the [Docker docs](/docs/deployment/docker.md) for more info)
+- Try using [Docker](https://www.docker.com/get-started) instead, and all of the system setup and dependencies will already be taken care of. So from within the directory, just run `docker build -t lissy93/dashy .` to build, and then use docker run to start the project, e.g: `docker run -it -p 8080:8080 lissy93/dashy` (see the [Docker docs](/docs/deployment/docker.md) for more info)
 
 ### The engine "node" is incompatible with this module
 
@@ -781,7 +778,7 @@ or
 You have reached your pull rate limit. You may increase the limit by authenticating and upgrading: https://www.docker.com/increase-rate-limit
 ```
 
-When DockerHub returns one of these errors, or a `429` status, that means you've hit your rate limit. Docker Hub allows 10 pulls an hour per IP address if you're not logged in, or 100 an hour on a free account.
+When DockerHub returns one of these errors, or a `429` status, that means you've hit your rate limit. Docker Hub allows 100 pulls every 6 hours per IP address if you're not logged in, or 200 every 6 hours on a free account.
 You can [check your rate limit status](https://www.docker.com/blog/checking-your-current-docker-pull-rate-limits-and-status/) by looking for the `ratelimit-remaining` header in any DockerHub responses.
 
 #### Solution 1 - Use an alternate container registry
@@ -791,7 +788,7 @@ You can [check your rate limit status](https://www.docker.com/blog/checking-your
 
 #### Solution 2 - Increase your rate limits
 
-- Logging in to DockerHub (`docker login`) will increase your rate limit from 10 to 100 pulls per hour
+- Logging in to DockerHub (`docker login`) will increase your rate limit from 100 to 200 pulls every 6 hours
 - Paid plans (Pro and above) have no pull limit
 - Since rate limits are counted based on your IP address, proxying your requests, or using a VPN may work
 
@@ -863,7 +860,7 @@ Move your styles into a plain CSS file in `user-data`, wrapped in `html[data-the
 appConfig:
   theme: mytheme
   cssThemes: [mytheme]
-  externalStyleSheet: /mytheme.css
+  externalStyleSheet: ['/mytheme.css']
 ```
 
 See [Full CSS file](/docs/theming.md#option-2-full-css-file) for a complete example. SCSS-only syntax, like `$variables` or `//` comments, won't work in a CSS file. A `//` comment breaks the rule after it, so use `/* */` instead.
@@ -1021,7 +1018,7 @@ The target host is unreachable from the Dashy container. If the target is on the
 
 To prevent the CORS proxy from being abused as a Server-Side Request Forgery vector, Dashy refuses to proxy a small number of host/scheme combinations by default:
 
-- **Cloud instance metadata services** - `169.254.169.254`, `metadata.google.internal`, and the matching IPv6 forms. These are reserved magic addresses on AWS, Azure, GCP, DigitalOcean, Hetzner, Oracle Cloud and most other providers. A widget that successfully fetches them on a cloud-hosted Dashy can leak the host's IAM credentials, so they're blocked unconditionally.
+- **Cloud instance metadata services** - `169.254.169.254`, `100.100.100.200`, `metadata.google.internal`, and the matching IPv6 forms. These are reserved magic addresses on AWS, Azure, GCP, DigitalOcean, Hetzner, Oracle Cloud and most other providers. A widget that successfully fetches them on a cloud-hosted Dashy can leak the host's IAM credentials, so they're blocked unconditionally.
 - **Non-HTTP(S) schemes** - `file://`, `ftp://`, `gopher://`, `javascript:`, `data:`, and similar. The proxy is meant for HTTP APIs only.
 
 If you're running Dashy in a fully isolated/private environment and you've deliberately decided you want to allow these (for example, you genuinely need to query your cloud provider's metadata API from a widget), you can opt out of all proxy restrictions by setting the environment variable:
