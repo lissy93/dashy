@@ -502,6 +502,16 @@
     "system-info": {
       "uptime": "Funtzionamendu-denbora"
     },
+    "weather": {
+      "min-temp": "Gutxieneko tenperatura",
+      "max-temp": "Gehieneko tenperatura",
+      "feels-like": "Sentsazio termikoa",
+      "pressure": "Presioa",
+      "humidity": "Hezetasuna",
+      "visibility": "Ikusgarritasuna",
+      "wind": "Haizea",
+      "clouds": "Hodeiak"
+    },
     "flight-data": {
       "arrivals": "Iristeak",
       "departures": "Irteerak"
