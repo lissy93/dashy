@@ -353,6 +353,16 @@
     "system-info": {
       "uptime": "Tiempo de servicio"
     },
+    "weather": {
+      "min-temp": "Temperatura mínima",
+      "max-temp": "Temperatura máxima",
+      "feels-like": "Sensación térmica",
+      "pressure": "Presión",
+      "humidity": "Humedad",
+      "visibility": "Visibilidad",
+      "wind": "Viento",
+      "clouds": "Nubes"
+    },
     "flight-data": {
       "arrivals": "Llegadas",
       "departures": "Salidas"
